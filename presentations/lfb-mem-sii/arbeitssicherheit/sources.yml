@@ -1,0 +1,20 @@
+# Quellen nach Bedarf ergänzen. Anleitung: ../../../docs/quellen.md
+suva-vereinheitlichung:
+  type: website
+  title: Schweizweit wird die Unfallverhütung vereinheitlicht
+  author: suva
+  shortAuthor: suva
+  url: "https://www.suva.ch/de-ch/ueber-uns/die-suva/meilensteine/arbeitssicherheit/arbeitssicherheit-ab-1984"
+  accessed: "20.07.2026"
+suva-unfallrisiko-lernende:
+  type: website
+  title: Lernende haben ein erhöhtes Unfallrisiko
+  author: suva
+  shortAuthor: suva
+  year: 2021
+  url: "https://www.suva.ch/de-ch/ueber-uns/magazin-und-medien/medien/lernende-haben-ein-erhohtes-unfallrisiko"
+  accessed: "20.07.2026"
+own:
+  type: own
+  title: Eigene Grafik
+  author: Beat Sturzenegger

@@ -1,0 +1,5 @@
+.reveal ul,.reveal ol{margin-left:1.1em}.reveal li+li{margin-top:.28em}
+.slide-type-image .slide-body{text-align:center}.slide-type-code .slide-body{padding-top:35px}
+.solution,.hint{border:2px solid var(--line);padding:.6em .8em;border-radius:8px}
+details{border:2px solid var(--line);border-radius:8px;padding:.5em .7em}details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
+@media(max-width:700px){header{padding:0 30px}.slide-body{padding-left:44px;padding-right:44px}footer{padding:0 30px}}

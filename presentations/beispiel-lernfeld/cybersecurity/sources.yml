@@ -1,0 +1,16 @@
+bsi-passwoerter:
+  type: website
+  title: Sichere Passwörter erstellen
+  author: Bundesamt für Sicherheit in der Informationstechnik
+  shortAuthor: BSI
+  year: 2025
+  url: "https://www.bsi.bund.de/"
+  accessed: "20.07.2026"
+
+eigene-passwortgrafik:
+  type: own
+  title: Schematische Darstellung eines Passwortangriffs
+  author: Beat Sturzenegger
+  shortAuthor: B. Sturzenegger
+  year: 2026
+  license: "Eigene Darstellung"

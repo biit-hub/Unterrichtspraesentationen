@@ -1,0 +1,25 @@
+{
+  "name": "unterrichtspraesentationen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22 <25" },
+  "scripts": {
+    "test": "node --test --test-isolation=none",
+    "presentation:create": "node scripts/create-presentation.mjs",
+    "presentation:validate": "node scripts/validate-presentation.mjs",
+    "presentation:build": "node scripts/build-presentation.mjs",
+    "presentation:build-all": "node scripts/build-all.mjs",
+    "presentation:dev": "node scripts/dev-server.mjs",
+    "presentation:moodle": "node scripts/package-moodle.mjs"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "chokidar": "^4.0.3",
+    "katex": "^0.16.22",
+    "marked": "^16.1.2",
+    "reveal.js": "^5.2.1",
+    "ws": "^8.18.3",
+    "yaml": "^2.8.1"
+  }
+}

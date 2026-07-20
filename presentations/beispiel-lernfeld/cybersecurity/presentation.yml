@@ -1,0 +1,12 @@
+title: Wie sicher ist dein Passwort?
+subtitle: Cybersecurity verstehen und praktisch anwenden
+learningField: Beispiel-Lernfeld
+topic: Cybersecurity
+description: Technischer und visueller Test der Präsentationsvorlage
+tags: [cybersecurity, passwörter]
+status: published
+sources:
+  enabled: true
+  generateSlides: true
+  showImageAttribution: true
+  showSlideReferences: true

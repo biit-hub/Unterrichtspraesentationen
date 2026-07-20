@@ -1,0 +1,140 @@
+# Folientypen
+
+`type` bestimmt Aufbau/Layout, `category` ausschließlich Icon und Kategorietext. Eine explizite Kategorie überschreibt den Standard.
+
+| Typ | Zweck | Standardkategorie | Layout | Didaktischer Einsatz |
+|---|---|---|---|---|
+| `title` | Einstieg | content | center | Titel und Leitfrage |
+| `section` | Abschnittswechsel | content | center | Orientierung |
+| `content` | allgemeiner Inhalt | content | top | Erklärung/Beispiel |
+| `learning-goals` | Lernziele | learning-goals | top | überprüfbare Ziele |
+| `assignment` | Arbeitsauftrag | assignment | top | klare Handlungen |
+| `info` | Merksatz | info | top | eine Kernaussage |
+| `theory` | Lehrvortrag | theory | top | Begriffe/Modelle |
+| `code` | Quellcode | theory | top | kleine Ausschnitte |
+| `image` | visuelles Beispiel | content | top | ein dominantes Bild |
+| `interaction` | lokale Aktivität | assignment | top | Aktivierung |
+| `summary` | Sicherung | content | top | wenige Kernpunkte |
+| `exit-ticket` | Reflexion | assignment | top | kurze Diagnose |
+
+## Kopierbare Beispiele
+
+```markdown
+<!-- slide
+type: title
+-->
+# Titel
+## Untertitel
+```
+
+```markdown
+<!-- slide
+type: section
+section: Neues Kapitel
+-->
+## Neues Kapitel
+```
+
+```markdown
+<!-- slide
+type: content
+category: theory
+section: Grundlagen
+-->
+## Erklärung
+Text und Beispiel.
+```
+
+```markdown
+<!-- slide
+type: learning-goals
+section: Einstieg
+-->
+## Lernziele
+- Ich kann …
+```
+
+```markdown
+<!-- slide
+type: assignment
+section: Übung
+duration: 15 Minuten
+socialForm: Zweiergruppe
+submission: Moodle
+materials: Computer
+-->
+## Auftrag
+1. Analysiert …
+```
+
+```markdown
+<!-- slide
+type: info
+section: Merksatz
+-->
+## Wichtig
+Länge ist entscheidend.
+```
+
+```markdown
+<!-- slide
+type: theory
+section: Modell
+sources: [quelle]
+-->
+## Theorie
+Ein Modell erklärt …
+```
+
+```markdown
+<!-- slide
+type: code
+section: Beispiel
+-->
+## Code
+```js
+console.log("lokal");
+```
+```
+
+```markdown
+<!-- slide
+type: image
+section: Beispiel
+-->
+## Darstellung
+![Alt-Text](assets/bild.png)
+<!-- image-source: bildquelle -->
+```
+
+```markdown
+<!-- slide
+type: interaction
+section: Kontrolle
+-->
+## Prüfe dich
+<details><summary>Lösung</summary>Antwort</details>
+```
+
+```markdown
+<!-- slide
+type: summary
+section: Sicherung
+-->
+## Zusammenfassung
+- Kernpunkt eins
+- Kernpunkt zwei
+```
+
+```markdown
+<!-- slide
+type: exit-ticket
+section: Abschluss
+duration: 3 Minuten
+socialForm: Einzelarbeit
+-->
+## Exit-Ticket
+Was nimmst du mit?
+```
+
+Für `title`/`section` möglichst wenig Text verwenden. Inhalts- und Theorieblöcke bei Überfüllung teilen. Aufträge beginnen mit einem Verb und enthalten ein sichtbares Ergebnis.

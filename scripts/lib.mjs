@@ -1,0 +1,221 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import YAML from "yaml";
+import { marked } from "marked";
+
+export const ROOT = path.resolve(import.meta.dirname, "..");
+export const STATUSES = ["draft", "review", "published", "archived"];
+export const TYPES = ["title", "section", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"];
+export const CATEGORIES = ["content", "learning-goals", "assignment", "info", "theory"];
+export const SOURCE_TYPES = ["website", "book", "article", "image", "video", "documentation", "own", "ai-generated"];
+export const TYPE_DEFAULTS = {
+  title: ["content", "center"], section: ["content", "center"], content: ["content", "top"],
+  "learning-goals": ["learning-goals", "top"], assignment: ["assignment", "top"],
+  info: ["info", "top"], theory: ["theory", "top"], code: ["theory", "top"],
+  image: ["content", "top"], interaction: ["assignment", "top"], summary: ["content", "top"],
+  "exit-ticket": ["assignment", "top"]
+};
+const SOURCE_REQUIRED = {
+  website: ["title", "author", "url"], book: ["title", "author", "publisher"],
+  article: ["title", "author"], image: ["title", "author"], video: ["title", "author", "url"],
+  documentation: ["title", "author", "url"], own: ["title", "author"], "ai-generated": ["title", "author"]
+};
+const KEY_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+export function parseArgs(argv = process.argv.slice(2)) {
+  const result = {};
+  for (let i = 0; i < argv.length; i++) if (argv[i].startsWith("--")) result[argv[i].slice(2)] = argv[i + 1]?.startsWith("--") ? true : argv[++i] ?? true;
+  return result;
+}
+export function slugify(value) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/ß/g, "ss").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+export function resolvePresentation(input) {
+  if (!input) throw new Error('Pfad fehlt. Beispiel: --path "presentations/lernfeld/thema"');
+  const resolved = path.resolve(ROOT, input);
+  const base = path.join(ROOT, "presentations") + path.sep;
+  if (!resolved.startsWith(base)) throw new Error("Der Präsentationspfad muss unter presentations/ liegen.");
+  return resolved;
+}
+export function outputPath(dir) {
+  const rel = path.relative(path.join(ROOT, "presentations"), dir);
+  return path.join(ROOT, "dist", rel);
+}
+export async function readYaml(file, fallback = null) {
+  try { return YAML.parse(await fs.readFile(file, "utf8")); }
+  catch (error) {
+    if (error.code === "ENOENT" && fallback !== null) return fallback;
+    throw new Error(`${file}: YAML kann nicht gelesen werden: ${error.message}`);
+  }
+}
+export async function loadPresentation(dir) {
+  const defaults = await readYaml(path.join(ROOT, "config", "defaults.yml"));
+  const configFile = path.join(dir, "presentation.yml");
+  const local = await readYaml(configFile);
+  const sources = await readYaml(path.join(dir, "sources.yml"), {});
+  const markdown = await fs.readFile(path.join(dir, "slides.md"), "utf8");
+  return {
+    dir, configFile, markdown, sources: sources || {},
+    config: { ...defaults, ...local, theme: { ...defaults.theme, ...local.theme }, sources: { ...defaults.sources, ...local.sources } }
+  };
+}
+export function splitSlides(markdown) {
+  return markdown.replace(/^\uFEFF/, "").split(/^\s*---\s*$/m).map(s => s.trim()).filter(Boolean);
+}
+export function parseSlide(raw, index) {
+  const matches = [...raw.matchAll(/<!--\s*slide\s*\r?\n([\s\S]*?)-->/gi)];
+  let metadata = {};
+  let metadataError = null;
+  if (matches.length === 1) {
+    try { metadata = YAML.parse(matches[0][1]) || {}; } catch (e) { metadataError = e.message; }
+  }
+  const type = metadata.type || (index === 0 ? "title" : "content");
+  const [defaultCategory, defaultLayout] = TYPE_DEFAULTS[type] || ["content", "top"];
+  return { raw, index: index + 1, metadataCount: matches.length, metadataError,
+    meta: { ...metadata, type, category: metadata.category || defaultCategory, layout: metadata.layout || defaultLayout } };
+}
+export function parseSlides(markdown) { return splitSlides(markdown).map(parseSlide); }
+function refsIn(text) {
+  const refs = [];
+  for (const match of text.matchAll(/\[@([a-z0-9-]+(?:\s*;\s*@[a-z0-9-]+)*)\]/gi))
+    refs.push(...match[1].split(/\s*;\s*@/).map(x => x.toLowerCase()));
+  return refs;
+}
+export function collectReferences(slides) {
+  const order = [], usages = [];
+  const add = (key, slide) => { if (!order.includes(key)) order.push(key); usages.push({ key, slide }); };
+  for (const slide of slides) {
+    refsIn(slide.raw).forEach(k => add(k, slide.index));
+    (slide.meta.sources || []).forEach(k => add(String(k), slide.index));
+    for (const m of slide.raw.matchAll(/<!--\s*image-source:\s*([a-z0-9-]+)\s*-->/gi)) add(m[1], slide.index);
+  }
+  return { order, usages, numbers: Object.fromEntries(order.map((k, i) => [k, i + 1])) };
+}
+function nearest(key, keys) {
+  const score = x => [...new Set(key + x)].filter(c => key.includes(c) && x.includes(c)).length;
+  return keys.sort((a, b) => score(b) - score(a))[0];
+}
+export async function validate(dir) {
+  const errors = [], warnings = [];
+  let data;
+  try { data = await loadPresentation(dir); } catch (e) { return { errors: [e.message], warnings, data: null }; }
+  const { config: c, configFile, sources } = data;
+  for (const field of ["title", "learningField", "topic", "status"])
+    if (!c[field]) errors.push(`${configFile}: Feld "${field}" fehlt. Ergänzen Sie "${field}: …".`);
+  if (c.status && !STATUSES.includes(c.status)) errors.push(`${configFile}: Unbekannter Status "${c.status}". Erlaubt: ${STATUSES.join(", ")}.`);
+  const slides = parseSlides(data.markdown);
+  if (!slides.some(s => s.meta.type === "title")) errors.push(`${path.join(dir, "slides.md")}: Mindestens eine Folie braucht "type: title".`);
+  for (const s of slides) {
+    if (s.metadataCount > 1) errors.push(`slides.md, Folie ${s.index}: Mehrere slide-Metadatenblöcke gefunden.`);
+    if (s.metadataError) errors.push(`slides.md, Folie ${s.index}: Ungültige Metadaten: ${s.metadataError}`);
+    if (!TYPES.includes(s.meta.type)) errors.push(`slides.md, Folie ${s.index}: Unbekannter type "${s.meta.type}".`);
+    if (!CATEGORIES.includes(s.meta.category)) errors.push(`slides.md, Folie ${s.index}: Unbekannte category "${s.meta.category}".`);
+    if (!["top", "center"].includes(s.meta.layout)) errors.push(`slides.md, Folie ${s.index}: layout muss "top" oder "center" sein.`);
+    if (["assignment", "exit-ticket"].includes(s.meta.type) && !/^#{1,3}\s+.+/m.test(s.raw.replace(/<!--[\s\S]*?-->/g, "")))
+      errors.push(`slides.md, Folie ${s.index}: Auftragsfolie benötigt eine Überschrift.`);
+    if (s.raw.replace(/<!--[\s\S]*?-->/g, "").length > 1600) warnings.push(`slides.md, Folie ${s.index}: Sehr viel Text; Inhalt aufteilen.`);
+    for (const m of s.raw.matchAll(/!\[[^\]]*\]\((?!https?:|data:)([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      const asset = path.resolve(dir, decodeURI(m[1]));
+      try { await fs.access(asset); } catch { errors.push(`slides.md, Folie ${s.index}: Lokales Asset fehlt: ${m[1]}`); }
+      const tail = s.raw.slice(m.index + m[0].length, m.index + m[0].length + 150);
+      if (!/^\s*<!--\s*image-source:/i.test(tail)) warnings.push(`slides.md, Folie ${s.index}: Lokales Bild "${m[1]}" hat keine image-source.`);
+    }
+  }
+  const refs = collectReferences(slides);
+  for (const key of Object.keys(sources)) {
+    if (!KEY_RE.test(key)) errors.push(`sources.yml: Ungültiger Schlüssel "${key}". Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche.`);
+    const source = sources[key] || {};
+    if (!SOURCE_TYPES.includes(source.type)) errors.push(`sources.yml: Quelle "${key}", Feld "type": unbekannt oder fehlt.`);
+    for (const field of SOURCE_REQUIRED[source.type] || []) if (source[field] === undefined || source[field] === "")
+      errors.push(`sources.yml: Quelle "${key}", Feld "${field}" fehlt.`);
+    if (source.accessed && !/^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])\.\d{4}$/.test(String(source.accessed)))
+      errors.push(`sources.yml: Quelle "${key}", Feld "accessed" muss dd.mm.yyyy verwenden.`);
+  }
+  for (const use of refs.usages) if (!sources[use.key])
+    errors.push(`slides.md, Folie ${use.slide}: Quelle "${use.key}" fehlt in sources.yml.${Object.keys(sources).length ? ` Meinten Sie "${nearest(use.key, Object.keys(sources))}"?` : ""}`);
+  for (const key of Object.keys(sources)) if (!refs.order.includes(key)) warnings.push(`sources.yml: Quelle "${key}" ist definiert, aber nicht verwendet.`);
+  return { errors, warnings, data: { ...data, slides, refs } };
+}
+export function formatSource(s) {
+  const author = s.author || "Ohne Autor"; const year = s.year ? ` (${s.year})` : "";
+  let tail = s.publisher || s.journal || s.platform || "";
+  if (s.pages) tail += `${tail ? ", " : ""}S. ${s.pages}`;
+  if (s.url) tail += `${tail ? ". " : ""}<a href="${escapeAttr(String(s.url))}">${escapeHtml(String(s.url))}</a>`;
+  if (s.accessed) tail += `${tail ? " " : ""}(Zugriff: ${escapeHtml(String(s.accessed))})`;
+  if (s.license) tail += `${tail ? ". " : ""}Lizenz: ${escapeHtml(String(s.license))}`;
+  if (s.note) tail += `${tail ? ". " : ""}${escapeHtml(String(s.note))}`;
+  return `${escapeHtml(author)}${year}: <em>${escapeHtml(s.title || "")}</em>${tail ? `. ${tail}` : ""}`;
+}
+function escapeHtml(x) { return String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function escapeAttr(x) { return escapeHtml(x).replace(/'/g, "&#39;"); }
+function iconName(category) { return CATEGORIES.includes(category) ? category : "content"; }
+function renderMarkdown(text, numbers, sources, config) {
+  let cleaned = text.replace(/<!--\s*(?:slide|codex)\b[\s\S]*?-->/gi, "");
+  const notes = [...cleaned.matchAll(/<!--\s*notes\s*\r?\n([\s\S]*?)-->/gi)].map(m => m[1].trim()).join("\n");
+  cleaned = cleaned.replace(/<!--\s*notes\b[\s\S]*?-->/gi, "");
+  cleaned = cleaned.replace(/<!--\s*image-source:\s*([a-z0-9-]+)\s*-->/gi, (_, key) => {
+    if (!config.sources.showImageAttribution) return "";
+    const s = sources[key], n = numbers[key]; if (!s) return "";
+    return `\n<small class="image-attribution">Quelle: ${escapeHtml(s.shortAuthor || s.author)}, ${escapeHtml(s.year || "o. J.")} <a href="#/quellen-${n}">[${n}]</a></small>\n`;
+  });
+  cleaned = cleaned.replace(/\[@([a-z0-9-]+(?:\s*;\s*@[a-z0-9-]+)*)\]/gi, (_, group) => {
+    const ns = group.split(/\s*;\s*@/).map(k => numbers[k]);
+    return `<a class="citation" href="#/quellen-${ns[0]}" aria-label="Quelle ${ns.join(", ")}">[${ns.join(", ")}]</a>`;
+  });
+  cleaned = cleaned.replace(/^(\s*)-\s+\[fragment\]\s+(.+)$/gim, '$1- <span class="fragment">$2</span>');
+  const html = marked.parse(cleaned, { gfm: true });
+  return { html, notes };
+}
+export function buildHtml(data, builtAt = new Date()) {
+  const { config: c, slides, refs, sources } = data;
+  const date = new Intl.DateTimeFormat("de-CH", { timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "numeric" }).format(builtAt).replaceAll("/", ".");
+  const sections = slides.map(s => {
+    const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c);
+    const m = s.meta, titleLike = ["title", "section"].includes(m.type);
+    const labels = [["duration", "Dauer"], ["socialForm", "Sozialform"], ["submission", "Abgabe"], ["materials", "Hilfsmittel"]]
+      .filter(([k]) => m[k]).map(([k, label]) => `<span><strong>${label}:</strong> ${escapeHtml(m[k])}</span>`).join("");
+    const slideRefs = c.sources.showSlideReferences && m.sources?.length ? `<div class="slide-references">${m.sources.map(k => `<a href="#/quellen-${refs.numbers[k]}">[${refs.numbers[k]}]</a>`).join(" ")}</div>` : "";
+    return `<section id="folie-${s.index}" class="slide-type-${m.type} layout-${m.layout} ${(m.classes || []).join(" ")}" data-transition="${escapeAttr(m.transition || c.theme.transition)}">
+${!m.hideHeader && !titleLike ? `<header><img src="theme/icons/${iconName(m.category)}.svg" alt=""><div><strong>${escapeHtml(c.learningField)}</strong><small>${escapeHtml(m.section || c.topic)}</small></div><span>${escapeHtml({content:"Inhalt","learning-goals":"Lernziele",assignment:"Auftrag",info:"Info",theory:"Theorie"}[m.category])}</span></header>` : ""}
+<div class="slide-body">${labels ? `<div class="assignment-labels">${labels}</div>` : ""}${html}${slideRefs}</div>
+${!m.hideFooter ? `<footer><span>Aktualisiert: ${date}</span><span class="slide-number"></span></footer>` : ""}
+${notes ? `<aside class="notes">${escapeHtml(notes)}</aside>` : ""}</section>`;
+  });
+  if (c.sources.enabled && c.sources.generateSlides && refs.order.length) {
+    const perPage = 6, pages = Math.ceil(refs.order.length / perPage);
+    for (let p = 0; p < pages; p++) {
+      const keys = refs.order.slice(p * perPage, (p + 1) * perPage);
+      sections.push(`<section class="slide-type-content layout-top sources-slide"><header><img src="theme/icons/content.svg" alt=""><div><strong>${escapeHtml(c.learningField)}</strong><small>Quellen</small></div><span>Inhalt</span></header><div class="slide-body"><h2>Quellen · ${p + 1}/${pages}</h2><ol start="${p * perPage + 1}">${keys.map(k => `<li id="quellen-${refs.numbers[k]}">${formatSource(sources[k])}</li>`).join("")}</ol></div><footer><span>Aktualisiert: ${date}</span><span class="slide-number"></span></footer></section>`);
+    }
+  }
+  return `<!doctype html><html lang="${escapeAttr(c.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
+}
+export async function copyRuntime(out, sourceDir) {
+  const cp = (a, b) => fs.cp(a, b, { recursive: true });
+  await fs.mkdir(path.join(out, "reveal", "plugin"), { recursive: true });
+  await Promise.all([
+    fs.copyFile(path.join(ROOT, "node_modules/reveal.js/dist/reset.css"), path.join(out, "reveal/reset.css")),
+    fs.copyFile(path.join(ROOT, "node_modules/reveal.js/dist/reveal.css"), path.join(out, "reveal/reveal.css")),
+    fs.copyFile(path.join(ROOT, "node_modules/reveal.js/dist/reveal.js"), path.join(out, "reveal/reveal.js")),
+    cp(path.join(ROOT, "node_modules/reveal.js/plugin/notes"), path.join(out, "reveal/plugin/notes")),
+    cp(path.join(ROOT, "node_modules/reveal.js/plugin/highlight"), path.join(out, "reveal/plugin/highlight")),
+    cp(path.join(ROOT, "node_modules/reveal.js/plugin/math"), path.join(out, "reveal/plugin/math")),
+    cp(path.join(ROOT, "template/theme"), path.join(out, "theme")),
+    cp(path.join(sourceDir, "assets"), path.join(out, "assets")).catch(e => { if (e.code !== "ENOENT") throw e; })
+  ]);
+  await cp(path.join(ROOT, "node_modules/katex/dist"), path.join(out, "reveal/plugin/math/katex/dist"));
+  await cp(path.join(ROOT, "template/icons"), path.join(out, "theme/icons"));
+  await fs.copyFile(path.join(ROOT, "template/reveal.config.js"), path.join(out, "theme/reveal.config.js"));
+}
+export async function build(dir) {
+  const result = await validate(dir);
+  result.warnings.forEach(w => console.warn(`WARNUNG: ${w}`));
+  if (result.errors.length) throw new Error(result.errors.join("\n"));
+  const out = outputPath(dir), builtAt = new Date();
+  await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); await fs.mkdir(out, { recursive: true });
+  await copyRuntime(out, dir);
+  await fs.writeFile(path.join(out, "index.html"), buildHtml(result.data, builtAt));
+  await fs.writeFile(path.join(out, "build-info.json"), JSON.stringify({ presentation: path.relative(ROOT, dir).split(path.sep).join("/"), builtAt: builtAt.toISOString() }, null, 2));
+  return { out, data: result.data };
+}

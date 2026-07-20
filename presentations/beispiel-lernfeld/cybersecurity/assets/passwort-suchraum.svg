@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="t d">
+  <title id="t">Passwort-Suchraum</title><desc id="d">Ein Schlüssel vor einem wachsenden Raster aus möglichen Zeichen.</desc>
+  <rect width="900" height="360" rx="24" fill="#e9f4f8"/>
+  <g fill="#fff" stroke="#16759f" stroke-width="3">
+    <rect x="390" y="55" width="95" height="70" rx="10"/><rect x="505" y="55" width="95" height="70" rx="10"/><rect x="620" y="55" width="95" height="70" rx="10"/>
+    <rect x="390" y="145" width="95" height="70" rx="10"/><rect x="505" y="145" width="95" height="70" rx="10"/><rect x="620" y="145" width="95" height="70" rx="10"/>
+    <rect x="390" y="235" width="95" height="70" rx="10"/><rect x="505" y="235" width="95" height="70" rx="10"/><rect x="620" y="235" width="95" height="70" rx="10"/>
+  </g>
+  <g fill="#17324d" font-family="Arial" font-size="34" text-anchor="middle"><text x="438" y="101">A</text><text x="553" y="101">7</text><text x="668" y="101">?</text><text x="438" y="191">b</text><text x="553" y="191">9</text><text x="668" y="191">!</text><text x="438" y="281">Z</text><text x="553" y="281">2</text><text x="668" y="281">#</text></g>
+  <circle cx="190" cy="180" r="66" fill="none" stroke="#d97706" stroke-width="24"/><path d="M245 215l105 72m-43-30 30-42m-9 57 28-39" stroke="#d97706" stroke-width="24" stroke-linecap="round"/>
+</svg>

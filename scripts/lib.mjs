@@ -2,12 +2,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import YAML from "yaml";
 import { marked } from "marked";
+import { reportRenderedValidation, validateRenderedOutput } from "./render-validation.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
 export const STATUSES = ["draft", "review", "published", "archived"];
 export const TYPES = ["title", "section", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"];
 export const CATEGORIES = ["content", "learning-goals", "assignment", "info", "theory"];
 export const SOURCE_TYPES = ["website", "book", "article", "image", "video", "documentation", "own", "ai-generated"];
+export const FIT_DEFAULTS = {
+  titleSize: 46, contentSize: 32, minTitleSize: 34, minContentSize: 24,
+  codeContentSize: 26, codeMinContentSize: 20, sourceContentSize: 21, sourceMinContentSize: 16
+};
 export const TYPE_DEFAULTS = {
   title: ["content", "center"], section: ["content", "center"], content: ["content", "top"],
   "learning-goals": ["learning-goals", "top"], assignment: ["assignment", "top"],
@@ -73,7 +78,7 @@ export function parseSlide(raw, index) {
   const type = metadata.type || (index === 0 ? "title" : "content");
   const [defaultCategory, defaultLayout] = TYPE_DEFAULTS[type] || ["content", "top"];
   return { raw, index: index + 1, metadataCount: matches.length, metadataError,
-    meta: { ...metadata, type, category: metadata.category || defaultCategory, layout: metadata.layout || defaultLayout } };
+    meta: { ...metadata, type, category: metadata.category || defaultCategory, layout: metadata.layout || defaultLayout, fit: metadata.fit || "auto" } };
 }
 export function parseSlides(markdown) { return splitSlides(markdown).map(parseSlide); }
 function refsIn(text) {
@@ -112,6 +117,20 @@ export async function validate(dir) {
     if (!TYPES.includes(s.meta.type)) errors.push(`slides.md, Folie ${s.index}: Unbekannter type "${s.meta.type}".`);
     if (!CATEGORIES.includes(s.meta.category)) errors.push(`slides.md, Folie ${s.index}: Unbekannte category "${s.meta.category}".`);
     if (!["top", "center"].includes(s.meta.layout)) errors.push(`slides.md, Folie ${s.index}: layout muss "top" oder "center" sein.`);
+    if (!["auto", "off"].includes(s.meta.fit)) errors.push(`slides.md, Folie ${s.index}: fit muss "auto" oder "off" sein.`);
+    for (const field of ["titleSize", "contentSize", "minTitleSize", "minContentSize"]) {
+      if (s.meta[field] !== undefined && (!Number.isFinite(Number(s.meta[field])) || Number(s.meta[field]) <= 0))
+        errors.push(`slides.md, Folie ${s.index}: "${field}" muss eine positive Pixelzahl ohne Einheit sein.`);
+    }
+    if (s.meta.minTitleSize !== undefined && s.meta.titleSize !== undefined && Number(s.meta.minTitleSize) > Number(s.meta.titleSize))
+      errors.push(`slides.md, Folie ${s.index}: minTitleSize darf titleSize nicht überschreiten.`);
+    if (s.meta.minContentSize !== undefined && s.meta.contentSize !== undefined && Number(s.meta.minContentSize) > Number(s.meta.contentSize))
+      errors.push(`slides.md, Folie ${s.index}: minContentSize darf contentSize nicht überschreiten.`);
+    const recommendedMin = s.meta.type === "code" ? FIT_DEFAULTS.codeMinContentSize : FIT_DEFAULTS.minContentSize;
+    if (s.meta.contentSize !== undefined && Number(s.meta.contentSize) < recommendedMin)
+      warnings.push(`slides.md, Folie ${s.index}: Manuelle Inhaltsschrift ${s.meta.contentSize} px; empfohlen sind mindestens ${recommendedMin} px.`);
+    if (s.meta.titleSize !== undefined && Number(s.meta.titleSize) < FIT_DEFAULTS.minTitleSize)
+      warnings.push(`slides.md, Folie ${s.index}: Manuelle Titelschrift ${s.meta.titleSize} px; empfohlen sind mindestens ${FIT_DEFAULTS.minTitleSize} px.`);
     if (["assignment", "exit-ticket"].includes(s.meta.type) && !/^#{1,3}\s+.+/m.test(s.raw.replace(/<!--[\s\S]*?-->/g, "")))
       errors.push(`slides.md, Folie ${s.index}: Auftragsfolie benötigt eine Überschrift.`);
     if (s.raw.replace(/<!--[\s\S]*?-->/g, "").length > 1600) warnings.push(`slides.md, Folie ${s.index}: Sehr viel Text; Inhalt aufteilen.`);
@@ -170,26 +189,37 @@ function renderMarkdown(text, numbers, sources, config) {
 export function buildHtml(data, builtAt = new Date()) {
   const { config: c, slides, refs, sources } = data;
   const date = new Intl.DateTimeFormat("de-CH", { timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "numeric" }).format(builtAt).replaceAll("/", ".");
+  const sourcePages = c.sources.enabled && c.sources.generateSlides && refs.order.length ? Math.ceil(refs.order.length / 6) : 0;
+  const totalSlides = slides.length + sourcePages;
   const sections = slides.map(s => {
     const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c);
     const m = s.meta, titleLike = ["title", "section"].includes(m.type);
     const labels = [["duration", "Dauer"], ["socialForm", "Sozialform"], ["submission", "Abgabe"], ["materials", "Hilfsmittel"]]
       .filter(([k]) => m[k]).map(([k, label]) => `<span><strong>${label}:</strong> ${escapeHtml(m[k])}</span>`).join("");
+    const contentHtml = labels
+      ? html.replace(/(<h[1-3][^>]*>[\s\S]*?<\/h[1-3]>)/, `$1<div class="assignment-labels">${labels}</div>`)
+      : html;
     const slideRefs = c.sources.showSlideReferences && m.sources?.length ? `<div class="slide-references">${m.sources.map(k => `<a href="#/quellen-${refs.numbers[k]}">[${refs.numbers[k]}]</a>`).join(" ")}</div>` : "";
-    return `<section id="folie-${s.index}" class="slide-type-${m.type} layout-${m.layout} ${(m.classes || []).join(" ")}" data-transition="${escapeAttr(m.transition || c.theme.transition)}">
-${!m.hideHeader && !titleLike ? `<header><img src="theme/icons/${iconName(m.category)}.svg" alt=""><div><strong>${escapeHtml(c.learningField)}</strong><small>${escapeHtml(m.section || c.topic)}</small></div><span>${escapeHtml({content:"Inhalt","learning-goals":"Lernziele",assignment:"Auftrag",info:"Info",theory:"Theorie"}[m.category])}</span></header>` : ""}
-<div class="slide-body">${labels ? `<div class="assignment-labels">${labels}</div>` : ""}${html}${slideRefs}</div>
-${!m.hideFooter ? `<footer><span>Aktualisiert: ${date}</span><span class="slide-number"></span></footer>` : ""}
+    const contentSize = m.contentSize ?? (m.type === "code" ? FIT_DEFAULTS.codeContentSize : FIT_DEFAULTS.contentSize);
+    const minContentSize = m.minContentSize ?? (m.type === "code" ? FIT_DEFAULTS.codeMinContentSize : FIT_DEFAULTS.minContentSize);
+    const titleSize = m.titleSize ?? (titleLike ? 58 : FIT_DEFAULTS.titleSize);
+    const minTitleSize = m.minTitleSize ?? (titleLike ? 40 : FIT_DEFAULTS.minTitleSize);
+    const categoryLabel = {content:"Inhalt","learning-goals":"Lernziele",assignment:"Auftrag",info:"Info",theory:"Lehrervortrag / Theorie"}[m.category];
+    const header = !m.hideHeader ? `<header class="slide-header"><span class="slide-category-icon"><img src="theme/icons/${iconName(m.category)}.svg" alt=""></span><span class="slide-header-copy"><span class="slide-learning-field">${escapeHtml(c.learningField)}</span><span class="slide-section-label">${escapeHtml(m.section || c.topic)}</span></span><span class="slide-category-label">${escapeHtml(categoryLabel)}</span></header>` : "";
+    const footer = !m.hideFooter ? `<footer class="slide-footer"><span>Aktualisiert: ${date}</span><span class="slide-counter"></span></footer>` : "";
+    return `<section id="folie-${s.index}" class="slide-type-${m.type} layout-${m.layout} ${(m.classes || []).join(" ")}${!header ? " no-slide-header" : ""}${!footer ? " no-slide-footer" : ""}" data-transition="${escapeAttr(m.transition || c.theme.transition)}" data-slide-number="${s.index}" data-fit="${m.fit}" data-title-size="${titleSize}" data-content-size="${contentSize}" data-min-title-size="${minTitleSize}" data-min-content-size="${minContentSize}" data-manual-title-size="${m.titleSize !== undefined}" data-manual-content-size="${m.contentSize !== undefined}" data-fit-status="pending" data-fit-ready="false">
+<div class="slide-shell">${header}<main class="slide-content">${contentHtml}${slideRefs}</main>${footer}<div class="slide-progress" aria-hidden="true"><div class="slide-progress-value" style="--slide-progress-value:${(s.index / totalSlides * 100).toFixed(2)}%"></div></div></div>
 ${notes ? `<aside class="notes">${escapeHtml(notes)}</aside>` : ""}</section>`;
   });
   if (c.sources.enabled && c.sources.generateSlides && refs.order.length) {
     const perPage = 6, pages = Math.ceil(refs.order.length / perPage);
     for (let p = 0; p < pages; p++) {
       const keys = refs.order.slice(p * perPage, (p + 1) * perPage);
-      sections.push(`<section class="slide-type-content layout-top sources-slide"><header><img src="theme/icons/content.svg" alt=""><div><strong>${escapeHtml(c.learningField)}</strong><small>Quellen</small></div><span>Inhalt</span></header><div class="slide-body"><h2>Quellen · ${p + 1}/${pages}</h2><ol start="${p * perPage + 1}">${keys.map(k => `<li id="quellen-${refs.numbers[k]}">${formatSource(sources[k])}</li>`).join("")}</ol></div><footer><span>Aktualisiert: ${date}</span><span class="slide-number"></span></footer></section>`);
+      const number = slides.length + p + 1;
+      sections.push(`<section class="slide-type-content layout-top sources-slide" data-slide-number="${number}" data-fit="auto" data-title-size="${FIT_DEFAULTS.titleSize}" data-content-size="${FIT_DEFAULTS.sourceContentSize}" data-min-title-size="${FIT_DEFAULTS.minTitleSize}" data-min-content-size="${FIT_DEFAULTS.sourceMinContentSize}" data-manual-title-size="false" data-manual-content-size="false" data-fit-status="pending" data-fit-ready="false"><div class="slide-shell"><header class="slide-header"><span class="slide-category-icon"><img src="theme/icons/content.svg" alt=""></span><span class="slide-header-copy"><span class="slide-learning-field">${escapeHtml(c.learningField)}</span><span class="slide-section-label">Quellen</span></span><span class="slide-category-label">Inhalt</span></header><main class="slide-content"><h2>Quellen · ${p + 1}/${pages}</h2><ol start="${p * perPage + 1}">${keys.map(k => `<li id="quellen-${refs.numbers[k]}">${formatSource(sources[k])}</li>`).join("")}</ol></main><footer class="slide-footer"><span>Aktualisiert: ${date}</span><span class="slide-counter"></span></footer><div class="slide-progress" aria-hidden="true"><div class="slide-progress-value" style="--slide-progress-value:${(number / totalSlides * 100).toFixed(2)}%"></div></div></div></section>`);
     }
   }
-  return `<!doctype html><html lang="${escapeAttr(c.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
+  return `<!doctype html><html lang="${escapeAttr(c.language)}" data-fit-ready="false"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/fit.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
 }
 export async function copyRuntime(out, sourceDir) {
   const cp = (a, b) => fs.cp(a, b, { recursive: true });
@@ -206,16 +236,22 @@ export async function copyRuntime(out, sourceDir) {
   ]);
   await cp(path.join(ROOT, "node_modules/katex/dist"), path.join(out, "reveal/plugin/math/katex/dist"));
   await cp(path.join(ROOT, "template/icons"), path.join(out, "theme/icons"));
+  await fs.copyFile(path.join(ROOT, "template/fit.js"), path.join(out, "theme/fit.js"));
   await fs.copyFile(path.join(ROOT, "template/reveal.config.js"), path.join(out, "theme/reveal.config.js"));
 }
-export async function build(dir) {
+export async function build(dir, options = {}) {
   const result = await validate(dir);
   result.warnings.forEach(w => console.warn(`WARNUNG: ${w}`));
   if (result.errors.length) throw new Error(result.errors.join("\n"));
-  const out = outputPath(dir), builtAt = new Date();
+  const out = options.outOverride || outputPath(dir), builtAt = new Date();
   await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); await fs.mkdir(out, { recursive: true });
   await copyRuntime(out, dir);
   await fs.writeFile(path.join(out, "index.html"), buildHtml(result.data, builtAt));
   await fs.writeFile(path.join(out, "build-info.json"), JSON.stringify({ presentation: path.relative(ROOT, dir).split(path.sep).join("/"), builtAt: builtAt.toISOString() }, null, 2));
-  return { out, data: result.data };
+  let renderValidation = null;
+  if (options.visualCheck !== false) {
+    renderValidation = await validateRenderedOutput(out);
+    reportRenderedValidation(renderValidation);
+  }
+  return { out, data: result.data, renderValidation };
 }

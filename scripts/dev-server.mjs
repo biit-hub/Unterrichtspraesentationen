@@ -6,7 +6,7 @@ import { WebSocketServer } from "ws";
 import { build, parseArgs, resolvePresentation, ROOT } from "./lib.mjs";
 const args = parseArgs(), dir = resolvePresentation(args.path), port = Number(args.port || 4173);
 let out;
-async function rebuild() { try { ({ out } = await build(dir)); console.log(`[${new Date().toLocaleTimeString()}] Neu gebaut`); wss.clients.forEach(c => c.send("reload")); } catch (e) { console.error(e.message); } }
+async function rebuild() { try { ({ out } = await build(dir, { visualCheck: false })); console.log(`[${new Date().toLocaleTimeString()}] Neu gebaut`); wss.clients.forEach(c => c.send("reload")); } catch (e) { console.error(e.message); } }
 const server = http.createServer(async (req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, `http://${req.headers.host}`).pathname);
   let file = path.join(out, urlPath === "/" ? "index.html" : urlPath);

@@ -6,10 +6,14 @@ Reveal.initialize({
   plugins: [RevealNotes, RevealHighlight, RevealMath.KaTeX]
 });
 Reveal.on("slidechanged", updateNumbers);
-Reveal.on("ready", updateNumbers);
+Reveal.on("slidechanged", () => window.PresentationFit?.run());
+Reveal.on("ready", () => {
+  updateNumbers();
+  window.PresentationFit?.run();
+});
 function updateNumbers() {
   document.querySelectorAll(".slides>section").forEach((slide, i) => {
-    const target = slide.querySelector(".slide-number");
+    const target = slide.querySelector(".slide-counter");
     if (target) target.textContent = `${i + 1} / ${document.querySelectorAll(".slides>section").length}`;
   });
 }

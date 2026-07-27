@@ -12,7 +12,18 @@ test("Folientrennung ignoriert Trennlinien in Code", () => {
 test("Metadaten und Standardwerte", () => {
   const s = parseSlide("<!-- slide\ntype: assignment\n-->\n## Auftrag", 1);
   assert.equal(s.meta.category, "assignment"); assert.equal(s.meta.layout, "top");
+  assert.equal(s.meta.fit, "auto");
   assert.equal(parseSlide("# Titel", 0).meta.type, "title");
+});
+test("Fit-Metadaten und semantische Slide-Shell werden gerendert", () => {
+  const slide=parseSlide("<!-- slide\ntype: content\nfit: off\ntitleSize: 40\ncontentSize: 27\n-->\n## Titel\nText",0);
+  const data={config:{title:"T",language:"de-CH",learningField:"LF",topic:"X",theme:{transition:"fade"},sources:{enabled:false,generateSlides:false,showImageAttribution:false,showSlideReferences:false}},slides:[slide],refs:{order:[],numbers:{}},sources:{}};
+  const html=buildHtml(data);
+  assert.match(html,/class="slide-shell"/);
+  assert.match(html,/class="slide-content"/);
+  assert.match(html,/data-fit="off"/);
+  assert.match(html,/data-title-size="40"/);
+  assert.match(html,/data-content-size="27"/);
 });
 test("Quellen erhalten stabile Nummern", () => {
   const refs = collectReferences([{index:1,raw:"A [@zwei] [@eins; @zwei]",meta:{}},{index:2,raw:"[@eins]",meta:{}}]);
@@ -29,17 +40,25 @@ test("Build entfernt Codex-Kommentare, behält Notes nur als Notes", () => {
 test("Validierung meldet fehlende Quelle und ungültigen Status", async () => {
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),"praes-"));
   await fs.writeFile(path.join(dir,"presentation.yml"),"title: T\nlearningField: LF\ntopic: X\nstatus: falsch\n");
-  await fs.writeFile(path.join(dir,"slides.md"),"<!-- slide\ntype: title\n-->\n# T [@fehlt]\n");
+  await fs.writeFile(path.join(dir,"slides.md"),"<!-- slide\ntype: title\n-->\n# T [@fehlt]\n\n---\n\n<!-- slide\ntype: content\ncontentSize: 20\n-->\n## Klein\nText\n");
   const original=path.join(ROOT,"presentations","test-temp-validation");
   await fs.mkdir(path.dirname(original),{recursive:true}); await fs.rename(dir,original);
-  try { const r=await validate(original); assert.ok(r.errors.some(e=>e.includes("Unbekannter Status"))); assert.ok(r.errors.some(e=>e.includes('Quelle "fehlt"'))); }
+  try {
+    const r=await validate(original);
+    assert.ok(r.errors.some(e=>e.includes("Unbekannter Status")));
+    assert.ok(r.errors.some(e=>e.includes('Quelle "fehlt"')));
+    assert.ok(r.warnings.some(e=>e.includes("Manuelle Inhaltsschrift 20 px")));
+  }
   finally { await fs.rm(original,{recursive:true,force:true}); }
 });
 test("Langes Quellenverzeichnis wird aufgeteilt", () => {
   const sources=Object.fromEntries(Array.from({length:13},(_,i)=>[`q${i}`,{type:"own",title:`Q${i}`,author:"A"}]));
   const order=Object.keys(sources), numbers=Object.fromEntries(order.map((k,i)=>[k,i+1]));
   const data={config:{title:"T",language:"de-CH",learningField:"LF",topic:"X",theme:{transition:"fade"},sources:{enabled:true,generateSlides:true,showImageAttribution:true,showSlideReferences:true}},slides:[parseSlide("# T",0)],refs:{order,numbers},sources};
-  assert.equal((buildHtml(data).match(/sources-slide/g)||[]).length,3);
+  const html=buildHtml(data);
+  assert.equal((html.match(/sources-slide/g)||[]).length,3);
+  assert.match(html,/data-content-size="21"/);
+  assert.match(html,/data-min-content-size="16"/);
 });
 test("Einzel-Build lässt fremden Output unverändert", async () => {
   const dir=path.join(ROOT,"presentations","test-temp","datum"), other=path.join(ROOT,"dist","test-temp","fremd");
@@ -48,7 +67,7 @@ test("Einzel-Build lässt fremden Output unverändert", async () => {
   await fs.writeFile(path.join(dir,"slides.md"),"<!-- slide\ntype: title\n-->\n# Datum\n");
   await fs.writeFile(path.join(other,"marker.txt"),"unverändert");
   try {
-    const result=await build(dir);
+    const result=await build(dir,{visualCheck:false});
     assert.equal(await fs.readFile(path.join(other,"marker.txt"),"utf8"),"unverändert");
     const info=JSON.parse(await fs.readFile(path.join(result.out,"build-info.json"),"utf8"));
     assert.equal(info.presentation,"presentations/test-temp/datum");

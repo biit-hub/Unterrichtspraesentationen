@@ -45,6 +45,38 @@ Erstelle eine lokale Simulation. Keine Daten speichern oder übertragen.
 
 Slide- und Codex-Kommentare werden entfernt. Notes werden unsichtbare reveal.js-Referentennotizen. `type` steuert Aufbau/Layout, `category` Icon und Beschriftung.
 
+## Schriftgrössen und automatische Anpassung
+
+Standardmässig gilt `fit: auto`. Normale Titel starten bei 46 px, Fliesstext bei 32 px. Die Automatik reduziert Inhalt höchstens bis 24 px und Titel bis 34 px. Code startet bei 26 px und endet frühestens bei 20 px; Quellen verwenden 21 px bis mindestens 16 px.
+
+```markdown
+<!-- slide
+type: content
+category: theory
+section: Unfallursachen
+fit: auto
+-->
+```
+
+Alle Werte sind Pixelzahlen ohne Einheit:
+
+```markdown
+<!-- slide
+type: content
+category: theory
+section: Unfallursachen
+fit: off
+titleSize: 40
+contentSize: 27
+minTitleSize: 34
+minContentSize: 24
+-->
+```
+
+`contentSize` und `titleSize` sind verbindlich und sperren die jeweilige automatische Verkleinerung unabhängig voneinander. `fit: off` deaktiviert die gesamte Anpassung. Ein verbleibender Überlauf lässt Validierung, Build und Moodle-Export fehlschlagen. Manuelle Werte unter der empfohlenen Mindestgrösse sind erlaubt, erzeugen aber eine Lesbarkeitswarnung. Überfüllte Folien sollten inhaltlich aufgeteilt werden.
+
+Nach der Berechnung kennzeichnet der Renderer jede Folie intern mit `data-fit-status="unchanged"`, `"adjusted"` oder `"overflow"` sowie ursprünglichen und effektiven Pixelgrössen. Diese Attribute sind für Tests bestimmt und erzeugen keine sichtbaren Debug-Elemente.
+
 ## Fragmente und Lösungen
 
 ```markdown

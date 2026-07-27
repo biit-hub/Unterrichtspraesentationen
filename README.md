@@ -23,6 +23,14 @@ npm run presentation:build-all
 
 Inhalt wird in `slides.md`, Konfiguration in `presentation.yml`, Quellen in `sources.yml` und lokale Medien in `assets/` bearbeitet. `dist/` ist generiert und wird nie manuell geändert. Ein Einzel-Build erneuert nur seinen eigenen Output und sein Build-Datum; `build-all` erneuert alle berücksichtigten Präsentationen.
 
+Produktions-Build, Validierung und Moodle-Export führen eine echte Browserprüfung mit Playwright aus. Sie warten auf Schriften und Bilder, passen überfüllte Folien innerhalb lesbarer Mindestgrössen an und brechen bei verbleibendem Überlauf ab. Nach der Installation muss Chromium einmalig verfügbar gemacht werden:
+
+```powershell
+npx playwright install chromium
+```
+
+Automatisch angepasste Folien werden mit ursprünglicher und effektiver Schriftgrösse gemeldet. Inhalt darf nicht durch Footer oder Navigation verdeckt werden.
+
 ## Dokumentation
 
 - [Erste Präsentation](docs/erste-praesentation.md)

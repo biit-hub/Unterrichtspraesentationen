@@ -1,0 +1,111 @@
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const MIME = {
+  ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".woff2": "font/woff2"
+};
+
+export async function startServer(root) {
+  const server = http.createServer(async (request, response) => {
+    const relative = decodeURIComponent(new URL(request.url, "http://localhost").pathname).replace(/^\/+/, "") || "index.html";
+    const file = path.resolve(root, relative);
+    if (!file.startsWith(path.resolve(root) + path.sep) && file !== path.join(path.resolve(root), "index.html")) {
+      response.writeHead(403).end(); return;
+    }
+    try {
+      response.setHeader("Content-Type", MIME[path.extname(file)] || "application/octet-stream");
+      response.end(await fs.readFile(file));
+    } catch { response.writeHead(404).end("Nicht gefunden"); }
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  return { server, url: `http://127.0.0.1:${server.address().port}/` };
+}
+
+async function launchBrowser(chromium) {
+  const attempts = [
+    () => chromium.launch({ headless: true }),
+    () => chromium.launch({ headless: true, channel: "msedge" }),
+    () => chromium.launch({ headless: true, channel: "chrome" })
+  ];
+  let last;
+  for (const attempt of attempts) {
+    try { return await attempt(); } catch (error) { last = error; }
+  }
+  throw new Error(`Kein Chromium-Browser für die Layoutprüfung verfügbar. Führen Sie "npx playwright install chromium" aus.\n${last?.message || ""}`);
+}
+
+export async function validateRenderedOutput(out, options = {}) {
+  const { chromium } = await import("playwright");
+  const { server, url } = await startServer(out);
+  let browser;
+  try {
+    browser = await launchBrowser(chromium);
+    const page = await browser.newPage({ viewport: options.viewport || { width: 1920, height: 1080 } });
+    const consoleMessages = [];
+    page.on("console", message => {
+      if (["warning", "error"].includes(message.type())) consoleMessages.push({ type: message.type(), text: message.text() });
+    });
+    page.on("pageerror", error => consoleMessages.push({ type: "error", text: error.message }));
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForFunction(() => document.documentElement.dataset.fitReady === "true", null, { timeout: 15000 });
+    const total = await page.locator(".slides > section").count();
+    const slides = [];
+    for (let index = 0; index < total; index++) {
+      await page.evaluate(i => window.Reveal.slide(i), index);
+      slides.push(await page.evaluate(() => {
+        const slide = document.querySelector(".slides > section.present");
+        const content = slide?.querySelector(".slide-content");
+        const title = content?.querySelector(":scope > h1, :scope > h2, :scope > h3");
+        const footer = slide?.querySelector(".slide-footer");
+        const controls = document.querySelector(".reveal .controls");
+        const contentRect = content?.getBoundingClientRect();
+        const footerRect = footer?.getBoundingClientRect();
+        const controlsRect = controls?.getBoundingClientRect();
+        return {
+        number: Number(slide.dataset.slideNumber),
+        title: title?.textContent?.trim() || "",
+        status: slide.dataset.fitStatus,
+        originalContentSize: Number(slide.dataset.originalContentSize),
+        effectiveContentSize: Number(slide.dataset.effectiveContentSize),
+        originalTitleSize: Number(slide.dataset.originalTitleSize),
+        effectiveTitleSize: Number(slide.dataset.effectiveTitleSize),
+        contentOverflow: content ? content.scrollHeight > content.clientHeight + 1 || content.scrollWidth > content.clientWidth + 1 : false,
+        contentHeight: content?.clientHeight || 0,
+        contentScrollHeight: content?.scrollHeight || 0,
+        titleTop: title?.getBoundingClientRect().top || 0,
+        footerOverlap: Boolean(contentRect && footerRect && contentRect.bottom > footerRect.top + 1),
+        navigationFooterOverlap: Boolean(controlsRect && footerRect &&
+          controlsRect.left < footerRect.right && controlsRect.right > footerRect.left &&
+          controlsRect.top < footerRect.bottom && controlsRect.bottom > footerRect.top)
+      };
+      }));
+    }
+    const adjusted = slides.filter(slide => slide.status === "adjusted");
+    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.footerOverlap || slide.navigationFooterOverlap);
+    return { slides, adjusted, overflow, consoleMessages };
+  } finally {
+    await browser?.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+export function reportRenderedValidation(result) {
+  for (const slide of result.adjusted) {
+    const changes = [];
+    if (slide.originalContentSize !== slide.effectiveContentSize) changes.push(`Inhaltsschrift ${slide.originalContentSize} → ${slide.effectiveContentSize} px`);
+    if (slide.originalTitleSize !== slide.effectiveTitleSize) changes.push(`Titelschrift ${slide.originalTitleSize} → ${slide.effectiveTitleSize} px`);
+    console.warn(`WARNUNG: Folie ${slide.number} „${slide.title}“ automatisch angepasst: ${changes.join(", ")}.`);
+  }
+  if (result.overflow.length) {
+    const messages = result.overflow.map(slide =>
+      `Folie ${slide.number} „${slide.title}“ passt nicht in den Inhaltsbereich (${slide.contentScrollHeight}px benötigt, ${slide.contentHeight}px verfügbar). Inhalt aufteilen oder Fit-Einstellungen bewusst anpassen.`
+    );
+    throw new Error(`VISUELLE ÜBERLAUFPRÜFUNG FEHLGESCHLAGEN:\n${messages.join("\n")}`);
+  }
+  const browserErrors = result.consoleMessages.filter(message => message.type === "error");
+  if (browserErrors.length)
+    throw new Error(`BROWSERPRÜFUNG FEHLGESCHLAGEN:\n${browserErrors.map(message => message.text).join("\n")}`);
+}

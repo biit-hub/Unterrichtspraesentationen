@@ -138,3 +138,16 @@ Was nimmst du mit?
 ```
 
 Für `title`/`section` möglichst wenig Text verwenden. Inhalts- und Theorieblöcke bei Überfüllung teilen. Aufträge beginnen mit einem Verb und enthalten ein sichtbares Ergebnis.
+
+## Fit-Standardwerte nach Folientyp
+
+| Folieninhalt | Standard | Untergrenze |
+|---|---:|---:|
+| Titel normaler Folien | 46 px | 34 px |
+| Inhalt und Listen | 32 px | 24 px |
+| Code | 26 px | 20 px |
+| Quellen | 21 px | 16 px |
+| Titel-/Abschnittsüberschrift | 58 px | 40 px |
+| Labels | mindestens 16 px | 16 px |
+
+`title` und `section` bleiben mit `layout: center` vertikal zentriert. Alle normalen Folien verwenden `layout: top`; ihre Titel beginnen unabhängig von der effektiven Inhaltsschrift an derselben oberen Position.

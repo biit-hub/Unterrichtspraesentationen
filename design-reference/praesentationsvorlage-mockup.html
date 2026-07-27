@@ -1,0 +1,378 @@
+<div id="presentation-template-mockup">
+  <div class="viz-controls" aria-label="Folientyp auswählen">
+    <button type="button" class="btn btn-primary" data-slide="0" aria-pressed="true">Titel</button>
+    <button type="button" class="btn" data-slide="1" aria-pressed="false">Abschnitt</button>
+    <button type="button" class="btn" data-slide="2" aria-pressed="false">Lernziele</button>
+    <button type="button" class="btn" data-slide="3" aria-pressed="false">Input</button>
+    <button type="button" class="btn" data-slide="4" aria-pressed="false">Auftrag</button>
+    <button type="button" class="btn" data-slide="5" aria-pressed="false">Interaktion</button>
+    <button type="button" class="btn" data-slide="6" aria-pressed="false">Code</button>
+    <button type="button" class="btn" data-slide="7" aria-pressed="false">Abschluss</button>
+  </div>
+
+  <section class="mock-stage" aria-live="polite" aria-label="Vorschau der Präsentationsfolie">
+    <div class="mock-slide">
+      <header class="slide-header">
+        <div class="brand-mark" id="mock-icon" aria-hidden="true"></div>
+        <div>
+          <div class="eyebrow" id="mock-field">Umgang mit digitalen Identitäten</div>
+          <div class="section-label" id="mock-section">Cybersecurity</div>
+        </div>
+        <div class="category-label" id="mock-category">Inhalt</div>
+      </header>
+
+      <main class="slide-content" id="mock-content"></main>
+
+      <footer class="slide-footer">
+        <span id="mock-footer-label">Aktualisiert: 19.07.2026</span>
+        <span id="mock-counter">01 / 08</span>
+      </footer>
+      <div class="progress-track" aria-hidden="true"><div class="progress-value" id="mock-progress"></div></div>
+    </div>
+  </section>
+
+  <div class="viz-row mock-nav" aria-label="Foliennavigation">
+    <button type="button" class="btn btn-ghost" id="mock-prev">← Zurück</button>
+    <span class="text-small" id="mock-type">Titelfolie</span>
+    <button type="button" class="btn btn-ghost" id="mock-next">Weiter →</button>
+  </div>
+
+  <style>
+    #presentation-template-mockup {
+      color: var(--foreground);
+      display: grid;
+      gap: 14px;
+      width: 100%;
+    }
+    #presentation-template-mockup .viz-controls {
+      justify-content: center;
+    }
+    #presentation-template-mockup .mock-stage {
+      background: color-mix(in srgb, var(--muted) 58%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(8px, 2vw, 18px);
+    }
+    #presentation-template-mockup .mock-slide {
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(circle at 84% 14%, color-mix(in srgb, var(--viz-series-1) 16%, transparent) 0 16%, transparent 42%),
+        linear-gradient(145deg, var(--card), color-mix(in srgb, var(--card) 88%, var(--background)));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--card-foreground);
+      display: grid;
+      grid-template-rows: auto 1fr auto 4px;
+      min-height: 0;
+      overflow: hidden;
+      padding: clamp(12px, 3.2vw, 30px) clamp(14px, 4vw, 38px) 0;
+    }
+    #presentation-template-mockup .slide-header,
+    #presentation-template-mockup .slide-footer {
+      align-items: center;
+      display: flex;
+    }
+    #presentation-template-mockup .slide-header {
+      gap: 10px;
+    }
+    #presentation-template-mockup .brand-mark {
+      align-items: center;
+      background: var(--primary);
+      border-radius: 7px;
+      color: var(--primary-foreground);
+      display: flex;
+      font-size: clamp(10px, 1.7vw, 15px);
+      font-weight: 500;
+      height: clamp(28px, 5vw, 42px);
+      justify-content: center;
+      width: clamp(28px, 5vw, 42px);
+    }
+    #presentation-template-mockup .brand-mark svg {
+      fill: none;
+      height: 62%;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+      width: 62%;
+    }
+    #presentation-template-mockup .eyebrow,
+    #presentation-template-mockup .section-label,
+    #presentation-template-mockup .category-label,
+    #presentation-template-mockup .slide-footer {
+      font-size: clamp(8px, 1.25vw, 12px);
+    }
+    #presentation-template-mockup .eyebrow {
+      color: var(--muted-foreground);
+      letter-spacing: .08em;
+    }
+    #presentation-template-mockup .section-label {
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    #presentation-template-mockup .category-label {
+      color: var(--muted-foreground);
+      margin-left: auto;
+    }
+    #presentation-template-mockup .slide-content {
+      align-content: start;
+      display: grid;
+      min-height: 0;
+      padding: clamp(10px, 2.4vw, 24px) 0;
+    }
+    #presentation-template-mockup .slide-content.is-centered {
+      align-content: center;
+    }
+    #presentation-template-mockup .slide-title {
+      font-size: clamp(22px, 5vw, 52px);
+      font-weight: 500;
+      letter-spacing: -.035em;
+      line-height: 1.04;
+      margin: 0;
+      max-width: 82%;
+    }
+    #presentation-template-mockup .slide-subtitle {
+      color: var(--muted-foreground);
+      font-size: clamp(11px, 2vw, 20px);
+      margin: clamp(7px, 1.4vw, 14px) 0 0;
+      max-width: 75%;
+    }
+    #presentation-template-mockup .accent-line {
+      background: var(--viz-series-1);
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: clamp(8px, 1.5vw, 16px);
+      width: clamp(42px, 8vw, 82px);
+    }
+    #presentation-template-mockup .slide-heading {
+      font-size: clamp(17px, 3vw, 31px);
+      font-weight: 500;
+      margin: 0 0 clamp(8px, 1.8vw, 18px);
+    }
+    #presentation-template-mockup .goal-grid,
+    #presentation-template-mockup .compare-grid,
+    #presentation-template-mockup .task-grid {
+      display: grid;
+      gap: clamp(6px, 1.5vw, 14px);
+    }
+    #presentation-template-mockup .goal-grid { grid-template-columns: repeat(3, 1fr); }
+    #presentation-template-mockup .compare-grid { grid-template-columns: 1fr auto 1fr; align-items: center; }
+    #presentation-template-mockup .task-grid { grid-template-columns: 1fr 1fr; }
+    #presentation-template-mockup .mini-panel {
+      background: color-mix(in srgb, var(--accent) 68%, transparent);
+      border-radius: 8px;
+      padding: clamp(7px, 1.5vw, 15px);
+    }
+    #presentation-template-mockup .mini-kicker {
+      color: var(--muted-foreground);
+      font-size: clamp(8px, 1.15vw, 11px);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    #presentation-template-mockup .mini-main {
+      font-size: clamp(10px, 1.65vw, 17px);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    #presentation-template-mockup .mini-copy {
+      color: var(--muted-foreground);
+      font-size: clamp(8px, 1.3vw, 13px);
+      margin-top: 4px;
+    }
+    #presentation-template-mockup .arrow {
+      color: var(--muted-foreground);
+      font-size: clamp(16px, 3vw, 28px);
+    }
+    #presentation-template-mockup .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: clamp(7px, 1.4vw, 14px);
+    }
+    #presentation-template-mockup .mock-chip {
+      background: color-mix(in srgb, var(--viz-series-1) 15%, transparent);
+      border-radius: 999px;
+      font-size: clamp(8px, 1.25vw, 12px);
+      padding: 4px 8px;
+    }
+    #presentation-template-mockup .slider-demo {
+      align-items: center;
+      display: grid;
+      gap: clamp(6px, 1.5vw, 14px);
+      grid-template-columns: 1fr auto;
+    }
+    #presentation-template-mockup .fake-range {
+      background: var(--muted);
+      border-radius: 999px;
+      height: 7px;
+      position: relative;
+    }
+    #presentation-template-mockup .fake-range::before {
+      background: var(--viz-series-1);
+      border-radius: inherit;
+      content: "";
+      inset: 0 35% 0 0;
+      position: absolute;
+    }
+    #presentation-template-mockup .fake-range::after {
+      background: var(--primary);
+      border: 2px solid var(--primary-foreground);
+      border-radius: 50%;
+      content: "";
+      height: 14px;
+      left: 64%;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+    }
+    #presentation-template-mockup .big-number {
+      font-size: clamp(18px, 3.4vw, 34px);
+      font-weight: 500;
+    }
+    #presentation-template-mockup pre {
+      background: color-mix(in srgb, var(--foreground) 8%, transparent);
+      border-radius: 8px;
+      font-size: clamp(8px, 1.35vw, 14px);
+      line-height: 1.5;
+      margin: 0;
+      overflow: hidden;
+      padding: clamp(8px, 1.8vw, 18px);
+      white-space: pre-wrap;
+    }
+    #presentation-template-mockup .code-accent { color: var(--viz-series-1); }
+    #presentation-template-mockup .slide-footer {
+      color: var(--muted-foreground);
+      justify-content: space-between;
+      padding: 7px 0;
+    }
+    #presentation-template-mockup .progress-track {
+      background: var(--muted);
+      margin: 0 calc(clamp(14px, 4vw, 38px) * -1);
+    }
+    #presentation-template-mockup .progress-value {
+      background: var(--viz-series-1);
+      height: 100%;
+      transition: width .2s ease;
+    }
+    #presentation-template-mockup .mock-nav {
+      justify-content: space-between;
+    }
+    @media (max-width: 480px) {
+      #presentation-template-mockup .mock-slide { aspect-ratio: 4 / 3; }
+      #presentation-template-mockup .goal-grid { grid-template-columns: 1fr; }
+      #presentation-template-mockup .goal-grid .mini-panel:nth-child(3) { display: none; }
+      #presentation-template-mockup .slide-title,
+      #presentation-template-mockup .slide-subtitle { max-width: 100%; }
+    }
+  </style>
+
+  <script>
+    (() => {
+      const root = document.getElementById("presentation-template-mockup");
+      const content = root.querySelector("#mock-content");
+      const section = root.querySelector("#mock-section");
+      const category = root.querySelector("#mock-category");
+      const icon = root.querySelector("#mock-icon");
+      const counter = root.querySelector("#mock-counter");
+      const progress = root.querySelector("#mock-progress");
+      const type = root.querySelector("#mock-type");
+      const buttons = Array.from(root.querySelectorAll("[data-slide]"));
+      const slides = [
+        {
+          type: "Titelfolie",
+          section: "Cybersecurity",
+          category: "Inhalt",
+          icon: "book",
+          centered: true,
+          html: '<div><div class="accent-line"></div><h2 class="slide-title">Wie sicher ist dein Passwort?</h2><p class="slide-subtitle">Cybersecurity verstehen – statt Regeln nur auswendig zu lernen</p></div>'
+        },
+        {
+          type: "Zwischenfolie",
+          section: "Passwortmanager",
+          category: "Inhalt",
+          icon: "book",
+          centered: true,
+          html: '<div><div class="accent-line"></div><div class="mini-kicker">Abschnitt 03</div><h2 class="slide-title">Passwortmanager</h2><p class="slide-subtitle">Ein starkes, einzigartiges Passwort für jeden Dienst – ohne alles auswendig zu lernen.</p></div>'
+        },
+        {
+          type: "Lernzielfolie",
+          section: "Einstieg und Orientierung",
+          category: "Lernziele",
+          icon: "target",
+          centered: false,
+          html: '<div><h2 class="slide-heading">Das kannst du nach dieser Lektion</h2><div class="goal-grid"><div class="mini-panel"><div class="mini-kicker">01 · Erklären</div><div class="mini-main">Passwortlänge</div><div class="mini-copy">Einfluss auf den Suchraum</div></div><div class="mini-panel"><div class="mini-kicker">02 · Erkennen</div><div class="mini-main">Phishing</div><div class="mini-copy">Hinweise richtig einordnen</div></div><div class="mini-panel"><div class="mini-kicker">03 · Anwenden</div><div class="mini-main">Schutzmassnahmen</div><div class="mini-copy">Passwortmanager und 2FA</div></div></div></div>'
+        },
+        {
+          type: "Inputfolie",
+          section: "Sichere Passwörter",
+          category: "Lehrervortrag / Theorie",
+          icon: "presentation",
+          centered: false,
+          html: '<div><h2 class="slide-heading">Ein Passwort – zwei völlig verschiedene Risiken</h2><div class="compare-grid"><div class="mini-panel"><div class="mini-kicker">Kurz &amp; komplex</div><div class="mini-main">P@5s!</div><div class="mini-copy">Viele Zeichenarten, aber sehr wenig Länge</div></div><div class="arrow">→</div><div class="mini-panel"><div class="mini-kicker">Lang &amp; zufällig</div><div class="mini-main">falter-birke-nebel-27</div><div class="mini-copy">Längerer Suchraum und besser merkbar</div></div></div></div>'
+        },
+        {
+          type: "Auftragsfolie",
+          section: "Sichere Passwörter",
+          category: "Auftrag",
+          icon: "clipboard",
+          centered: false,
+          html: '<div><h2 class="slide-heading">Auftrag: Vergleicht drei Passwörter</h2><div class="task-meta"><span class="mock-chip">⏱ 12 Minuten</span><span class="mock-chip">◉ Zweiergruppe</span><span class="mock-chip">✓ Ergebnis in Moodle</span></div><div class="task-grid"><div class="mini-panel"><div class="mini-kicker">Vorgehen</div><div class="mini-main">1. Varianten testen<br>2. Suchraum vergleichen<br>3. Regel formulieren</div></div><div class="mini-panel"><div class="mini-kicker">Fertig?</div><div class="mini-main">Prüft eure Regel mit einem vierten Beispiel.</div><div class="mini-copy">Hinweis 1 und 2 sind über Buttons verfügbar.</div></div></div></div>'
+        },
+        {
+          type: "Interaktionsfolie",
+          section: "Brute-Force-Angriffe",
+          category: "Inhalt",
+          icon: "book",
+          centered: false,
+          html: '<div><h2 class="slide-heading">Was verändert die Passwortlänge?</h2><div class="mini-panel"><div class="slider-demo"><div><div class="mini-kicker">Passwortlänge · 14 Zeichen</div><div class="fake-range"></div></div><div><div class="mini-kicker">Kombinationen</div><div class="big-number">94¹⁴</div></div></div><div class="mini-copy">Im fertigen Template reagiert diese Darstellung auf Eingaben der Lernenden.</div></div></div>'
+        },
+        {
+          type: "Codefolie",
+          section: "Brute-Force-Angriffe",
+          category: "Info",
+          icon: "info",
+          centered: false,
+          html: '<div><h2 class="slide-heading">Der Suchraum als Python-Funktion</h2><pre><code>def suchraum(zeichen, laenge):\n    <span class="code-accent">return zeichen ** laenge</span>\n\nvarianten = suchraum(94, 14)\nprint(f"{varianten:,}")</code></pre></div>'
+        },
+        {
+          type: "Abschlussfolie",
+          section: "Rückblick",
+          category: "Auftrag",
+          icon: "clipboard",
+          centered: false,
+          html: '<div><h2 class="slide-heading">Exit-Ticket</h2><div class="task-grid"><div class="mini-panel"><div class="mini-kicker">Ein Satz</div><div class="mini-main">Die wichtigste Eigenschaft eines sicheren Passworts ist …</div></div><div class="mini-panel"><div class="mini-kicker">Eine Entscheidung</div><div class="mini-main">Welche Schutzmassnahme setzt du als Nächstes um?</div><div class="mini-copy">QR-Code führt zur Moodle-Abgabe.</div></div></div></div>'
+        }
+      ];
+      const icons = {
+        book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.7-.8 5.3-.4 8 1.2v12c-2.7-1.6-5.3-2-8-1.2v-12Zm16 0c-2.7-.8-5.3-.4-8 1.2v12c2.7-1.6 5.3-2 8-1.2v-12Z"/></svg>',
+        target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>',
+        clipboard: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H6v15h12V5h-2M9 3h6v4H9V3Zm1 8h5m-5 4h5"/></svg>',
+        info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>',
+        presentation: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H4V4Zm8 11v5m-4 0h8M8 11l3-3 2 2 3-3"/></svg>'
+      };
+      let current = 0;
+      function render(index) {
+        current = (index + slides.length) % slides.length;
+        const slide = slides[current];
+        content.innerHTML = slide.html;
+        section.textContent = slide.section;
+        category.textContent = slide.category;
+        icon.innerHTML = icons[slide.icon];
+        content.classList.toggle("is-centered", slide.centered);
+        counter.textContent = String(current + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+        progress.style.width = (((current + 1) / slides.length) * 100) + "%";
+        type.textContent = slide.type;
+        buttons.forEach((button, buttonIndex) => {
+          const selected = buttonIndex === current;
+          button.setAttribute("aria-pressed", String(selected));
+          button.classList.toggle("btn-primary", selected);
+        });
+      }
+      buttons.forEach((button) => button.addEventListener("click", () => render(Number(button.dataset.slide))));
+      root.querySelector("#mock-prev").addEventListener("click", () => render(current - 1));
+      root.querySelector("#mock-next").addEventListener("click", () => render(current + 1));
+      render(0);
+    })();
+  </script>
+</div>

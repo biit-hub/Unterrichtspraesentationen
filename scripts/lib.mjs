@@ -8,8 +8,16 @@ export const ROOT = path.resolve(import.meta.dirname, "..");
 export const STATUSES = ["draft", "review", "published", "archived"];
 export const TYPES = ["title", "section", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"];
 export const CATEGORIES = ["content", "learning-goals", "assignment", "info", "theory"];
-export const LAYOUTS = ["top", "center", "columns"];
+export const LAYOUTS = ["top", "center", "columns", "media"];
 export const COLUMN_TYPES = ["text", "image", "mixed"];
+export const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
+export const VIDEO_EXTENSIONS = [".mp4", ".webm"];
+export const MEDIA_FILE_WARNING_BYTES = 25 * 1024 * 1024;
+export const PACKAGE_WARNING_BYTES = 100 * 1024 * 1024;
+export const MEDIA_META_FIELDS = [
+  "mediaFit", "mediaWidth", "mediaHeight", "mediaStage", "browserFullscreen",
+  "mediaBackground", "videoControls", "videoPoster", "videoCaptions", "mediaCaption"
+];
 export const CALLOUT_TYPES = {
   FRAGE: { title: "Frage", icon: "question" },
   HINWEIS: { title: "Hinweis", icon: "information" },
@@ -118,6 +126,44 @@ function walkTokens(tokens, visit, parents = []) {
     if (token.items) for (const item of token.items) if (item.tokens) walkTokens(item.tokens, visit, [...parents, token, item]);
   }
 }
+function videoDirective(token) {
+  if (token.type !== "paragraph") return null;
+  const match = String(token.raw || "").trim().match(/^@\[video\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+  if (!match) return null;
+  return { kind: "video", path: match[1], title: match[2] ?? "", token };
+}
+function imageCandidates(token) {
+  if (token.type !== "paragraph") return [];
+  return (token.tokens || []).filter(child => child.type === "image").map(image => ({
+    kind: "image", path: image.href, title: image.title || "", alt: image.text || "", token, image,
+    extraInline: (token.tokens || []).some(child =>
+      child !== image && String(child.raw ?? child.text ?? "").trim().length > 0
+    )
+  }));
+}
+function isInvisibleMediaToken(token) {
+  if (token.type === "space") return true;
+  if (token.type !== "html") return false;
+  return /^(?:\s*<!--[\s\S]*?-->\s*)+$/.test(String(token.raw || ""));
+}
+function isCitationOnly(token) {
+  return token.type === "paragraph" &&
+    /^(?:\s*\[@[a-z0-9-]+(?:\s*;\s*@[a-z0-9-]+)*\]\s*)+$/i.test(String(token.raw || "").trim());
+}
+export function parseMediaContent(raw) {
+  const content = parseSlideContent(raw);
+  const videos = content.tokens.map(videoDirective).filter(Boolean);
+  const images = content.tokens.flatMap(imageCandidates);
+  const candidates = [...images, ...videos];
+  const primary = candidates.length === 1 ? candidates[0] : null;
+  const extraVisible = content.tokens.filter(token =>
+    token.type !== "heading" &&
+    !isInvisibleMediaToken(token) &&
+    !isCitationOnly(token) &&
+    !candidates.some(candidate => candidate.token === token)
+  );
+  return { ...content, videos, images, candidates, primary, extraVisible };
+}
 export function parseSlideContent(raw) {
   const markdown = cleanSlideMarkdown(raw);
   const tokens = marked.lexer(markdown, { gfm: true });
@@ -174,6 +220,51 @@ function nearest(key, keys) {
   const score = x => [...new Set(key + x)].filter(c => key.includes(c) && x.includes(c)).length;
   return keys.sort((a, b) => score(b) - score(a))[0];
 }
+function localPathProblem(value) {
+  if (typeof value !== "string" || !value.trim()) return "Pfad fehlt.";
+  if (/^(?:https?:)?\/\//i.test(value) || /^data:/i.test(value))
+    return "Nur lokale Dateien sind erlaubt; externe URLs und data:-URLs werden nicht unterstützt.";
+  if (path.isAbsolute(value) || /^[a-z]:[\\/]/i.test(value) || value.startsWith("/"))
+    return "Der Pfad muss relativ zum Präsentationsordner sein.";
+  if (value.includes("\\")) return "Verwende im Medienpfad Vorwärtsschrägstriche (/).";
+  let decoded;
+  try { decoded = decodeURI(value); } catch { return "Der Pfad enthält eine ungültige URL-Kodierung."; }
+  if (decoded.split("/").includes("..")) return "Der Pfad darf den Präsentationsordner nicht mit .. verlassen.";
+  return null;
+}
+async function hasExactCase(base, relative) {
+  let current = base;
+  for (const part of decodeURI(relative).split("/").filter(Boolean)) {
+    const entries = await fs.readdir(current);
+    if (!entries.includes(part)) return false;
+    current = path.join(current, part);
+  }
+  return true;
+}
+export async function validateLocalMediaPath(dir, value, extensions) {
+  const problem = localPathProblem(value);
+  if (problem) return { error: problem, file: null, size: 0 };
+  const relative = decodeURI(value);
+  const file = path.resolve(dir, relative);
+  const base = path.resolve(dir) + path.sep;
+  if (!file.startsWith(base)) return { error: "Der Pfad liegt ausserhalb des Präsentationsordners.", file: null, size: 0 };
+  const extension = path.extname(file).toLowerCase();
+  if (!extensions.includes(extension))
+    return { error: `Dateiformat "${extension || "(ohne Endung)"}" ist nicht erlaubt. Erlaubt: ${extensions.join(", ")}.`, file, size: 0 };
+  try {
+    if (!await hasExactCase(dir, relative))
+      return { error: "Gross-/Kleinschreibung des Pfads stimmt nicht exakt mit der Datei überein.", file, size: 0 };
+    const stat = await fs.stat(file);
+    if (!stat.isFile()) return { error: "Der Pfad verweist nicht auf eine Datei.", file, size: 0 };
+    return { error: null, file, size: stat.size };
+  } catch (error) {
+    if (error.code === "ENOENT") return { error: "Datei wurde nicht gefunden.", file, size: 0 };
+    return { error: error.message, file, size: 0 };
+  }
+}
+export function exceedsSizeWarning(bytes, limit = MEDIA_FILE_WARNING_BYTES) {
+  return Number(bytes) > limit;
+}
 export async function validate(dir) {
   const errors = [], warnings = [];
   let data;
@@ -189,11 +280,14 @@ export async function validate(dir) {
     if (s.metadataError) errors.push(`slides.md, Folie ${s.index}: Ungültige Metadaten: ${s.metadataError}`);
     if (!TYPES.includes(s.meta.type)) errors.push(`slides.md, Folie ${s.index}: Unbekannter type "${s.meta.type}".`);
     if (!CATEGORIES.includes(s.meta.category)) errors.push(`slides.md, Folie ${s.index}: Unbekannte category "${s.meta.category}".`);
-    if (!LAYOUTS.includes(s.meta.layout)) errors.push(`Fehler in Folie ${s.index}: layout "${s.meta.layout}" ist unbekannt. Verwende "top", "center" oder "columns".`);
+    if (!LAYOUTS.includes(s.meta.layout)) errors.push(`Fehler in Folie ${s.index}: layout "${s.meta.layout}" ist unbekannt. Verwende "top", "center", "columns" oder "media".`);
     if (!["auto", "off"].includes(s.meta.fit)) errors.push(`slides.md, Folie ${s.index}: fit muss "auto" oder "off" sein.`);
     const structure = parseSlideContent(s.raw);
     s.content = structure;
     const usesColumns = s.meta.layout === "columns";
+    const usesMedia = s.meta.layout === "media";
+    const media = parseMediaContent(s.raw);
+    s.media = media;
     if (!usesColumns && structure.markerCount)
       errors.push(`Fehler in Folie ${s.index}: ${structure.markerCount} Spaltenmarker gefunden, layout ist jedoch "${s.meta.layout}". Setze "layout: columns" mit gültigem "columns"-Wert oder entferne <!-- column -->.`);
     if (usesColumns) {
@@ -248,6 +342,74 @@ export async function validate(dir) {
       for (const property of ["columns", "columnWidths", "columnGap", "columnTypes"])
         if (s.meta[property] !== undefined)
           errors.push(`Fehler in Folie ${s.index}: "${property}" ist nur mit "layout: columns" erlaubt. Ergänze das Spaltenlayout oder entferne die Eigenschaft.`);
+    }
+    if (!usesMedia) {
+      if (media.videos.length)
+        errors.push(`Fehler in Folie ${s.index}: Die Video-Direktive ist nur mit "layout: media" erlaubt.`);
+      for (const property of MEDIA_META_FIELDS)
+        if (s.meta[property] !== undefined)
+          errors.push(`Fehler in Folie ${s.index}: "${property}" ist nur mit "layout: media" erlaubt.`);
+    } else {
+      if (media.candidates.length !== 1)
+        errors.push(`Fehler in Folie ${s.index}: layout "media" benötigt exakt ein primäres Medium; gefunden: ${media.candidates.length}. Verwende genau ein lokales Bild oder eine Video-Direktive.`);
+      const headingCount = media.tokens.filter(token => token.type === "heading").length;
+      if (headingCount > 1)
+        errors.push(`Fehler in Folie ${s.index}: Eine Medienfolie darf höchstens eine Überschrift enthalten.`);
+      if (media.extraVisible.length)
+        errors.push(`Fehler in Folie ${s.index}: Eine Medienfolie darf neben Überschrift, Medium, Kurzbeschriftung und Quelle keinen weiteren sichtbaren Inhalt enthalten.`);
+      if (media.images.some(image => image.extraInline))
+        errors.push(`Fehler in Folie ${s.index}: Das primäre Bild muss allein in seinem Markdown-Absatz stehen; verschiebe zusätzlichen Text in mediaCaption oder auf eine eigene Folie.`);
+      if (s.meta.mediaFit !== undefined && !["contain", "cover"].includes(s.meta.mediaFit))
+        errors.push(`Fehler in Folie ${s.index}: mediaFit muss "contain" oder "cover" sein.`);
+      for (const property of ["mediaWidth", "mediaHeight"]) {
+        if (s.meta[property] !== undefined && (!Number.isFinite(Number(s.meta[property])) || Number(s.meta[property]) < 10 || Number(s.meta[property]) > 100))
+          errors.push(`Fehler in Folie ${s.index}: ${property} muss eine Zahl von 10 bis 100 sein.`);
+      }
+      if (s.meta.mediaStage !== undefined && !["content", "slide"].includes(s.meta.mediaStage))
+        errors.push(`Fehler in Folie ${s.index}: mediaStage muss "content" oder "slide" sein.`);
+      if (s.meta.mediaBackground !== undefined && !["black", "transparent", "theme"].includes(s.meta.mediaBackground))
+        errors.push(`Fehler in Folie ${s.index}: mediaBackground muss "black", "transparent" oder "theme" sein.`);
+      for (const property of ["browserFullscreen", "videoControls"])
+        if (s.meta[property] !== undefined && typeof s.meta[property] !== "boolean")
+          errors.push(`Fehler in Folie ${s.index}: ${property} muss true oder false sein.`);
+      if (s.meta.mediaCaption !== undefined && typeof s.meta.mediaCaption !== "string")
+        errors.push(`Fehler in Folie ${s.index}: mediaCaption muss Text sein.`);
+
+      const primary = media.primary;
+      if (primary?.kind === "image" && !primary.alt.trim())
+        errors.push(`Fehler in Folie ${s.index}: Das primäre Bild benötigt einen aussagekräftigen Alt-Text.`);
+      if (primary?.kind === "video" && !primary.title.trim())
+        errors.push(`Fehler in Folie ${s.index}: Die Video-Direktive benötigt einen zugänglichen Titel in Anführungszeichen.`);
+      if (primary) {
+        const checked = await validateLocalMediaPath(dir, primary.path, primary.kind === "image" ? IMAGE_EXTENSIONS : VIDEO_EXTENSIONS);
+        if (checked.error)
+          errors.push(`Fehler in Folie ${s.index}: Medienpfad "${primary.path}": ${checked.error}`);
+        else if (exceedsSizeWarning(checked.size))
+          warnings.push(`Warnung in Folie ${s.index}: Medium "${primary.path}" ist ${(checked.size / 1024 / 1024).toFixed(1)} MB gross (Empfehlung: höchstens 25 MB). Komprimiere die Datei für Moodle.`);
+      }
+      if (primary?.kind === "image") {
+        if (s.meta.videoControls !== undefined)
+          warnings.push(`Warnung in Folie ${s.index}: videoControls hat bei einem Bild keine Wirkung.`);
+        for (const property of ["videoPoster", "videoCaptions"])
+          if (s.meta[property] !== undefined)
+            errors.push(`Fehler in Folie ${s.index}: ${property} ist nur bei einem Video erlaubt.`);
+      }
+      if (primary?.kind === "video") {
+        if (s.meta.videoControls === false)
+          warnings.push(`Warnung in Folie ${s.index}: videoControls ist false. Das Video kann dadurch für Tastatur- und Touch-Nutzende schwer bedienbar sein.`);
+        if (!s.meta.videoCaptions)
+          warnings.push(`Warnung in Folie ${s.index}: Das Video hat keine videoCaptions. Ergänze nach Möglichkeit eine lokale VTT-Datei.`);
+        if (s.meta.videoPoster !== undefined) {
+          const poster = await validateLocalMediaPath(dir, s.meta.videoPoster, IMAGE_EXTENSIONS);
+          if (poster.error) errors.push(`Fehler in Folie ${s.index}: videoPoster "${s.meta.videoPoster}": ${poster.error}`);
+          else if (exceedsSizeWarning(poster.size)) warnings.push(`Warnung in Folie ${s.index}: videoPoster "${s.meta.videoPoster}" ist grösser als 25 MB.`);
+        }
+        if (s.meta.videoCaptions !== undefined) {
+          const captions = await validateLocalMediaPath(dir, s.meta.videoCaptions, [".vtt"]);
+          if (captions.error) errors.push(`Fehler in Folie ${s.index}: videoCaptions "${s.meta.videoCaptions}": ${captions.error}`);
+          else if (exceedsSizeWarning(captions.size)) warnings.push(`Warnung in Folie ${s.index}: videoCaptions "${s.meta.videoCaptions}" ist grösser als 25 MB.`);
+        }
+      }
     }
     for (const callout of structure.callouts) {
       if (!CALLOUT_TYPES[callout.type])
@@ -355,10 +517,61 @@ function splitColumnTokens(tokens) {
   columns.links = tokens.links;
   return columns;
 }
+function renderMedia(text, numbers, sources, config, meta) {
+  const imageSourceKeys = [...text.matchAll(/<!--\s*image-source:\s*([a-z0-9-]+)\s*-->/gi)].map(match => match[1].toLowerCase());
+  const mediaText = text.replace(/<!--\s*image-source:\s*[a-z0-9-]+\s*-->/gi, "");
+  const cleaned = prepareMarkdown(mediaText, numbers, sources, config);
+  const tokens = marked.lexer(cleaned, { gfm: true });
+  const notes = extractNotes(text);
+  const videos = tokens.map(videoDirective).filter(Boolean);
+  const images = tokens.flatMap(imageCandidates);
+  const primary = [...images, ...videos][0];
+  const heading = tokens.find(token => token.type === "heading" && token.depth <= 3);
+  const stage = meta.mediaStage || "content";
+  const fit = meta.mediaFit || "contain";
+  const background = meta.mediaBackground || "black";
+  const width = Number(meta.mediaWidth ?? 100);
+  const height = Number(meta.mediaHeight ?? 100);
+  const headingHtml = stage === "content" && heading ? renderTokenGroup([heading]) : "";
+  const supporting = tokens.filter(token =>
+    token !== heading &&
+    token !== primary?.token &&
+    !isInvisibleMediaToken(token)
+  );
+  const attributionHtml = config.sources.showImageAttribution ? imageSourceKeys.map(key => {
+    const source = sources[key], number = numbers[key];
+    if (!source || !number) return "";
+    return `<small class="image-attribution">Quelle: ${escapeHtml(source.shortAuthor || source.author)}, ${escapeHtml(source.year || "o. J.")} <a href="#/quellen-${number}">[${number}]</a></small>`;
+  }).join("") : "";
+  const supportingBody = `${renderTokenGroup(supporting)}${attributionHtml}`;
+  const supportingHtml = supportingBody ? `<div class="media-source">${supportingBody}</div>` : "";
+  const captionHtml = meta.mediaCaption
+    ? `<div class="media-caption">${marked.parseInline(prepareMarkdown(meta.mediaCaption, numbers, sources, config), { gfm: true })}</div>`
+    : "";
+  let mediumHtml = `<div class="media-error" role="alert">Medium konnte nicht gerendert werden.</div>`;
+  if (primary?.kind === "image") {
+    const title = primary.title ? ` title="${escapeAttr(primary.title)}"` : "";
+    mediumHtml = `<img class="primary-media" src="${escapeAttr(primary.path)}" alt="${escapeAttr(primary.alt)}"${title}>`;
+  } else if (primary?.kind === "video") {
+    const controls = meta.videoControls === false ? "" : " controls";
+    const poster = meta.videoPoster ? ` poster="${escapeAttr(meta.videoPoster)}"` : "";
+    const captions = meta.videoCaptions
+      ? `<track kind="captions" src="${escapeAttr(meta.videoCaptions)}" srclang="${escapeAttr(config.language || "de-CH")}" label="Untertitel" default>`
+      : "";
+    mediumHtml = `<video class="primary-media" src="${escapeAttr(primary.path)}" title="${escapeAttr(primary.title)}" aria-label="${escapeAttr(primary.title)}" preload="metadata" playsinline${controls}${poster}>${captions}</video>`;
+  }
+  const fullscreen = meta.browserFullscreen === true
+    ? `<button class="media-fullscreen-button" type="button" aria-label="Medium im Browser-Vollbild anzeigen" title="Browser-Vollbild"><span aria-hidden="true">⛶</span></button><span class="media-fullscreen-status" aria-live="polite"></span>`
+    : "";
+  const figcaption = captionHtml || supportingHtml ? `<figcaption>${captionHtml}${supportingHtml}</figcaption>` : "";
+  const figure = `<figure class="media-stage media-stage-${stage} media-background-${background}" data-media-kind="${primary?.kind || "unknown"}" data-media-fit="${fit}" data-media-stage="${stage}" style="--media-width:${width}%;--media-height:${height}%;--media-fit:${fit}"><div class="media-viewport">${mediumHtml}${fullscreen}</div>${figcaption}</figure>`;
+  return { html: `${headingHtml}${figure}`, notes };
+}
 function renderMarkdown(text, numbers, sources, config, meta) {
   const cleaned = prepareMarkdown(text, numbers, sources, config);
   const tokens = marked.lexer(cleaned, { gfm: true });
   const notes = extractNotes(text);
+  if (meta.layout === "media") return renderMedia(text, numbers, sources, config, meta);
   if (meta.layout !== "columns") return { html: renderTokenGroup(tokens), notes };
 
   const columns = splitColumnTokens(tokens);
@@ -385,6 +598,7 @@ export function buildHtml(data, builtAt = new Date()) {
   const totalSlides = slides.length + sourcePages;
   const sections = slides.map(s => {
     const m = s.meta, titleLike = ["title", "section"].includes(m.type);
+    const slideStageMedia = m.layout === "media" && (m.mediaStage || "content") === "slide";
     const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c, m);
     const labels = [["duration", "Dauer"], ["socialForm", "Sozialform"], ["submission", "Abgabe"], ["materials", "Hilfsmittel"]]
       .filter(([k]) => m[k]).map(([k, label]) => `<span><strong>${label}:</strong> ${escapeHtml(m[k])}</span>`).join("");
@@ -397,10 +611,12 @@ export function buildHtml(data, builtAt = new Date()) {
     const titleSize = m.titleSize ?? (titleLike ? 58 : FIT_DEFAULTS.titleSize);
     const minTitleSize = m.minTitleSize ?? (titleLike ? 40 : FIT_DEFAULTS.minTitleSize);
     const categoryLabel = {content:"Inhalt","learning-goals":"Lernziele",assignment:"Auftrag",info:"Info",theory:"Lehrervortrag / Theorie"}[m.category];
-    const header = !m.hideHeader ? `<header class="slide-header"><span class="slide-category-icon"><img src="theme/icons/${iconName(m.category)}.svg" alt=""></span><span class="slide-header-copy"><span class="slide-learning-field">${escapeHtml(c.learningField)}</span><span class="slide-section-label">${escapeHtml(m.section || c.topic)}</span></span><span class="slide-category-label">${escapeHtml(categoryLabel)}</span></header>` : "";
-    const footer = !m.hideFooter ? `<footer class="slide-footer"><span>Aktualisiert: ${date}</span><span class="slide-counter"></span></footer>` : "";
-    return `<section id="folie-${s.index}" class="slide-type-${m.type} layout-${m.layout} ${(m.classes || []).join(" ")}${!header ? " no-slide-header" : ""}${!footer ? " no-slide-footer" : ""}" data-transition="${escapeAttr(m.transition || c.theme.transition)}" data-slide-number="${s.index}" data-fit="${m.fit}" data-title-size="${titleSize}" data-content-size="${contentSize}" data-min-title-size="${minTitleSize}" data-min-content-size="${minContentSize}" data-manual-title-size="${m.titleSize !== undefined}" data-manual-content-size="${m.contentSize !== undefined}" data-fit-status="pending" data-fit-ready="false">
-<div class="slide-shell">${header}<main class="slide-content">${contentHtml}${slideRefs}</main>${footer}<div class="slide-progress" aria-hidden="true"><div class="slide-progress-value" style="--slide-progress-value:${(s.index / totalSlides * 100).toFixed(2)}%"></div></div></div>
+    const header = !m.hideHeader && !slideStageMedia ? `<header class="slide-header"><span class="slide-category-icon"><img src="theme/icons/${iconName(m.category)}.svg" alt=""></span><span class="slide-header-copy"><span class="slide-learning-field">${escapeHtml(c.learningField)}</span><span class="slide-section-label">${escapeHtml(m.section || c.topic)}</span></span><span class="slide-category-label">${escapeHtml(categoryLabel)}</span></header>` : "";
+    const footer = !m.hideFooter && !slideStageMedia ? `<footer class="slide-footer"><span>Aktualisiert: ${date}</span><span class="slide-counter"></span></footer>` : "";
+    const progress = slideStageMedia ? "" : `<div class="slide-progress" aria-hidden="true"><div class="slide-progress-value" style="--slide-progress-value:${(s.index / totalSlides * 100).toFixed(2)}%"></div></div>`;
+    const mediaStageClass = m.layout === "media" ? (slideStageMedia ? " media-stage-slide" : " media-stage-content") : "";
+    return `<section id="folie-${s.index}" class="slide-type-${m.type} layout-${m.layout}${mediaStageClass} ${(m.classes || []).join(" ")}${!header ? " no-slide-header" : ""}${!footer ? " no-slide-footer" : ""}" data-transition="${escapeAttr(m.transition || c.theme.transition)}" data-slide-number="${s.index}" data-fit="${m.fit}" data-title-size="${titleSize}" data-content-size="${contentSize}" data-min-title-size="${minTitleSize}" data-min-content-size="${minContentSize}" data-manual-title-size="${m.titleSize !== undefined}" data-manual-content-size="${m.contentSize !== undefined}" data-fit-status="pending" data-fit-ready="false">
+<div class="slide-shell">${header}<main class="slide-content">${contentHtml}${slideRefs}</main>${footer}${progress}</div>
 ${notes ? `<aside class="notes">${escapeHtml(notes)}</aside>` : ""}</section>`;
   });
   if (c.sources.enabled && c.sources.generateSlides && refs.order.length) {
@@ -411,7 +627,7 @@ ${notes ? `<aside class="notes">${escapeHtml(notes)}</aside>` : ""}</section>`;
       sections.push(`<section class="slide-type-content layout-top sources-slide" data-slide-number="${number}" data-fit="auto" data-title-size="${FIT_DEFAULTS.titleSize}" data-content-size="${FIT_DEFAULTS.sourceContentSize}" data-min-title-size="${FIT_DEFAULTS.minTitleSize}" data-min-content-size="${FIT_DEFAULTS.sourceMinContentSize}" data-manual-title-size="false" data-manual-content-size="false" data-fit-status="pending" data-fit-ready="false"><div class="slide-shell"><header class="slide-header"><span class="slide-category-icon"><img src="theme/icons/content.svg" alt=""></span><span class="slide-header-copy"><span class="slide-learning-field">${escapeHtml(c.learningField)}</span><span class="slide-section-label">Quellen</span></span><span class="slide-category-label">Inhalt</span></header><main class="slide-content"><h2>Quellen · ${p + 1}/${pages}</h2><ol start="${p * perPage + 1}">${keys.map(k => `<li id="quellen-${refs.numbers[k]}">${formatSource(sources[k])}</li>`).join("")}</ol></main><footer class="slide-footer"><span>Aktualisiert: ${date}</span><span class="slide-counter"></span></footer><div class="slide-progress" aria-hidden="true"><div class="slide-progress-value" style="--slide-progress-value:${(number / totalSlides * 100).toFixed(2)}%"></div></div></div></section>`);
     }
   }
-  return `<!doctype html><html lang="${escapeAttr(c.language)}" data-fit-ready="false"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/fit.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
+  return `<!doctype html><html lang="${escapeAttr(c.language)}" data-fit-ready="false"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/fit.js"></script><script src="theme/media.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
 }
 export async function copyRuntime(out, sourceDir) {
   const cp = (a, b) => fs.cp(a, b, { recursive: true });
@@ -429,7 +645,24 @@ export async function copyRuntime(out, sourceDir) {
   await cp(path.join(ROOT, "node_modules/katex/dist"), path.join(out, "reveal/plugin/math/katex/dist"));
   await cp(path.join(ROOT, "template/icons"), path.join(out, "theme/icons"));
   await fs.copyFile(path.join(ROOT, "template/fit.js"), path.join(out, "theme/fit.js"));
+  await fs.copyFile(path.join(ROOT, "template/media.js"), path.join(out, "theme/media.js"));
   await fs.copyFile(path.join(ROOT, "template/reveal.config.js"), path.join(out, "theme/reveal.config.js"));
+}
+async function copyReferencedMedia(out, sourceDir, slides) {
+  const references = new Set();
+  for (const slide of slides) {
+    if (slide.meta.layout !== "media" || !slide.media?.primary) continue;
+    references.add(slide.media.primary.path);
+    if (slide.meta.videoPoster) references.add(slide.meta.videoPoster);
+    if (slide.meta.videoCaptions) references.add(slide.meta.videoCaptions);
+  }
+  await Promise.all([...references].map(async reference => {
+    const relative = decodeURI(reference);
+    const source = path.resolve(sourceDir, relative);
+    const target = path.resolve(out, relative);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.copyFile(source, target);
+  }));
 }
 export async function build(dir, options = {}) {
   const result = await validate(dir);
@@ -438,6 +671,7 @@ export async function build(dir, options = {}) {
   const out = options.outOverride || outputPath(dir), builtAt = new Date();
   await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); await fs.mkdir(out, { recursive: true });
   await copyRuntime(out, dir);
+  await copyReferencedMedia(out, dir, result.data.slides);
   await fs.writeFile(path.join(out, "index.html"), buildHtml(result.data, builtAt));
   await fs.writeFile(path.join(out, "build-info.json"), JSON.stringify({ presentation: path.relative(ROOT, dir).split(path.sep).join("/"), builtAt: builtAt.toISOString() }, null, 2));
   let renderValidation = null;

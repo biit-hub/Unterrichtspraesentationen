@@ -12,6 +12,10 @@
 - Bei Spalten exakt `columns - 1` eigenständige `<!-- column -->`-Marker setzen; maximal vier Spalten.
 - Für neue Hinweisboxen `> [!FRAGE]`, `HINWEIS`, `WARNUNG`, `FALSCH` oder `RICHTIG` verwenden; nur `compact` ist als Modifikator erlaubt und Boxen nicht verschachteln.
 - Nach Änderungen an Spaltenlayouts zusätzlich den schmalen Hochformat-Viewport 390×844 prüfen.
+- Dominante lokale Einzelmedien als `layout: media` umsetzen; pro Medienfolie exakt ein Bild oder eine eigenständige `@[video](...)`-Direktive verwenden.
+- Medienpfade relativ zum Präsentationsordner und mit exakter Gross-/Kleinschreibung schreiben; externe URLs, `data:`, absolute Pfade und `..` sind nicht zulässig.
+- Bilder im Medienlayout benötigen Alt-Text, Videos einen zugänglichen Titel; für Videos nach Möglichkeit Poster und lokale VTT-Untertitel angeben.
+- Nach Änderungen am Medienlayout Browserprüfung bei 1920×1080, 1280×720 und 390×844 sowie Vollbild- und Videolebenszyklus-Tests ausführen.
 - Keine Schülerdaten oder vertraulichen Schuldaten aufnehmen.
 - Keine urheberrechtlich geschützten Manuskripte in den Pages-Output kopieren.
 - Befehle vom Repository-Root ausführen, auch wenn die Arbeit im Themenordner beginnt.

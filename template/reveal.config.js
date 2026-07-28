@@ -7,8 +7,10 @@ Reveal.initialize({
 });
 Reveal.on("slidechanged", updateNumbers);
 Reveal.on("slidechanged", () => window.PresentationFit?.run());
+Reveal.on("slidechanged", event => window.PresentationMedia?.pauseInactiveVideos(event));
 Reveal.on("ready", () => {
   updateNumbers();
+  window.PresentationMedia?.initialise();
   window.PresentationFit?.run();
 });
 function updateNumbers() {

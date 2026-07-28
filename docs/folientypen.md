@@ -1,6 +1,6 @@
 # Folientypen
 
-`type` bestimmt die semantische Rolle, `category` ausschliesslich Icon und Kategorietext, `layout` die Anordnung des Inhalts. Eine explizite Kategorie überschreibt den Standard. `layout: columns` ist kein Folientyp und kann mit allen bestehenden Typen und Kategorien kombiniert werden.
+`type` bestimmt die semantische Rolle, `category` ausschliesslich Icon und Kategorietext, `layout` die Anordnung des Inhalts. Eine explizite Kategorie überschreibt den Standard. `layout: columns` und `layout: media` sind keine Folientypen; sie ergänzen bestehende Typen und Kategorien.
 
 | Typ | Zweck | Standardkategorie | Layout | Didaktischer Einsatz |
 |---|---|---|---|---|
@@ -153,3 +153,5 @@ Für `title`/`section` möglichst wenig Text verwenden. Inhalts- und Theorieblö
 `title` und `section` bleiben mit `layout: center` vertikal zentriert. Alle normalen Folien verwenden `layout: top`; ihre Titel beginnen unabhängig von der effektiven Inhaltsschrift an derselben oberen Position.
 
 Für zwei bis vier Spalten kann der typabhängige Layoutstandard pro Folie mit `layout: columns` überschrieben werden. Syntax, Breiten, Spaltentypen und Responsive-Verhalten beschreibt [Spaltenlayout](spaltenlayout.md).
+
+Für genau ein dominantes lokales Bild oder Video steht `layout: media` zur Verfügung. `mediaStage: content` respektiert die normale Folienstruktur, `mediaStage: slide` verwendet die ganze Bühne. Syntax, Barrierefreiheit und Vollbild beschreibt [Medienlayout und Browser-Vollbild](medienlayout.md).

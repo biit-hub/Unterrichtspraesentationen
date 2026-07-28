@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Poster des Testvideos</title>
+  <desc id="desc">Dunkelblaue Fläche mit einer weissen Wiedergabemarkierung.</desc>
+  <rect width="960" height="540" fill="#17324d"/>
+  <circle cx="480" cy="270" r="102" fill="#1683a7"/>
+  <path d="M450 205 L450 335 L560 270 Z" fill="#fff"/>
+  <text x="480" y="445" fill="#fff" font-family="Arial, sans-serif" font-size="36" text-anchor="middle">Lokales Testvideo</text>
+</svg>

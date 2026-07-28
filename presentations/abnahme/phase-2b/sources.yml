@@ -1,0 +1,15 @@
+phase2b-motiv:
+  type: own
+  title: Schematisches Testmotiv für contain und cover
+  author: Beat Sturzenegger
+  shortAuthor: B. Sturzenegger
+  year: 2026
+  license: "Eigene Darstellung"
+
+phase2b-video:
+  type: own
+  title: Kurzes technisches Testvideo
+  author: Beat Sturzenegger
+  shortAuthor: B. Sturzenegger
+  year: 2026
+  license: "Eigene Aufnahme"

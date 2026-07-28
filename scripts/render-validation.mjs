@@ -5,7 +5,9 @@ import path from "node:path";
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
-  ".png": "image/png", ".woff2": "font/woff2"
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4",
+  ".webm": "video/webm", ".vtt": "text/vtt; charset=utf-8", ".woff2": "font/woff2"
 };
 
 export async function startServer(root) {
@@ -68,6 +70,14 @@ export async function validateRenderedOutput(out, options = {}) {
         const contentRect = content?.getBoundingClientRect();
         const footerRect = footer?.getBoundingClientRect();
         const controlsRect = controls?.getBoundingClientRect();
+        const mediaStage = slide?.querySelector(".media-stage");
+        const primaryMedia = mediaStage?.querySelector(".primary-media");
+        const mediaButton = mediaStage?.querySelector(".media-fullscreen-button:not([hidden])");
+        const mediaRect = mediaStage?.getBoundingClientRect();
+        const primaryRect = primaryMedia?.getBoundingClientRect();
+        const mediaButtonRect = mediaButton?.getBoundingClientRect();
+        const intersects = (a, b) => Boolean(a && b &&
+          a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
         const columns = Array.from(slide?.querySelectorAll(".slide-column") || []).map(column => {
           const rect = column.getBoundingClientRect();
           const images = Array.from(column.querySelectorAll("img")).map(image => {
@@ -92,6 +102,7 @@ export async function validateRenderedOutput(out, options = {}) {
         });
         return {
         number: Number(slide.dataset.slideNumber),
+        slideHeight: slide.getBoundingClientRect().height,
         title: title?.textContent?.trim() || "",
         status: slide.dataset.fitStatus,
         originalContentSize: Number(slide.dataset.originalContentSize),
@@ -107,7 +118,23 @@ export async function validateRenderedOutput(out, options = {}) {
         columnsStacked: columns.length > 1 && columns.every((column, index) =>
           index === 0 || (Math.abs(column.left - columns[0].left) <= 2 && column.top > columns[index - 1].top)
         ),
-        rawDirectiveVisible: Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]/i.test(slide.textContent || "")),
+        media: mediaStage ? {
+          kind: mediaStage.dataset.mediaKind,
+          fit: getComputedStyle(primaryMedia).objectFit,
+          stage: mediaStage.dataset.mediaStage,
+          width: mediaRect?.width || 0,
+          height: mediaRect?.height || 0,
+          primaryWidth: primaryRect?.width || 0,
+          primaryHeight: primaryRect?.height || 0,
+          fullscreenButton: Boolean(mediaButton),
+          fullscreenButtonNavigationOverlap: intersects(mediaButtonRect, controlsRect),
+          hasPoster: primaryMedia?.tagName === "VIDEO" && Boolean(primaryMedia.getAttribute("poster")),
+          captionTracks: primaryMedia?.tagName === "VIDEO" ? primaryMedia.querySelectorAll('track[kind="captions"]').length : 0,
+          controls: primaryMedia?.tagName === "VIDEO" ? primaryMedia.controls : null,
+          autoplay: primaryMedia?.tagName === "VIDEO" ? primaryMedia.autoplay : null,
+          muted: primaryMedia?.tagName === "VIDEO" ? primaryMedia.muted : null
+        } : null,
+        rawDirectiveVisible: Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]|@\[video\]\(/i.test(slide.textContent || "")),
         titleTop: title?.getBoundingClientRect().top || 0,
         footerOverlap: Boolean(contentRect && footerRect && contentRect.bottom > footerRect.top + 1),
         navigationFooterOverlap: Boolean(controlsRect && footerRect &&
@@ -117,7 +144,7 @@ export async function validateRenderedOutput(out, options = {}) {
       }, index));
     }
     const adjusted = slides.filter(slide => slide.status === "adjusted");
-    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.overflowColumns.length || slide.footerOverlap || slide.navigationFooterOverlap);
+    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.overflowColumns.length || slide.footerOverlap || slide.navigationFooterOverlap || slide.media?.fullscreenButtonNavigationOverlap);
     const rawDirectives = slides.filter(slide => slide.rawDirectiveVisible);
     return { slides, adjusted, overflow, rawDirectives, consoleMessages };
   } finally {

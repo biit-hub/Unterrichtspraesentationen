@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { parseSlide, parseSlideContent, splitSlides, collectReferences, outputPath, buildHtml, validate, build, ROOT } from "../scripts/lib.mjs";
+import {
+  parseSlide, parseSlideContent, parseMediaContent, splitSlides, collectReferences,
+  outputPath, buildHtml, validate, build, exceedsSizeWarning, MEDIA_FILE_WARNING_BYTES, ROOT
+} from "../scripts/lib.mjs";
 
 function presentationData(rawSlides, sources = {}) {
   const slides = rawSlides.map((raw, index) => parseSlide(raw, index));
@@ -18,12 +21,17 @@ function presentationData(rawSlides, sources = {}) {
   };
 }
 
-async function validateMarkdown(markdown, sources = "{}\n") {
+async function validateMarkdown(markdown, sources = "{}\n", assets = {}) {
   const dir = path.join(ROOT, "presentations", "test-temp", `phase-2a-${Date.now()}-${Math.random().toString(16).slice(2)}`);
   await fs.mkdir(path.join(dir, "assets"), { recursive: true });
   await fs.writeFile(path.join(dir, "presentation.yml"), "title: Test\nlearningField: Test\ntopic: Phase 2A\nstatus: draft\n");
   await fs.writeFile(path.join(dir, "slides.md"), markdown);
   await fs.writeFile(path.join(dir, "sources.yml"), sources);
+  for (const [relative, content] of Object.entries(assets)) {
+    const file = path.join(dir, relative);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, content);
+  }
   try { return await validate(dir); }
   finally { await fs.rm(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 }); }
 }
@@ -93,6 +101,82 @@ test("Alle Hinweisboxen, Titel, compact und Markdown werden semantisch gerendert
   assert.match(html, /class="hint">Bestehender Hinweis/);
   assert.doesNotMatch(html, /\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)/);
 });
+test("Medienparser erkennt nur eigenständige Direktiven und Bilder auf oberster Ebene", () => {
+  const content = parseMediaContent(`## Medium
+
+\`\`\`md
+@[video](assets/code.mp4 "Nur Code")
+\`\`\`
+
+<!-- notes
+@[video](assets/notiz.mp4 "Nur Notiz")
+-->
+
+@[video](assets/demo.mp4 "Zugänglicher Videotitel")`);
+  assert.equal(content.videos.length, 1);
+  assert.equal(content.videos[0].path, "assets/demo.mp4");
+  assert.equal(content.videos[0].title, "Zugänglicher Videotitel");
+  assert.equal(content.images.length, 0);
+});
+test("Medienlayout rendert Bild, Video, Beschriftung, Quelle und Vollbild semantisch", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: image\nlayout: media\nmediaFit: cover\nmediaWidth: 70\nmediaHeight: 55\nbrowserFullscreen: true\nmediaCaption: Kurze **Beschriftung**\n-->\n## Bild\n![Arbeitsplatz mit Schutzbrille](assets/bild.svg)\n<!-- image-source: quelle -->",
+    "<!-- slide\ntype: content\nlayout: media\nmediaStage: slide\nvideoPoster: assets/poster.svg\nvideoCaptions: assets/demo.vtt\n-->\n## Unsichtbarer Bühnentitel\n@[video](assets/demo.mp4 \"Demonstrationsvideo\")"
+  ], { quelle: { type: "own", title: "Eigenes Bild", author: "Autor" } }));
+  assert.match(html, /class="slide-type-image layout-media media-stage-content/);
+  assert.match(html, /data-media-fit="cover"/);
+  assert.match(html, /--media-width:70%;--media-height:55%/);
+  assert.match(html, /class="primary-media"[^>]+alt="Arbeitsplatz mit Schutzbrille"/);
+  assert.match(html, /class="media-fullscreen-button"/);
+  assert.match(html, /class="media-caption">Kurze <strong>Beschriftung<\/strong>/);
+  assert.match(html, /class="image-attribution"/);
+  assert.match(html, /layout-media media-stage-slide/);
+  assert.match(html, /<video[^>]+preload="metadata"[^>]+controls/);
+  assert.match(html, /<track kind="captions"[^>]+demo\.vtt/);
+  assert.doesNotMatch(html, /autoplay| muted/);
+  assert.doesNotMatch(html, /@\[video\]\(/);
+  assert.match(html, /theme\/media\.js/);
+});
+test("Medienvalidierung prüft Struktur, Metadaten, Barrierefreiheit und lokale Pfade", async () => {
+  const valid = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: image\nlayout: media\nmediaFit: contain\nmediaWidth: 80\nmediaHeight: 70\nmediaBackground: theme\nbrowserFullscreen: true\nmediaCaption: Beschreibung\n-->\n## Lokal\n![Aussagekräftiges Diagramm](assets/Bild.svg)\n<!-- image-source: quelle -->",
+    "<!-- slide\ntype: content\nlayout: media\nvideoPoster: assets/Bild.svg\nvideoCaptions: assets/demo.vtt\n-->\n## Video\n@[video](assets/demo.mp4 \"Video zum Test\")"
+  ].join("\n\n---\n\n");
+  const assets = {
+    "assets/Bild.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\"></svg>",
+    "assets/demo.mp4": "test",
+    "assets/demo.vtt": "WEBVTT\n\n00:00.000 --> 00:01.000\nTest\n"
+  };
+  const sources = "quelle:\n  type: own\n  title: Eigenes Diagramm\n  author: Autor\n";
+  const okay = await validateMarkdown(valid, sources, assets);
+  assert.deepEqual(okay.errors, []);
+
+  const invalid = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\nmediaFit: cover\n-->\n## Falsches Layout\n@[video](assets/demo.mp4 \"Video\")",
+    "<!-- slide\ntype: image\nlayout: media\nmediaFit: stretch\nmediaWidth: 9\nmediaHeight: 101\nmediaStage: page\nmediaBackground: blue\nbrowserFullscreen: yes\n-->\n## Fehler\n![](assets/bild.svg)\n\nZusatztext",
+    "<!-- slide\ntype: content\nlayout: media\nvideoPoster: assets/demo.mp4\nvideoCaptions: assets/demo.txt\n-->\n@[video](https://example.org/demo.mp4)",
+    "<!-- slide\ntype: image\nlayout: media\n-->\n![Bild](assets/bild.svg)\n![Zweites Bild](assets/bild.svg)",
+    "<!-- slide\ntype: image\nlayout: media\n-->\n![Bild mit falscher Schreibweise](assets/BILD.svg)",
+    "<!-- slide\ntype: image\nlayout: media\n-->\nZusatz ![Bild](assets/bild.svg)"
+  ].join("\n\n---\n\n");
+  const bad = await validateMarkdown(invalid, "{}", {
+    "assets/bild.svg": assets["assets/Bild.svg"],
+    "assets/demo.mp4": "test",
+    "assets/demo.txt": "Text"
+  });
+  for (const expected of [
+    "nur mit \"layout: media\"", "mediaFit", "mediaWidth", "mediaHeight", "mediaStage",
+    "mediaBackground", "browserFullscreen", "Alt-Text", "weiteren sichtbaren Inhalt",
+    "zugänglichen Titel", "Nur lokale Dateien", "exakt ein primäres Medium", "Gross-/Kleinschreibung", "allein in seinem Markdown-Absatz"
+  ]) assert.ok(bad.errors.some(error => error.includes(expected)), `Fehlende Medienmeldung: ${expected}\n${bad.errors.join("\n")}`);
+});
+test("Dateigrössenwarnung verwendet eine strikte 25-MB-Grenze", () => {
+  assert.equal(exceedsSizeWarning(MEDIA_FILE_WARNING_BYTES), false);
+  assert.equal(exceedsSizeWarning(MEDIA_FILE_WARNING_BYTES + 1), true);
+});
 test("Spalten- und Hinweisboxvalidierung meldet Eigenschaften mit Korrekturhilfe", async () => {
   const markdown = [
     "<!-- slide\ntype: title\n-->\n# Test",
@@ -159,6 +243,39 @@ test("Einzel-Build lässt fremden Output unverändert", async () => {
   } finally {
     await fs.rm(path.join(ROOT,"presentations","test-temp"),{recursive:true,force:true,maxRetries:8,retryDelay:150});
     await fs.rm(path.join(ROOT,"dist","test-temp"),{recursive:true,force:true,maxRetries:8,retryDelay:150});
+  }
+});
+test("Build kopiert Medien, Poster und Untertitel mit unveränderten Referenzen", async () => {
+  const dir = path.join(ROOT, "presentations", "abnahme", "phase-2b");
+  const out = path.join(ROOT, "dist", "test-media-assets");
+  try {
+    const result = await build(dir, { visualCheck: false, outOverride: out });
+    assert.equal(result.out, out);
+    for (const relative of ["assets/medienmotiv.svg", "assets/demo.webm", "assets/video-poster.svg", "assets/demo.vtt"])
+      await fs.access(path.join(out, relative));
+    const html = await fs.readFile(path.join(out, "index.html"), "utf8");
+    for (const relative of ["assets/medienmotiv.svg", "assets/demo.webm", "assets/video-poster.svg", "assets/demo.vtt"])
+      assert.ok(html.includes(relative), `Fehlende Build-Referenz: ${relative}`);
+    assert.doesNotMatch(html, /@\[video\]\(/);
+  } finally {
+    await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  }
+});
+test("Build kopiert validierte Medien auch ausserhalb des assets-Ordners", async () => {
+  const dir = path.join(ROOT, "presentations", "test-temp", "media-relative");
+  const out = path.join(ROOT, "dist", "test-media-relative");
+  await fs.mkdir(path.join(dir, "media"), { recursive: true });
+  await fs.writeFile(path.join(dir, "presentation.yml"), "title: Medienpfad\nlearningField: Test\ntopic: Medien\nstatus: draft\n");
+  await fs.writeFile(path.join(dir, "sources.yml"), "{}\n");
+  await fs.writeFile(path.join(dir, "slides.md"), "<!-- slide\ntype: title\n-->\n# Test\n\n---\n\n<!-- slide\ntype: image\nlayout: media\n-->\n## Medium\n![Lokales Testbild](media/demo.svg)\n");
+  await fs.writeFile(path.join(dir, "media", "demo.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"50\"></svg>");
+  try {
+    await build(dir, { visualCheck: false, outOverride: out });
+    await fs.access(path.join(out, "media", "demo.svg"));
+    assert.match(await fs.readFile(path.join(out, "index.html"), "utf8"), /src="media\/demo\.svg"/);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+    await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   }
 });
 test("Moodle-Paket legt den Präsentationsinhalt an die ZIP-Wurzel", async () => {

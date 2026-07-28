@@ -23,7 +23,8 @@ try {
 Optionale Bausteine:
 - Spalten: docs/spaltenlayout.md (layout: columns und Spaltenmarker)
 - Hinweisboxen: docs/hinweisboxen.md (> [!HINWEIS])
-Medienlayouts und Animationen folgen erst in späteren Phasen.
+- Lokale Einzelmedien: docs/medienlayout.md (layout: media)
+Animationen folgen erst in einer späteren Phase.
 -->
 
 <!-- slide\ntype: title\n-->\n\n# ${title}\n${subtitle ? `\n## ${subtitle}\n` : ""}\n---\n\n<!-- slide\ntype: learning-goals\nsection: Einstieg\n-->\n\n## Lernziele\n\n- Ich kann …\n\n---\n\n<!-- slide\ntype: content\nsection: Grundlagen\n-->\n\n## Inhalt\n\nErgänzen Sie hier den Inhalt.\n\n---\n\n<!-- slide\ntype: assignment\nsection: Anwendung\nduration: 10 Minuten\nsocialForm: Zweiergruppe\nsubmission: Moodle\n-->\n\n## Auftrag\n\n1. Bearbeitet …\n2. Vergleicht …\n\n---\n\n<!-- slide\ntype: exit-ticket\nsection: Abschluss\n-->\n\n## Exit-Ticket\n\nNotiere die wichtigste Erkenntnis.\n`);

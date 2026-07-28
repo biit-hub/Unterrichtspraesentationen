@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700" role="img" aria-labelledby="title desc">
+  <title id="title">Breites Testmotiv</title>
+  <desc id="desc">Drei farbige Zonen mit einer sicheren Mitte und markierten Randbereichen.</desc>
+  <rect width="1600" height="700" fill="#071d2b"/>
+  <rect x="0" width="250" height="700" fill="#d97706"/>
+  <rect x="250" width="1100" height="700" fill="#0d6681"/>
+  <rect x="1350" width="250" height="700" fill="#b4232e"/>
+  <rect x="430" y="135" width="740" height="430" rx="30" fill="#fff" opacity=".96"/>
+  <text x="800" y="315" fill="#17324d" font-family="Arial, sans-serif" font-size="76" font-weight="700" text-anchor="middle">SICHERE MITTE</text>
+  <text x="800" y="405" fill="#607080" font-family="Arial, sans-serif" font-size="38" text-anchor="middle">contain zeigt alle Randzonen</text>
+  <text x="125" y="620" fill="#fff" font-family="Arial, sans-serif" font-size="32" text-anchor="middle">LINKER RAND</text>
+  <text x="1475" y="620" fill="#fff" font-family="Arial, sans-serif" font-size="32" text-anchor="middle">RECHTER RAND</text>
+</svg>

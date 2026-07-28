@@ -80,6 +80,26 @@ Semantische Hinweisboxen verwenden Blockquote-Syntax:
 
 Alle fünf Typen, Markdown innerhalb der Box und Fehlerregeln stehen unter [Hinweisboxen](hinweisboxen.md).
 
+## Medienlayout
+
+Ein lokales Bild oder Video kann mit `layout: media` den Inhaltsbereich oder die ganze Folie nutzen:
+
+```markdown
+<!-- slide
+type: image
+layout: media
+mediaFit: contain
+browserFullscreen: true
+mediaCaption: "Vollständige Darstellung."
+-->
+
+## Darstellung
+
+![Aussagekräftiger Alt-Text](assets/bild.svg)
+```
+
+Videos verwenden die eigenständige Direktive `@[video](assets/demo.webm "Zugänglicher Titel")`. Poster, VTT-Untertitel, Bühne, Grössen, Hintergründe, lokale Pfadregeln und alle Standardwerte beschreibt [Medienlayout und Browser-Vollbild](medienlayout.md).
+
 ## Schriftgrössen und automatische Anpassung
 
 Standardmässig gilt `fit: auto`. Normale Titel starten bei 46 px, Fliesstext bei 32 px. Die Automatik reduziert Inhalt höchstens bis 24 px und Titel bis 34 px. Code startet bei 26 px und endet frühestens bei 20 px; Quellen verwenden 21 px bis mindestens 16 px.

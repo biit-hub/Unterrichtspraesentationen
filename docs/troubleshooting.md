@@ -4,6 +4,12 @@
 - **YAML-Fehler:** Einrückung mit Leerzeichen prüfen; URL, ISBN und Datum in Anführungszeichen setzen.
 - **Quelle fehlt:** Schlüssel in `slides.md` und `sources.yml` exakt abgleichen.
 - **Bild fehlt:** Pfad relativ zum Themenordner schreiben, etwa `assets/bild.png`.
+- **Medienpfad abgelehnt:** Nur lokale relative Pfade mit `/` verwenden; Schreibweise und Dateiendung müssen exakt zur Datei passen. Keine URL, `data:`-URL, absoluten Pfade oder `..` verwenden.
+- **Medienfolie hat mehrere Inhalte:** `layout: media` erlaubt exakt ein Bild oder Video sowie optional eine Überschrift, Kurzbeschriftung und Quelle. Zusatztext auf eine eigene Folie verschieben.
+- **Video-Direktive sichtbar oder ungültig:** Die Direktive allein auf oberster Ebene schreiben: `@[video](assets/demo.mp4 "Zugänglicher Titel")`.
+- **Browser-Vollbild fehlt:** Die Fullscreen API ist im Browser oder Einbettungsrahmen nicht verfügbar. Präsentation in einem eigenen Browserfenster öffnen; die Schaltfläche wird sonst bewusst ausgeblendet.
+- **Video ohne Untertitel:** Eine lokale `.vtt`-Datei über `videoCaptions` ergänzen. Fehlende Untertitel erzeugen eine Warnung.
+- **Moodle-Paket sehr gross:** Insbesondere Videos komprimieren. Ab 25 MB pro Medium und 100 MB pro ZIP warnt das System.
 - **Folie überfüllt:** Inhalt teilen oder sparsam `classes: [compact]` verwenden.
 - **Folie wurde automatisch angepasst:** Die Warnung nennt Standard- und effektive Schriftgrösse. Bei häufiger oder starker Verkleinerung Inhalt aufteilen.
 - **Visuelle Überlaufprüfung fehlgeschlagen:** `fit: auto` verwenden, Inhalt teilen oder eine bewusst kleinere manuelle Grösse setzen. `dist/` niemals direkt korrigieren.

@@ -100,6 +100,8 @@ mediaCaption: "Vollständige Darstellung."
 
 Videos verwenden die eigenständige Direktive `@[video](assets/demo.webm "Zugänglicher Titel")`. Poster, VTT-Untertitel, Bühne, Grössen, Hintergründe, lokale Pfadregeln und alle Standardwerte beschreibt [Medienlayout und Browser-Vollbild](medienlayout.md).
 
+Externe Medien sind standardmässig deaktiviert. YouTube verwendet `@[youtube](https://youtu.be/VIDEO_ID "Zugänglicher Titel")`; direkte HTTPS-Bilder und -Videos verwenden die bekannten Bild- beziehungsweise Videoformen. Opt-in, Host-Allowlist und Datenschutzablauf beschreibt [Externe Medien](externe-medien.md).
+
 ## Animationen
 
 Ein Animationskommentar gruppiert die folgenden Markdown-Blöcke:

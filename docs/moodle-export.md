@@ -16,4 +16,6 @@ Referentennotizen sind nicht auf normalen Folien sichtbar; Quell-YAML, Codex-Kom
 
 Animationsdirektiven werden nicht in das Ausgabe-HTML übernommen. Im Druck beziehungsweise PDF sind alle animierten Inhalte vollständig sichtbar und normal lesbar.
 
-Einzelne Medien über 25 MB und Moodle-ZIPs über 100 MB erzeugen eine Warnung. Videos vor dem Upload webgerecht komprimieren und das entpackte Paket mit einem Lernendenkonto testen. Externe Streaming-Plattformen werden vom Medienlayout nicht eingebettet.
+Einzelne Medien über 25 MB und Moodle-ZIPs über 100 MB erzeugen eine Warnung. Videos vor dem Upload webgerecht komprimieren und das entpackte Paket mit einem Lernendenkonto testen.
+
+Korrekt freigeschaltete externe Medien bleiben als lokale Click-to-load-Platzhalter bedienbar. Das ZIP lädt weder YouTube-Thumbnails noch externe Bilder oder Videos herunter. Ohne Internet startet und navigiert die Präsentation vollständig; das Medium selbst benötigt nach dem Klick Internet. `build-info.json` nennt die externen Abhängigkeiten.

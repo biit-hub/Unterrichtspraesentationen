@@ -6,7 +6,7 @@ import path from "node:path";
 import {
   parseSlide, parseSlideContent, parseMediaContent, splitSlides, collectReferences,
   parseAnimationDirective, outputPath, buildHtml, validate, build, exceedsSizeWarning,
-  MEDIA_FILE_WARNING_BYTES, ROOT
+  parseYouTubeUrl, parseExternalMediaUrl, MEDIA_FILE_WARNING_BYTES, ROOT
 } from "../scripts/lib.mjs";
 
 function presentationData(rawSlides, sources = {}) {
@@ -369,8 +369,98 @@ test("Medienvalidierung prüft Struktur, Metadaten, Barrierefreiheit und lokale 
   for (const expected of [
     "nur mit \"layout: media\"", "mediaFit", "mediaWidth", "mediaHeight", "mediaStage",
     "mediaBackground", "browserFullscreen", "Alt-Text", "weiteren sichtbaren Inhalt",
-    "zugänglichen Titel", "Nur lokale Dateien", "exakt ein primäres Medium", "Gross-/Kleinschreibung", "allein in seinem Markdown-Absatz"
+    "zugänglichen Titel", "Externe Medien sind deaktiviert", "exakt ein primäres Medium", "Gross-/Kleinschreibung", "allein in seinem Markdown-Absatz"
   ]) assert.ok(bad.errors.some(error => error.includes(expected)), `Fehlende Medienmeldung: ${expected}\n${bad.errors.join("\n")}`);
+});
+test("YouTube-URLs werden auf offizielle Hosts und einzelne Video-IDs begrenzt", () => {
+  for (const url of [
+    "https://www.youtube.com/watch?v=M7lc1UVf-VE&utm_source=test",
+    "https://youtu.be/M7lc1UVf-VE",
+    "https://youtube.com/shorts/M7lc1UVf-VE",
+    "https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"
+  ]) {
+    const parsed = parseYouTubeUrl(url);
+    assert.equal(parsed.error, null);
+    assert.equal(parsed.videoId, "M7lc1UVf-VE");
+    assert.equal(parsed.canonicalUrl, "https://www.youtube.com/watch?v=M7lc1UVf-VE");
+  }
+  for (const url of [
+    "http://youtu.be/M7lc1UVf-VE",
+    "https://youtube.com.evil.example/watch?v=M7lc1UVf-VE",
+    "https://youtube.com/playlist?list=PL123",
+    "https://youtube.com/@channel",
+    "https://user:secret@youtube.com/watch?v=M7lc1UVf-VE",
+    "https://youtube.com:444/watch?v=M7lc1UVf-VE"
+  ]) assert.ok(parseYouTubeUrl(url).error, url);
+  assert.deepEqual(parseYouTubeUrl("https://youtu.be/M7lc1UVf-VE?t=30").timeParameters, ["t"]);
+});
+test("Direkte externe Medien prüfen HTTPS, Hostdaten und Dateiendung", () => {
+  assert.equal(parseExternalMediaUrl("https://media.example.org/bild.webp?v=2", [".webp"]).host, "media.example.org");
+  for (const url of [
+    "http://media.example.org/bild.webp",
+    "https://user:secret@media.example.org/bild.webp",
+    "https://media.example.org:8443/bild.webp",
+    "https://media.example.org/bild"
+  ]) assert.ok(parseExternalMediaUrl(url, [".webp"]).error, url);
+});
+test("Unbekannte oder fehlerhafte externe Mediendirektiven werden konkret abgelehnt", async () => {
+  const config = "title: Test\nlearningField: Test\ntopic: Phase 4\nstatus: draft\nexternalMedia:\n  enabled: true\n  privacyMode: click-to-load\n  allowedHosts: []\n";
+  const markdown = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\nlayout: media\n-->\n@[vimeo](https://example.org/123 \"Nicht unterstützt\")",
+    "<!-- slide\ntype: content\nlayout: media\n-->\n@[youtube](https://youtu.be/M7lc1UVf-VE)"
+  ].join("\n\n---\n\n");
+  const result = await validateMarkdown(markdown, "{}", {}, config);
+  assert.ok(result.errors.some(error => error.includes('Mediendirektive "@[vimeo]" ist unbekannt')));
+  assert.ok(result.errors.some(error => error.includes("YouTube-Direktive benötigt einen zugänglichen Titel")));
+});
+test("Externe Medien sind Opt-in und die Allowlist gilt exakt", async () => {
+  const markdown = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: image\nlayout: media\n-->\n## Extern\n![Bild](https://media.example.org/test.svg)\n<!-- image-source: quelle -->"
+  ].join("\n\n---\n\n");
+  const sources = "quelle:\n  type: own\n  title: Test\n  author: Autor\n";
+  const enabled = "title: Test\nlearningField: Test\ntopic: Phase 4\nstatus: draft\nexternalMedia:\n  enabled: true\n  privacyMode: click-to-load\n  allowedHosts: [media.example.org]\n";
+  assert.deepEqual((await validateMarkdown(markdown, sources, {}, enabled)).errors, []);
+  const disabled = await validateMarkdown(markdown, sources);
+  assert.ok(disabled.errors.some(error => error.includes("Externe Medien sind deaktiviert")));
+  const subdomain = await validateMarkdown(markdown.replace("media.example.org", "cdn.media.example.org"), sources, {}, enabled);
+  assert.ok(subdomain.errors.some(error => error.includes("nicht in presentation.yml")));
+  const invalidConfig = await validateMarkdown(markdown, sources, {}, enabled.replace("allowedHosts: [media.example.org]", "allowedHosts: ['*.example.org']\n  typo: true"));
+  assert.ok(invalidConfig.errors.some(error => error.includes("Wildcards") || error.includes("Wildcard")));
+  assert.ok(invalidConfig.errors.some(error => error.includes("Unbekannte externalMedia-Eigenschaft")));
+  const invalidTypes = await validateMarkdown(markdown, sources, {}, "title: Test\nlearningField: Test\ntopic: Phase 4\nstatus: draft\nexternalMedia:\n  enabled: yes\n  privacyMode: eager\n  allowedHosts: media.example.org\n");
+  assert.ok(invalidTypes.errors.some(error => error.includes("enabled muss true oder false")));
+  assert.ok(invalidTypes.errors.some(error => error.includes('privacyMode muss "click-to-load"')));
+  assert.ok(invalidTypes.errors.some(error => error.includes("allowedHosts muss eine YAML-Liste")));
+});
+test("YouTube rendert nur lokalen Click-to-load-Platzhalter und sichere Embed-Daten", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\nlayout: media\nyoutubeStart: 45\nyoutubeEnd: 130\nmediaPoster: assets/poster.svg\nbrowserFullscreen: true\n-->\n## Video\n@[youtube](https://youtu.be/M7lc1UVf-VE \"Zugängliches Testvideo\")"
+  ]));
+  assert.match(html, /class="primary-media external-media"/);
+  assert.match(html, /data-external-embed-url="https:\/\/www\.youtube-nocookie\.com\/embed\/M7lc1UVf-VE\?controls=1&amp;playsinline=1&amp;start=45&amp;end=130"/);
+  assert.doesNotMatch(html, /<iframe/i);
+  assert.doesNotMatch(html, /<(?:img|video)[^>]+src="https:\/\//i);
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  assert.doesNotMatch(html, /@\[youtube\]\(/);
+});
+test("YouTube-Zeitwerte und lokale Poster werden kontextbezogen validiert", async () => {
+  const config = "title: Test\nlearningField: Test\ntopic: Phase 4\nstatus: draft\nexternalMedia:\n  enabled: true\n  privacyMode: click-to-load\n  allowedHosts: []\n";
+  const slides = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\nlayout: media\nyoutubeStart: -1\n-->\n@[youtube](https://youtu.be/M7lc1UVf-VE \"Negativ\")",
+    "<!-- slide\ntype: content\nlayout: media\nyoutubeStart: 1.5\n-->\n@[youtube](https://youtu.be/M7lc1UVf-VE \"Dezimal\")",
+    "<!-- slide\ntype: content\nlayout: media\nyoutubeStart: 20\nyoutubeEnd: 20\n-->\n@[youtube](https://youtu.be/M7lc1UVf-VE \"Gleich\")",
+    "<!-- slide\ntype: content\nlayout: media\nmediaPoster: https://example.org/poster.jpg\n-->\n@[youtube](https://youtu.be/M7lc1UVf-VE \"Poster\")",
+    "<!-- slide\ntype: image\nlayout: media\nyoutubeStart: 4\n-->\n![Lokal](assets/test.svg)"
+  ].join("\n\n---\n\n");
+  const result = await validateMarkdown(slides, "{}", { "assets/test.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>" }, config);
+  assert.ok(result.errors.filter(error => error.includes("youtubeStart muss eine ganze Sekundenzahl")).length >= 2);
+  assert.ok(result.errors.some(error => error.includes("youtubeEnd muss grösser")));
+  assert.ok(result.errors.some(error => error.includes("mediaPoster") && error.includes("Nur lokale Dateien")));
+  assert.ok(result.errors.some(error => error.includes("youtubeStart") && error.includes("Bild")));
 });
 test("Dateigrössenwarnung verwendet eine strikte 25-MB-Grenze", () => {
   assert.equal(exceedsSizeWarning(MEDIA_FILE_WARNING_BYTES), false);

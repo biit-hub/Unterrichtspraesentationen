@@ -6,6 +6,10 @@ theme:
   transition: fade
 animations:
   durationMs: 350
+externalMedia:
+  enabled: false
+  privacyMode: click-to-load
+  allowedHosts: []
 publishing:
   onlyPublished: true
 sources:

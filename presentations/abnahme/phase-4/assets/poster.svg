@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#0b2536"/>
+  <circle cx="480" cy="240" r="88" fill="#1683a7"/>
+  <path d="m456 190 80 50-80 50Z" fill="#fff"/>
+  <text x="480" y="390" fill="#fff" font-family="Arial,sans-serif" font-size="38" text-anchor="middle">Lokales YouTube-Poster</text>
+</svg>

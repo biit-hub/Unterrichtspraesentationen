@@ -13,13 +13,16 @@
 - Für neue Hinweisboxen `> [!FRAGE]`, `HINWEIS`, `WARNUNG`, `FALSCH` oder `RICHTIG` verwenden; nur `compact` ist als Modifikator erlaubt und Boxen nicht verschachteln.
 - Nach Änderungen an Spaltenlayouts zusätzlich den schmalen Hochformat-Viewport 390×844 prüfen.
 - Dominante lokale Einzelmedien als `layout: media` umsetzen; pro Medienfolie exakt ein Bild oder eine eigenständige `@[video](...)`-Direktive verwenden.
-- Medienpfade relativ zum Präsentationsordner und mit exakter Gross-/Kleinschreibung schreiben; externe URLs, `data:`, absolute Pfade und `..` sind nicht zulässig.
+- Lokale Medienpfade relativ zum Präsentationsordner und mit exakter Gross-/Kleinschreibung schreiben; `data:`, absolute Pfade und `..` sind nicht zulässig. Externe URLs nur nach den Opt-in-Regeln von `docs/externe-medien.md` verwenden.
 - Bilder im Medienlayout benötigen Alt-Text, Videos einen zugänglichen Titel; für Videos nach Möglichkeit Poster und lokale VTT-Untertitel angeben.
 - Nach Änderungen am Medienlayout Browserprüfung bei 1920×1080, 1280×720 und 390×844 sowie Vollbild- und Videolebenszyklus-Tests ausführen.
 - Einfache Animationen mit `<!-- animation ... -->` und `<!-- animation:end -->` definieren; erlaubte Effekte und Trigger stehen in `docs/animationen.md`.
 - Animationsdirektiven nur vor vollständigen sichtbaren Markdown-Blöcken setzen, nie in Titel, Code, Tabellen, Roh-HTML oder Medienkomponenten verschachteln.
 - Animationsbereiche nicht über Spaltengrenzen führen; offene Bereiche werden dort automatisch geschlossen. Keine Timer, Verzögerungen oder individuellen CSS-Effekte ergänzen.
 - Nach Animationsänderungen Vorwärts-/Rückwärtsnavigation, automatische Ketten, Fokus, Reduced Motion, Druck sowie 1920×1080, 1280×720 und 390×844 prüfen.
+- Externe Medien nur nach ausdrücklichem Opt-in in `presentation.yml` verwenden; direkte Hosts exakt in `externalMedia.allowedHosts` freigeben.
+- Für YouTube `@[youtube](...)`, für direkte Videos `@[video](https://...)` verwenden. Externe Poster, VTT, HTTP, Wildcards, freie Iframes und automatische Aktivierung sind unzulässig.
+- Nach Änderungen an externen Medien Browser-Request-Interception, Offline-/Fehlerzustände, Vollbild und 1920×1080, 1280×720 sowie 390×844 prüfen.
 - Keine Schülerdaten oder vertraulichen Schuldaten aufnehmen.
 - Keine urheberrechtlich geschützten Manuskripte in den Pages-Output kopieren.
 - Befehle vom Repository-Root ausführen, auch wenn die Arbeit im Themenordner beginnt.

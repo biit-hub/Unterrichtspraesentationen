@@ -1,6 +1,6 @@
 # Medienlayout und Browser-Vollbild
 
-`layout: media` ergänzt einen bestehenden Folientyp um genau ein dominantes lokales Bild oder Video. Es ist kein neuer `type`.
+`layout: media` ergänzt einen bestehenden Folientyp um genau ein dominantes Bild oder Video. Lokale Medien bleiben der Standard; externe Varianten sind ein bewusstes Opt-in und werden in [Externe Medien](externe-medien.md) beschrieben. Es ist kein neuer `type`.
 
 ## Bild
 
@@ -66,8 +66,8 @@ Erlaubte Videoformate sind `.mp4` und `.webm`; Untertitel müssen als lokale `.v
 
 ## Dateien und Grenzen
 
-Medienpfade sind relativ zum Präsentationsordner, verwenden `/`, müssen exakt zur Gross-/Kleinschreibung der Datei passen und dürfen den Ordner nicht mit `..` verlassen. Externe URLs, `data:`-URLs und absolute Pfade sind nicht erlaubt. Assets werden inklusive Poster und VTT in Build und Moodle-ZIP kopiert.
+Lokale Medienpfade sind relativ zum Präsentationsordner, verwenden `/`, müssen exakt zur Gross-/Kleinschreibung der Datei passen und dürfen den Ordner nicht mit `..` verlassen. Externe URLs sind nur mit Opt-in, exakter Allowlist und Click-to-load erlaubt. `data:`-URLs und absolute Pfade bleiben unzulässig. Lokale Assets werden inklusive Poster und VTT in Build und Moodle-ZIP kopiert.
 
-Ab 25 MB pro Medium wird eine Kompressionswarnung ausgegeben; ab 100 MB für das fertige Moodle-ZIP ebenfalls. Für Web/Moodle eignen sich kurze, passend aufgelöste MP4-/WebM-Dateien. Die Phase unterstützt bewusst keine externen Videoplattformen, allgemeinen Audioplayer, Galerien, Animationen, zeitgesteuerten Abläufe oder Medien-Fragmente.
+Ab 25 MB pro lokalem Medium wird eine Kompressionswarnung ausgegeben; ab 100 MB für das fertige Moodle-ZIP ebenfalls. Für Web/Moodle eignen sich kurze, passend aufgelöste MP4-/WebM-Dateien. Extern wird ausschliesslich YouTube als Plattform unterstützt; allgemeine Audioplayer, Galerien, Animationen, zeitgesteuerte Abläufe oder Medien-Fragmente bleiben ausserhalb des Umfangs.
 
 Eine Medienfolie enthält höchstens eine Überschrift, exakt ein Primärmedium sowie optional Kurzbeschriftung und Quellenangaben. Weitere sichtbare Inhaltsblöcke gehören auf eine eigene Folie.

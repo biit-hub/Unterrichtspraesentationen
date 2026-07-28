@@ -1,5 +1,7 @@
 import fs from "node:fs/promises";
+import net from "node:net";
 import path from "node:path";
+import { domainToASCII } from "node:url";
 import YAML from "yaml";
 import { marked } from "marked";
 import { reportRenderedValidation, validateRenderedOutput } from "./render-validation.mjs";
@@ -16,8 +18,15 @@ export const MEDIA_FILE_WARNING_BYTES = 25 * 1024 * 1024;
 export const PACKAGE_WARNING_BYTES = 100 * 1024 * 1024;
 export const MEDIA_META_FIELDS = [
   "mediaFit", "mediaWidth", "mediaHeight", "mediaStage", "browserFullscreen",
-  "mediaBackground", "videoControls", "videoPoster", "videoCaptions", "mediaCaption"
+  "mediaBackground", "videoControls", "videoPoster", "videoCaptions", "mediaCaption",
+  "mediaPoster", "youtubeStart", "youtubeEnd"
 ];
+export const EXTERNAL_MEDIA_PROPERTIES = ["enabled", "privacyMode", "allowedHosts"];
+export const YOUTUBE_INPUT_HOSTS = new Set([
+  "youtube.com", "www.youtube.com", "youtu.be",
+  "youtube-nocookie.com", "www.youtube-nocookie.com"
+]);
+export const YOUTUBE_MAX_SECONDS = 86400;
 export const ANIMATION_EFFECTS = ["appear", "disappear", "highlight", "dim", "grow"];
 export const ANIMATION_TRIGGERS = ["click", "immediate", "after-previous"];
 export const ANIMATION_COLORS = ["accent", "yellow", "green", "red", "blue"];
@@ -85,11 +94,17 @@ export async function loadPresentation(dir) {
   const markdown = await fs.readFile(path.join(dir, "slides.md"), "utf8");
   return {
     dir, configFile, markdown, sources: sources || {},
+    rawConfig: local,
     config: {
       ...defaults, ...local,
       theme: { ...defaults.theme, ...local.theme },
       sources: { ...defaults.sources, ...local.sources },
-      animations: { ...defaults.animations, ...local.animations }
+      animations: { ...defaults.animations, ...local.animations },
+      externalMedia: {
+        ...defaults.externalMedia,
+        ...(local.externalMedia && typeof local.externalMedia === "object" && !Array.isArray(local.externalMedia)
+          ? local.externalMedia : {})
+      }
     }
   };
 }
@@ -259,6 +274,50 @@ function videoDirective(token) {
   if (!match) return null;
   return { kind: "video", path: match[1], title: match[2] ?? "", token };
 }
+function youtubeDirective(token) {
+  if (token.type !== "paragraph") return null;
+  const match = String(token.raw || "").trim().match(/^@\[youtube\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+  if (!match) return null;
+  return { kind: "youtube", path: match[1], title: match[2] ?? "", token };
+}
+export function parseYouTubeUrl(value) {
+  let url;
+  try { url = new URL(String(value)); } catch { return { error: "Die YouTube-URL ist syntaktisch ungültig." }; }
+  if (url.protocol !== "https:") return { error: "YouTube-URLs müssen HTTPS verwenden." };
+  if (url.username || url.password) return { error: "YouTube-URLs dürfen keine Zugangsdaten enthalten." };
+  if (url.port) return { error: "YouTube-URLs dürfen keinen Port enthalten." };
+  const host = url.hostname.toLowerCase();
+  if (!YOUTUBE_INPUT_HOSTS.has(host)) return { error: `YouTube-Host "${host}" wird nicht unterstützt.` };
+  const parts = url.pathname.split("/").filter(Boolean);
+  let videoId = "";
+  if (host === "youtu.be") {
+    if (parts.length === 1) videoId = parts[0];
+  } else if (url.pathname === "/watch") {
+    videoId = url.searchParams.get("v") || "";
+  } else if (parts.length === 2 && ["shorts", "embed"].includes(parts[0])) {
+    videoId = parts[1];
+  }
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId))
+    return { error: "Die URL enthält keine gültige einzelne YouTube-Video-ID; Playlists, Kanäle und Suchseiten sind nicht erlaubt." };
+  const timeParameters = ["t", "start", "end", "time_continue"].filter(key => url.searchParams.has(key));
+  return {
+    error: null, videoId, host,
+    canonicalUrl: `https://www.youtube.com/watch?v=${videoId}`,
+    timeParameters
+  };
+}
+export function parseExternalMediaUrl(value, extensions) {
+  let url;
+  try { url = new URL(String(value)); } catch { return { error: "Die externe URL ist syntaktisch ungültig." }; }
+  if (url.protocol !== "https:") return { error: "Externe Medien müssen HTTPS verwenden." };
+  if (url.username || url.password) return { error: "Externe Medien-URLs dürfen keine Zugangsdaten enthalten." };
+  if (url.port) return { error: "Externe Medien-URLs dürfen keinen Port enthalten." };
+  const host = url.hostname.toLowerCase();
+  const extension = path.posix.extname(url.pathname).toLowerCase();
+  if (!extensions.includes(extension))
+    return { error: `URL-Pfad hat kein erlaubtes Format. Erlaubt: ${extensions.join(", ")}.` };
+  return { error: null, url: url.href, host, extension };
+}
 function imageCandidates(token) {
   if (token.type !== "paragraph") return [];
   return (token.tokens || []).filter(child => child.type === "image").map(image => ({
@@ -280,8 +339,9 @@ function isCitationOnly(token) {
 export function parseMediaContent(raw) {
   const content = parseSlideContent(raw);
   const videos = content.tokens.map(videoDirective).filter(Boolean);
+  const youtube = content.tokens.map(youtubeDirective).filter(Boolean);
   const images = content.tokens.flatMap(imageCandidates);
-  const candidates = [...images, ...videos];
+  const candidates = [...images, ...videos, ...youtube];
   const primary = candidates.length === 1 ? candidates[0] : null;
   const extraVisible = content.tokens.filter(token =>
     token.type !== "heading" &&
@@ -289,7 +349,7 @@ export function parseMediaContent(raw) {
     !isCitationOnly(token) &&
     !candidates.some(candidate => candidate.token === token)
   );
-  return { ...content, videos, images, candidates, primary, extraVisible };
+  return { ...content, videos, youtube, images, candidates, primary, extraVisible };
 }
 export function parseSlideContent(raw, slideIndex = 1) {
   const markdown = cleanSlideMarkdown(raw);
@@ -396,16 +456,51 @@ export async function validateLocalMediaPath(dir, value, extensions) {
 export function exceedsSizeWarning(bytes, limit = MEDIA_FILE_WARNING_BYTES) {
   return Number(bytes) > limit;
 }
+function normalizeAllowedHost(value) {
+  if (typeof value !== "string" || !value.trim()) return { error: "Hosteinträge müssen nicht leere Strings sein." };
+  const raw = value.trim().toLowerCase();
+  if (/[:/\\*?#@]/.test(raw)) return { error: `"${value}" darf nur einen exakten Hostnamen ohne Protokoll, Pfad, Port oder Wildcard enthalten.` };
+  const host = domainToASCII(raw);
+  if (!host) return { error: `"${value}" ist kein gültiger Hostname.` };
+  if (net.isIP(host) || host === "localhost" || !host.includes(".") || host.endsWith(".local"))
+    return { error: `"${value}" ist ein lokaler, privater oder IP-basierter Host und in Phase 4 nicht erlaubt.` };
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(host))
+    return { error: `"${value}" ist kein gültiger Hostname.` };
+  return { error: null, host };
+}
 export async function validate(dir) {
   const errors = [], warnings = [];
   let data;
   try { data = await loadPresentation(dir); } catch (e) { return { errors: [e.message], warnings, data: null }; }
-  const { config: c, configFile, sources } = data;
+  const { config: c, configFile, sources, rawConfig } = data;
   for (const field of ["title", "learningField", "topic", "status"])
     if (!c[field]) errors.push(`${configFile}: Feld "${field}" fehlt. Ergänzen Sie "${field}: …".`);
   if (c.status && !STATUSES.includes(c.status)) errors.push(`${configFile}: Unbekannter Status "${c.status}". Erlaubt: ${STATUSES.join(", ")}.`);
   if (!Number.isInteger(c.animations?.durationMs) || c.animations.durationMs < 100 || c.animations.durationMs > 1000)
     errors.push(`${configFile}: animations.durationMs muss eine ganze Millisekundenzahl von 100 bis 1000 sein. Verwende zum Beispiel 350.`);
+  const rawExternal = rawConfig?.externalMedia;
+  if (rawExternal !== undefined && (!rawExternal || typeof rawExternal !== "object" || Array.isArray(rawExternal)))
+    errors.push(`${configFile}: externalMedia muss ein YAML-Objekt sein.`);
+  const external = c.externalMedia || {};
+  for (const property of Object.keys(rawExternal && typeof rawExternal === "object" && !Array.isArray(rawExternal) ? rawExternal : {}))
+    if (!EXTERNAL_MEDIA_PROPERTIES.includes(property))
+      errors.push(`${configFile}: Unbekannte externalMedia-Eigenschaft "${property}". Erlaubt sind enabled, privacyMode und allowedHosts.`);
+  if (typeof external.enabled !== "boolean")
+    errors.push(`${configFile}: externalMedia.enabled muss true oder false sein.`);
+  if (external.privacyMode !== "click-to-load")
+    errors.push(`${configFile}: externalMedia.privacyMode muss "click-to-load" sein.`);
+  if (!Array.isArray(external.allowedHosts))
+    errors.push(`${configFile}: externalMedia.allowedHosts muss eine YAML-Liste von Hostnamen sein.`);
+  const allowedHosts = new Set();
+  if (Array.isArray(external.allowedHosts)) {
+    for (const value of external.allowedHosts) {
+      const checked = normalizeAllowedHost(value);
+      if (checked.error) errors.push(`${configFile}: externalMedia.allowedHosts: ${checked.error}`);
+      else if (allowedHosts.has(checked.host)) warnings.push(`${configFile}: Host "${checked.host}" ist in externalMedia.allowedHosts doppelt aufgeführt.`);
+      else allowedHosts.add(checked.host);
+    }
+  }
+  const externalDependencies = [];
   const slides = parseSlides(data.markdown);
   if (!slides.some(s => s.meta.type === "title")) errors.push(`${path.join(dir, "slides.md")}: Mindestens eine Folie braucht "type: title".`);
   for (const s of slides) {
@@ -417,6 +512,15 @@ export async function validate(dir) {
     if (!["auto", "off"].includes(s.meta.fit)) errors.push(`slides.md, Folie ${s.index}: fit muss "auto" oder "off" sein.`);
     const structure = parseSlideContent(s.raw, s.index);
     s.content = structure;
+    for (const token of structure.tokens) {
+      if (token.type !== "paragraph") continue;
+      const directiveName = String(token.raw || "").trim().match(/^@\[(?<name>[a-z][a-z0-9-]*)\]/i)?.groups?.name?.toLowerCase();
+      if (!directiveName) continue;
+      if (!["video", "youtube"].includes(directiveName))
+        errors.push(`Fehler in Folie ${s.index}: Externe Mediendirektive "@[${directiveName}]" ist unbekannt. Erlaubt sind nur @[youtube] und @[video].`);
+      else if (!videoDirective(token) && !youtubeDirective(token))
+        errors.push(`Fehler in Folie ${s.index}: Die Mediendirektive "@[${directiveName}]" ist syntaktisch ungültig. Verwende sie allein in einem Absatz mit URL und zugänglichem Titel in Anführungszeichen.`);
+    }
     const usesColumns = s.meta.layout === "columns";
     const usesMedia = s.meta.layout === "media";
     const media = parseMediaContent(s.raw);
@@ -512,27 +616,24 @@ export async function validate(dir) {
           errors.push(`Fehler in Folie ${s.index}: "${property}" ist nur mit "layout: columns" erlaubt. Ergänze das Spaltenlayout oder entferne die Eigenschaft.`);
     }
     if (!usesMedia) {
-      if (media.videos.length)
-        errors.push(`Fehler in Folie ${s.index}: Die Video-Direktive ist nur mit "layout: media" erlaubt.`);
+      if (media.videos.length || media.youtube.length)
+        errors.push(`Fehler in Folie ${s.index}: Video- und YouTube-Direktiven sind nur mit "layout: media" erlaubt.`);
       for (const property of MEDIA_META_FIELDS)
         if (s.meta[property] !== undefined)
           errors.push(`Fehler in Folie ${s.index}: "${property}" ist nur mit "layout: media" erlaubt.`);
     } else {
       if (media.candidates.length !== 1)
-        errors.push(`Fehler in Folie ${s.index}: layout "media" benötigt exakt ein primäres Medium; gefunden: ${media.candidates.length}. Verwende genau ein lokales Bild oder eine Video-Direktive.`);
+        errors.push(`Fehler in Folie ${s.index}: layout "media" benötigt exakt ein primäres Medium; gefunden: ${media.candidates.length}. Verwende genau ein Bild, Video oder eine YouTube-Direktive.`);
       const headingCount = media.tokens.filter(token => token.type === "heading").length;
-      if (headingCount > 1)
-        errors.push(`Fehler in Folie ${s.index}: Eine Medienfolie darf höchstens eine Überschrift enthalten.`);
-      if (media.extraVisible.length)
-        errors.push(`Fehler in Folie ${s.index}: Eine Medienfolie darf neben Überschrift, Medium, Kurzbeschriftung und Quelle keinen weiteren sichtbaren Inhalt enthalten.`);
+      if (headingCount > 1) errors.push(`Fehler in Folie ${s.index}: Eine Medienfolie darf höchstens eine Überschrift enthalten.`);
+      if (media.extraVisible.length) errors.push(`Fehler in Folie ${s.index}: Eine Medienfolie darf neben Überschrift, Medium, Kurzbeschriftung und Quelle keinen weiteren sichtbaren Inhalt enthalten.`);
       if (media.images.some(image => image.extraInline))
         errors.push(`Fehler in Folie ${s.index}: Das primäre Bild muss allein in seinem Markdown-Absatz stehen; verschiebe zusätzlichen Text in mediaCaption oder auf eine eigene Folie.`);
       if (s.meta.mediaFit !== undefined && !["contain", "cover"].includes(s.meta.mediaFit))
         errors.push(`Fehler in Folie ${s.index}: mediaFit muss "contain" oder "cover" sein.`);
-      for (const property of ["mediaWidth", "mediaHeight"]) {
+      for (const property of ["mediaWidth", "mediaHeight"])
         if (s.meta[property] !== undefined && (!Number.isFinite(Number(s.meta[property])) || Number(s.meta[property]) < 10 || Number(s.meta[property]) > 100))
           errors.push(`Fehler in Folie ${s.index}: ${property} muss eine Zahl von 10 bis 100 sein.`);
-      }
       if (s.meta.mediaStage !== undefined && !["content", "slide"].includes(s.meta.mediaStage))
         errors.push(`Fehler in Folie ${s.index}: mediaStage muss "content" oder "slide" sein.`);
       if (s.meta.mediaBackground !== undefined && !["black", "transparent", "theme"].includes(s.meta.mediaBackground))
@@ -546,37 +647,78 @@ export async function validate(dir) {
       const primary = media.primary;
       if (primary?.kind === "image" && !primary.alt.trim())
         errors.push(`Fehler in Folie ${s.index}: Das primäre Bild benötigt einen aussagekräftigen Alt-Text.`);
-      if (primary?.kind === "video" && !primary.title.trim())
-        errors.push(`Fehler in Folie ${s.index}: Die Video-Direktive benötigt einen zugänglichen Titel in Anführungszeichen.`);
-      if (primary) {
+      if (["video", "youtube"].includes(primary?.kind) && !primary.title.trim())
+        errors.push(`Fehler in Folie ${s.index}: Die ${primary.kind === "youtube" ? "YouTube-" : "Video-"}Direktive benötigt einen zugänglichen Titel in Anführungszeichen.`);
+
+      const looksExternal = primary && /^(?:https?:)?\/\//i.test(primary.path);
+      let externalInfo = null;
+      if (primary?.kind === "youtube") {
+        externalInfo = parseYouTubeUrl(primary.path);
+        if (externalInfo.error) errors.push(`Fehler in Folie ${s.index}: YouTube-URL "${primary.path}": ${externalInfo.error}`);
+        else {
+          primary.youtube = externalInfo;
+          if (externalInfo.timeParameters.length)
+            warnings.push(`Warnung in Folie ${s.index}: Zeitparameter (${externalInfo.timeParameters.join(", ")}) in der YouTube-URL werden nicht übernommen. Verwende youtubeStart und youtubeEnd.`);
+        }
+      } else if (looksExternal) {
+        externalInfo = parseExternalMediaUrl(primary.path, primary.kind === "image" ? IMAGE_EXTENSIONS : VIDEO_EXTENSIONS);
+        if (externalInfo.error) errors.push(`Fehler in Folie ${s.index}: Externes Medium "${primary.path}": ${externalInfo.error}`);
+        else if (!allowedHosts.has(externalInfo.host))
+          errors.push(`Fehler in Folie ${s.index}: Der externe Medienhost "${externalInfo.host}" ist nicht in presentation.yml unter externalMedia.allowedHosts freigegeben.`);
+        else primary.external = externalInfo;
+      }
+      const isExternal = primary?.kind === "youtube" || looksExternal;
+      if (isExternal && external.enabled !== true)
+        errors.push(`Fehler in Folie ${s.index}: Externe Medien sind deaktiviert. Setze externalMedia.enabled in presentation.yml ausdrücklich auf true.`);
+      if (isExternal && externalInfo && !externalInfo.error) {
+        const provider = primary.kind === "youtube" ? "YouTube" : externalInfo.host;
+        const url = primary.kind === "youtube" ? externalInfo.canonicalUrl : externalInfo.url;
+        externalDependencies.push({ slide: s.index, kind: primary.kind, provider, url });
+        warnings.push(`Warnung in Folie ${s.index}: Externes Medium von ${provider} benötigt nach der Aktivierung Internet: ${url}`);
+        if (primary.kind !== "youtube")
+          warnings.push(`Warnung in Folie ${s.index}: Direkte externe Medien können vom Anbieter verändert oder entfernt werden.`);
+        if (primary.kind === "image" && !/<!--\s*image-source:\s*[a-z0-9-]+\s*-->/i.test(s.raw))
+          warnings.push(`Warnung in Folie ${s.index}: Externes Bild "${url}" hat keine image-source; die Medien-URL ersetzt keine Quellenangabe.`);
+      }
+      if (primary && !isExternal) {
         const checked = await validateLocalMediaPath(dir, primary.path, primary.kind === "image" ? IMAGE_EXTENSIONS : VIDEO_EXTENSIONS);
-        if (checked.error)
-          errors.push(`Fehler in Folie ${s.index}: Medienpfad "${primary.path}": ${checked.error}`);
+        if (checked.error) errors.push(`Fehler in Folie ${s.index}: Medienpfad "${primary.path}": ${checked.error}`);
         else if (exceedsSizeWarning(checked.size))
           warnings.push(`Warnung in Folie ${s.index}: Medium "${primary.path}" ist ${(checked.size / 1024 / 1024).toFixed(1)} MB gross (Empfehlung: höchstens 25 MB). Komprimiere die Datei für Moodle.`);
       }
       if (primary?.kind === "image") {
-        if (s.meta.videoControls !== undefined)
-          warnings.push(`Warnung in Folie ${s.index}: videoControls hat bei einem Bild keine Wirkung.`);
-        for (const property of ["videoPoster", "videoCaptions"])
-          if (s.meta[property] !== undefined)
-            errors.push(`Fehler in Folie ${s.index}: ${property} ist nur bei einem Video erlaubt.`);
+        if (s.meta.videoControls !== undefined) warnings.push(`Warnung in Folie ${s.index}: videoControls hat bei einem Bild keine Wirkung.`);
+        for (const property of ["videoPoster", "videoCaptions", "mediaPoster", "youtubeStart", "youtubeEnd"])
+          if (s.meta[property] !== undefined) errors.push(`Fehler in Folie ${s.index}: ${property} ist für dieses Bild nicht erlaubt.`);
       }
       if (primary?.kind === "video") {
-        if (s.meta.videoControls === false)
-          warnings.push(`Warnung in Folie ${s.index}: videoControls ist false. Das Video kann dadurch für Tastatur- und Touch-Nutzende schwer bedienbar sein.`);
-        if (!s.meta.videoCaptions)
-          warnings.push(`Warnung in Folie ${s.index}: Das Video hat keine videoCaptions. Ergänze nach Möglichkeit eine lokale VTT-Datei.`);
+        if (s.meta.videoControls === false) warnings.push(`Warnung in Folie ${s.index}: videoControls ist false. Das Video kann dadurch schwer bedienbar sein.`);
+        if (!s.meta.videoCaptions) warnings.push(`Warnung in Folie ${s.index}: Das Video hat keine videoCaptions. Ergänze nach Möglichkeit eine lokale VTT-Datei.`);
         if (s.meta.videoPoster !== undefined) {
           const poster = await validateLocalMediaPath(dir, s.meta.videoPoster, IMAGE_EXTENSIONS);
           if (poster.error) errors.push(`Fehler in Folie ${s.index}: videoPoster "${s.meta.videoPoster}": ${poster.error}`);
-          else if (exceedsSizeWarning(poster.size)) warnings.push(`Warnung in Folie ${s.index}: videoPoster "${s.meta.videoPoster}" ist grösser als 25 MB.`);
         }
         if (s.meta.videoCaptions !== undefined) {
           const captions = await validateLocalMediaPath(dir, s.meta.videoCaptions, [".vtt"]);
           if (captions.error) errors.push(`Fehler in Folie ${s.index}: videoCaptions "${s.meta.videoCaptions}": ${captions.error}`);
-          else if (exceedsSizeWarning(captions.size)) warnings.push(`Warnung in Folie ${s.index}: videoCaptions "${s.meta.videoCaptions}" ist grösser als 25 MB.`);
         }
+        for (const property of ["mediaPoster", "youtubeStart", "youtubeEnd"])
+          if (s.meta[property] !== undefined) errors.push(`Fehler in Folie ${s.index}: ${property} ist nur bei YouTube erlaubt.`);
+      }
+      if (primary?.kind === "youtube") {
+        for (const property of ["videoPoster", "videoCaptions", "videoControls"])
+          if (s.meta[property] !== undefined) errors.push(`Fehler in Folie ${s.index}: ${property} gilt nicht für YouTube; verwende für das lokale Vorschaubild mediaPoster.`);
+        for (const property of ["youtubeStart", "youtubeEnd"]) {
+          const value = s.meta[property];
+          if (value !== undefined && (!Number.isInteger(value) || value < 0 || value > YOUTUBE_MAX_SECONDS))
+            errors.push(`Fehler in Folie ${s.index}: ${property} muss eine ganze Sekundenzahl von 0 bis ${YOUTUBE_MAX_SECONDS} sein.`);
+        }
+        if (Number.isInteger(s.meta.youtubeStart) && Number.isInteger(s.meta.youtubeEnd) && s.meta.youtubeEnd <= s.meta.youtubeStart)
+          errors.push(`Fehler in Folie ${s.index}: youtubeEnd muss grösser als youtubeStart sein.`);
+        if (s.meta.mediaPoster !== undefined) {
+          const poster = await validateLocalMediaPath(dir, s.meta.mediaPoster, IMAGE_EXTENSIONS);
+          if (poster.error) errors.push(`Fehler in Folie ${s.index}: mediaPoster "${s.meta.mediaPoster}": ${poster.error}`);
+        } else warnings.push(`Warnung in Folie ${s.index}: YouTube hat kein lokales mediaPoster; der neutrale lokale Platzhalter wird verwendet.`);
       }
     }
     for (const callout of structure.callouts) {
@@ -624,7 +766,7 @@ export async function validate(dir) {
   for (const use of refs.usages) if (!sources[use.key])
     errors.push(`slides.md, Folie ${use.slide}: Quelle "${use.key}" fehlt in sources.yml.${Object.keys(sources).length ? ` Meinten Sie "${nearest(use.key, Object.keys(sources))}"?` : ""}`);
   for (const key of Object.keys(sources)) if (!refs.order.includes(key)) warnings.push(`sources.yml: Quelle "${key}" ist definiert, aber nicht verwendet.`);
-  return { errors, warnings, data: { ...data, slides, refs } };
+  return { errors, warnings, data: { ...data, slides, refs, externalDependencies } };
 }
 export function formatSource(s) {
   const author = s.author || "Ohne Autor"; const year = s.year ? ` (${s.year})` : "";
@@ -791,8 +933,9 @@ function renderMedia(text, numbers, sources, config, meta) {
   const tokens = marked.lexer(cleaned, { gfm: true });
   const notes = extractNotes(text);
   const videos = tokens.map(videoDirective).filter(Boolean);
+  const youtube = tokens.map(youtubeDirective).filter(Boolean);
   const images = tokens.flatMap(imageCandidates);
-  const primary = [...images, ...videos][0];
+  const primary = [...images, ...videos, ...youtube][0];
   const heading = tokens.find(token => token.type === "heading" && token.depth <= 3);
   const stage = meta.mediaStage || "content";
   const fit = meta.mediaFit || "contain";
@@ -816,7 +959,28 @@ function renderMedia(text, numbers, sources, config, meta) {
     ? `<div class="media-caption">${marked.parseInline(prepareMarkdown(meta.mediaCaption, numbers, sources, config), { gfm: true })}</div>`
     : "";
   let mediumHtml = `<div class="media-error" role="alert">Medium konnte nicht gerendert werden.</div>`;
-  if (primary?.kind === "image") {
+  const directExternal = primary && primary.kind !== "youtube" && /^https:\/\//i.test(primary.path);
+  if (primary?.kind === "youtube" || directExternal) {
+    const youtubeInfo = primary.kind === "youtube" ? parseYouTubeUrl(primary.path) : null;
+    const directInfo = directExternal
+      ? parseExternalMediaUrl(primary.path, primary.kind === "image" ? IMAGE_EXTENSIONS : VIDEO_EXTENSIONS)
+      : null;
+    const provider = primary.kind === "youtube" ? "YouTube" : directInfo.host;
+    const externalUrl = primary.kind === "youtube" ? youtubeInfo.canonicalUrl : directInfo.url;
+    const label = primary.kind === "image" ? primary.alt : primary.title;
+    const params = new URLSearchParams({ controls: "1", playsinline: "1" });
+    if (Number(meta.youtubeStart) > 0) params.set("start", String(meta.youtubeStart));
+    if (meta.youtubeEnd !== undefined) params.set("end", String(meta.youtubeEnd));
+    const embedUrl = primary.kind === "youtube"
+      ? `https://www.youtube-nocookie.com/embed/${youtubeInfo.videoId}?${params}`
+      : "";
+    const poster = primary.kind === "youtube" ? meta.mediaPoster : (primary.kind === "video" ? meta.videoPoster : "");
+    const posterHtml = poster
+      ? `<img class="external-media-poster" src="${escapeAttr(poster)}" alt="Lokales Vorschaubild zu ${escapeAttr(label)}">`
+      : `<img class="external-media-placeholder-icon" src="theme/icons/external-media.svg" alt="">`;
+    const captions = primary.kind === "video" && meta.videoCaptions ? meta.videoCaptions : "";
+    mediumHtml = `<div class="primary-media external-media" data-external-kind="${escapeAttr(primary.kind)}" data-external-url="${escapeAttr(externalUrl)}" data-external-embed-url="${escapeAttr(embedUrl)}" data-external-provider="${escapeAttr(provider)}" data-external-title="${escapeAttr(label)}" data-video-poster="${escapeAttr(poster || "")}" data-video-captions="${escapeAttr(captions)}" data-video-controls="${meta.videoControls === false ? "false" : "true"}" data-external-state="blocked"><div class="external-media-mount"></div><div class="external-media-placeholder">${posterHtml}<div class="external-media-copy"><strong>${escapeHtml(label)}</strong><span>Externes Medium von ${escapeHtml(provider)}. Beim Aktivieren kann eine Verbindung zum Anbieter hergestellt werden.</span><button class="external-media-load" type="button">Externes Medium laden</button><a class="external-media-link" href="${escapeAttr(externalUrl)}" target="_blank" rel="noopener noreferrer">Direkt bei ${escapeHtml(provider)} öffnen</a><span class="external-media-status" role="status" aria-live="polite"></span></div></div></div>`;
+  } else if (primary?.kind === "image") {
     const title = primary.title ? ` title="${escapeAttr(primary.title)}"` : "";
     mediumHtml = `<img class="primary-media" src="${escapeAttr(primary.path)}" alt="${escapeAttr(primary.alt)}"${title}>`;
   } else if (primary?.kind === "video") {
@@ -922,9 +1086,11 @@ async function copyReferencedMedia(out, sourceDir, slides) {
   const references = new Set();
   for (const slide of slides) {
     if (slide.meta.layout !== "media" || !slide.media?.primary) continue;
-    references.add(slide.media.primary.path);
+    if (!/^(?:https?:)?\/\//i.test(slide.media.primary.path) && slide.media.primary.kind !== "youtube")
+      references.add(slide.media.primary.path);
     if (slide.meta.videoPoster) references.add(slide.meta.videoPoster);
     if (slide.meta.videoCaptions) references.add(slide.meta.videoCaptions);
+    if (slide.meta.mediaPoster) references.add(slide.meta.mediaPoster);
   }
   await Promise.all([...references].map(async reference => {
     const relative = decodeURI(reference);
@@ -943,7 +1109,11 @@ export async function build(dir, options = {}) {
   await copyRuntime(out, dir);
   await copyReferencedMedia(out, dir, result.data.slides);
   await fs.writeFile(path.join(out, "index.html"), buildHtml(result.data, builtAt));
-  await fs.writeFile(path.join(out, "build-info.json"), JSON.stringify({ presentation: path.relative(ROOT, dir).split(path.sep).join("/"), builtAt: builtAt.toISOString() }, null, 2));
+  await fs.writeFile(path.join(out, "build-info.json"), JSON.stringify({
+    presentation: path.relative(ROOT, dir).split(path.sep).join("/"),
+    builtAt: builtAt.toISOString(),
+    externalDependencies: result.data.externalDependencies
+  }, null, 2));
   let renderValidation = null;
   if (options.visualCheck !== false) {
     renderValidation = await validateRenderedOutput(out);

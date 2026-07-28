@@ -1,0 +1,18 @@
+title: Phase 4 – Abnahme
+subtitle: Externe Medien mit Click-to-load
+learningField: Technische Abnahme
+topic: Externe Medien
+description: Datenschutz-, Sicherheits- und Regressionstests für Phase 4
+tags: [abnahme, externe-medien, youtube]
+status: draft
+externalMedia:
+  enabled: true
+  privacyMode: click-to-load
+  allowedHosts:
+    - media.example.org
+    - fail.example.org
+sources:
+  enabled: true
+  generateSlides: true
+  showImageAttribution: true
+  showSlideReferences: true

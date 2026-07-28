@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#e9f4f8"/>
+  <rect x="120" y="110" width="720" height="320" rx="30" fill="#17324d"/>
+  <text x="480" y="255" fill="#fff" font-family="Arial,sans-serif" font-size="58" text-anchor="middle">Lokales Medium</text>
+  <text x="480" y="330" fill="#9ddbea" font-family="Arial,sans-serif" font-size="32" text-anchor="middle">Phase-2B-Regression</text>
+</svg>

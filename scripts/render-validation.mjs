@@ -170,7 +170,7 @@ export async function validateRenderedOutput(out, options = {}) {
         } : null,
         animations: animationGroups,
         growOverflow: animationGroups.some(group => group.growOverflow),
-        rawDirectiveVisible: rawAnimationDirective || Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]|@\[video\]\(/i.test(slide.textContent || "")),
+        rawDirectiveVisible: rawAnimationDirective || Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]|@(?:\[video\]|\[youtube\])\(/i.test(slide.textContent || "")),
         titleTop: title?.getBoundingClientRect().top || 0,
         footerOverlap: Boolean(contentRect && footerRect && contentRect.bottom > footerRect.top + 1),
         navigationFooterOverlap: Boolean(controlsRect && footerRect &&

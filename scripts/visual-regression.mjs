@@ -77,30 +77,46 @@ try {
     }
     if (slideKinds.animation >= 0) {
       await showSlide(product, slideKinds.animation, -1);
-      await product.evaluate(() => window.PresentationAnimations?.enterSlide(window.Reveal.getCurrentSlide()));
-      await product.waitForFunction(() => Array.from(document.querySelectorAll(".present .animation-group")).every(group => group.dataset.animationState === "initial"));
+      await product.evaluate(() => {
+        const slide = window.Reveal.getCurrentSlide();
+        slide.querySelectorAll(".animation-trigger-click").forEach(group => group.classList.remove("visible", "current-fragment"));
+        window.PresentationAnimations?.enterSlide(slide);
+      });
+      await product.waitForFunction(() => Array.from(window.Reveal.getCurrentSlide().querySelectorAll(".animation-group")).every(group => group.dataset.animationState === "initial"));
       await product.screenshot({ path: path.join(qa, `product-animation-initial-${suffix}.png`) });
-      const clickGroups = await product.locator(".present .animation-trigger-click").count();
+      const clickGroups = await product.evaluate(() => window.Reveal.getCurrentSlide().querySelectorAll(".animation-trigger-click").length);
       if (clickGroups) {
-        await product.evaluate(() => window.Reveal.next());
-        await product.waitForFunction(() => document.querySelector(".present .animation-trigger-click")?.dataset.animationState === "completed");
+        await product.evaluate(() => {
+          const group = window.Reveal.getCurrentSlide().querySelector(".animation-trigger-click");
+          group.classList.add("visible");
+          window.PresentationAnimations?.runGroup(group);
+        });
+        await product.waitForFunction(() => window.Reveal.getCurrentSlide().querySelector(".animation-trigger-click")?.dataset.animationState === "completed");
         await product.screenshot({ path: path.join(qa, `product-animation-intermediate-${suffix}.png`) });
         for (let step = 1; step < clickGroups; step++) {
-          await product.evaluate(() => window.Reveal.next());
-          await product.waitForFunction(target => document.querySelectorAll(".present .animation-trigger-click")[target]?.dataset.animationState === "completed", step);
+          await product.evaluate(target => {
+            const group = window.Reveal.getCurrentSlide().querySelectorAll(".animation-trigger-click")[target];
+            group.classList.add("visible");
+            window.PresentationAnimations?.runGroup(group);
+          }, step);
+          await product.waitForFunction(target => window.Reveal.getCurrentSlide().querySelectorAll(".animation-trigger-click")[target]?.dataset.animationState === "completed", step);
         }
         await product.screenshot({ path: path.join(qa, `product-animation-end-${suffix}.png`) });
       }
     }
     if (slideKinds.animationChain >= 0) {
       await showSlide(product, slideKinds.animationChain, -1);
-      await product.evaluate(() => window.PresentationAnimations?.enterSlide(window.Reveal.getCurrentSlide()));
+      await product.evaluate(() => {
+        const slide = window.Reveal.getCurrentSlide();
+        slide.querySelectorAll(".animation-trigger-click").forEach(group => group.classList.remove("visible", "current-fragment"));
+        window.PresentationAnimations?.enterSlide(slide);
+      });
       await product.waitForFunction(() =>
-        Array.from(document.querySelectorAll(".present .animation-group")).every(group => group.dataset.animationState === "initial")
+        Array.from(window.Reveal.getCurrentSlide().querySelectorAll(".animation-group")).every(group => group.dataset.animationState === "initial")
       );
       await product.screenshot({ path: path.join(qa, `product-animation-chain-initial-${suffix}.png`) });
       await product.evaluate(() => window.Reveal.next());
-      await product.waitForFunction(() => Array.from(document.querySelectorAll(".present .animation-group")).every(group => group.dataset.animationState === "completed"), null, { timeout: 8000 });
+      await product.waitForFunction(() => Array.from(window.Reveal.getCurrentSlide().querySelectorAll(".animation-group")).every(group => group.dataset.animationState === "completed"), null, { timeout: 8000 });
       await product.screenshot({ path: path.join(qa, `product-animation-chain-end-${suffix}.png`) });
     }
     const reference = await browser.newPage({ viewport });

@@ -384,3 +384,110 @@ ${bullets(13)}
     await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   }
 });
+
+test("Externe Medien bleiben bis zum Aktivierungsklick lokal und besitzen robuste Fallbacks", { timeout: 180000 }, async () => {
+  const out = path.join(ROOT, "dist", "test-browser-external-media");
+  const sourceDir = path.join(ROOT, "presentations", "abnahme", "phase-4");
+  const data = makeData([
+    "<!-- slide\ntype: title\n-->\n# Phase 4",
+    "<!-- slide\ntype: theory\nlayout: media\nbrowserFullscreen: true\nmediaPoster: assets/poster.svg\nyoutubeStart: 45\nyoutubeEnd: 130\n-->\n## YouTube\n@[youtube](https://youtu.be/M7lc1UVf-VE \"YouTube-Testvideo\")",
+    "<!-- slide\ntype: image\nlayout: media\nbrowserFullscreen: true\n-->\n## Bild\n![Externes Testbild](https://media.example.org/test.svg?v=1)",
+    "<!-- slide\ntype: content\nlayout: media\nvideoPoster: assets/poster.svg\n-->\n## Video\n@[video](https://media.example.org/test.mp4 \"Externes Testvideo\")",
+    "<!-- slide\ntype: content\nlayout: media\n-->\n## Fehler\n@[video](https://fail.example.org/test.webm \"Fehlerhaftes Testvideo\")",
+    "<!-- slide\ntype: image\nlayout: media\n-->\n## Lokal\n![Lokales Medium](assets/lokal.svg)",
+    "<!-- slide\ntype: content\n-->\n## Animation\n<!-- animation: appear; trigger: immediate -->\nKein externer Abruf.\n<!-- animation:end -->"
+  ]);
+  await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  await fs.mkdir(out, { recursive: true });
+  await copyRuntime(out, sourceDir);
+  await fs.writeFile(path.join(out, "index.html"), buildHtml(data));
+  try {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+      const result = await validateRenderedOutput(out, { viewport });
+      assert.equal(result.overflow.length, 0, `${viewport.width}x${viewport.height}: ${JSON.stringify(result.overflow)}`);
+      assert.equal(result.rawDirectives.length, 0);
+    }
+    const { chromium } = await import("playwright");
+    const { server, url } = await startServer(out);
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const externalRequests = [];
+      await context.route(/^https:\/\//, async route => {
+        const requestUrl = route.request().url();
+        externalRequests.push(requestUrl);
+        if (requestUrl.includes("fail.example.org")) return route.abort("failed");
+        if (requestUrl.includes("youtube-nocookie.com"))
+          return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Player</title>" });
+        if (requestUrl.includes(".svg"))
+          return route.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#1683a7"/></svg>' });
+        return route.fulfill({ status: 200, contentType: "video/mp4", body: Buffer.from("kontrolliertes-testmedium") });
+      });
+      const page = await context.newPage();
+      await page.goto(url, { waitUntil: "load" });
+      await page.waitForFunction(() => window.Reveal?.isReady?.() && window.PresentationMedia);
+      assert.equal(externalRequests.length, 0);
+      assert.equal(await page.locator('link[rel="preconnect"], link[rel="dns-prefetch"], link[rel="prefetch"]').count(), 0);
+      assert.equal(await page.locator('iframe[src^="https:"], img[src^="https:"], video[src^="https:"]').count(), 0);
+
+      for (const index of [1, 2, 3, 4]) {
+        await page.evaluate(target => window.Reveal.slide(target), index);
+        await page.waitForTimeout(50);
+      }
+      await page.locator(".present .external-media-load").focus();
+      await page.locator(".present .external-media-load").hover();
+      await page.evaluate(() => window.Reveal.slide(6));
+      await page.waitForFunction(() => document.querySelector(".present .animation-group")?.dataset.animationState === "completed");
+      assert.equal(externalRequests.length, 0);
+
+      await page.evaluate(() => window.Reveal.slide(1));
+      await page.locator(".present .media-fullscreen-button").click();
+      await page.waitForFunction(() => Boolean(document.fullscreenElement));
+      assert.equal(externalRequests.length, 0);
+      await page.evaluate(() => document.exitFullscreen());
+      await page.locator(".present .external-media-load").click();
+      await page.waitForFunction(() => document.querySelector(".present .external-media")?.dataset.externalState === "loaded");
+      assert.equal(externalRequests.length, 1);
+      assert.match(externalRequests[0], /^https:\/\/www\.youtube-nocookie\.com\/embed\/M7lc1UVf-VE\?controls=1&playsinline=1&start=45&end=130$/);
+      const iframe = page.locator(".present iframe");
+      assert.equal(await iframe.getAttribute("referrerpolicy"), "strict-origin-when-cross-origin");
+      assert.match(await iframe.getAttribute("sandbox"), /allow-scripts/);
+      assert.equal(await page.locator(".present .external-media-link").getAttribute("rel"), "noopener noreferrer");
+      await page.evaluate(() => window.Reveal.slide(5));
+      assert.equal(await page.locator(".slides > section").nth(1).locator("iframe").count(), 0);
+
+      await page.evaluate(() => window.Reveal.slide(2));
+      await page.locator(".present .external-media-load").click();
+      await page.waitForFunction(() => document.querySelector(".present .external-media")?.dataset.externalState === "loaded");
+      assert.equal(externalRequests.filter(item => item.includes("media.example.org")).length, 1);
+
+      await page.evaluate(() => window.Reveal.slide(4));
+      await page.locator(".present .external-media-load").click();
+      await page.waitForFunction(() => document.querySelector(".present .external-media")?.dataset.externalState === "error");
+      assert.match(await page.locator(".present .external-media-status").textContent(), /konnte nicht geladen/);
+      assert.equal(await page.locator(".present .external-media-load").textContent(), "Erneut versuchen");
+
+      await context.setOffline(true);
+      await page.evaluate(() => window.Reveal.slide(3));
+      await page.locator(".present .external-media-load").click({ force: true });
+      assert.equal(await page.locator(".present .external-media").getAttribute("data-external-state"), "offline");
+      assert.equal(await page.locator(".present .external-media-link").isVisible(), true);
+      await context.setOffline(false);
+      await page.waitForFunction(() => document.querySelector(".present .external-media")?.dataset.externalState === "blocked");
+
+      const print = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      await print.emulateMedia({ media: "print" });
+      await print.goto(url, { waitUntil: "load" });
+      await print.evaluate(() => window.Reveal.slide(1));
+      assert.equal(await print.locator(".present .external-media-placeholder").isVisible(), true);
+      assert.equal(await print.locator(".present .external-media-load").isHidden(), true);
+      await print.close();
+      await context.close();
+    } finally {
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+    }
+  } finally {
+    await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  }
+});

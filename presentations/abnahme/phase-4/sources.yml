@@ -1,0 +1,20 @@
+youtube-test:
+  type: video
+  title: YouTube IFrame API Demo
+  author: YouTube Developers
+  url: "https://www.youtube.com/watch?v=M7lc1UVf-VE"
+  accessed: 28.07.2026
+
+externes-bild:
+  type: image
+  title: Kontrolliertes externes Testbild
+  author: Technische Abnahme
+  url: "https://media.example.org/testbild.svg"
+  accessed: 28.07.2026
+
+lokale-grafik:
+  type: own
+  title: Lokale Regressionsgrafik
+  author: Beat Sturzenegger
+  shortAuthor: B. Sturzenegger
+  year: 2026

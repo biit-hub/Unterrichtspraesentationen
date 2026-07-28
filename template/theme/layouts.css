@@ -363,6 +363,88 @@ details summary {
   object-fit: var(--media-fit);
   width: 100%;
 }
+.media-stage .external-media {
+  align-items: stretch;
+  display: grid;
+  grid-template-areas: "stack";
+  object-fit: initial;
+  position: relative;
+}
+.external-media-mount,
+.external-media-placeholder {
+  grid-area: stack;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+.external-media-mount { z-index: 1; }
+.external-media-placeholder {
+  align-items: center;
+  background: linear-gradient(135deg, #0b2536, #17324d);
+  box-sizing: border-box;
+  color: #fff;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(120px, 30%) minmax(0, 1fr);
+  padding: clamp(24px, 4vw, 64px);
+  z-index: 2;
+}
+.external-media[data-external-state="loaded"] .external-media-placeholder { display: none; }
+.external-media-poster {
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+.external-media-placeholder-icon {
+  height: min(160px, 60%);
+  margin: auto;
+  width: min(160px, 60%);
+}
+.external-media-copy {
+  align-content: center;
+  display: grid;
+  font-size: clamp(18px, .82em, 30px);
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.external-media-copy > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.external-media-copy strong { font-size: 1.12em; }
+.external-media-load,
+.external-media-link {
+  border-radius: 7px;
+  box-sizing: border-box;
+  font: 600 max(.58em, 16px)/1.2 var(--slide-font);
+  padding: 12px 16px;
+  width: fit-content;
+}
+.external-media-load {
+  background: #fff;
+  border: 2px solid #fff;
+  color: #17324d;
+  cursor: pointer;
+}
+.external-media-load:disabled { cursor: not-allowed; opacity: .68; }
+.reveal .external-media-link {
+  border: 2px solid rgba(255,255,255,.8);
+  color: #fff;
+  text-decoration: none;
+}
+.external-media-load:focus-visible,
+.reveal .external-media-link:focus-visible { outline: 5px solid #f7c948; outline-offset: 4px; }
+.external-media-status { min-height: 1.3em; }
+.external-media-object {
+  border: 0;
+  display: block;
+  height: 100%;
+  object-fit: var(--media-fit);
+  width: 100%;
+}
 .media-stage figcaption {
   background: var(--slide-background);
   box-sizing: border-box;
@@ -463,6 +545,11 @@ details summary {
   .slide-column { overflow: visible; }
   .layout-media.media-stage-content .slide-content { padding-inline: 28px; }
   .media-stage figcaption { font-size: 16px; }
+  .external-media-placeholder {
+    gap: 12px;
+    grid-template-columns: 24% minmax(0, 1fr);
+    padding: 20px 28px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal .animation-group {

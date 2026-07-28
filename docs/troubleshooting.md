@@ -9,6 +9,10 @@
 - **Video-Direktive sichtbar oder ungültig:** Die Direktive allein auf oberster Ebene schreiben: `@[video](assets/demo.mp4 "Zugänglicher Titel")`.
 - **Browser-Vollbild fehlt:** Die Fullscreen API ist im Browser oder Einbettungsrahmen nicht verfügbar. Präsentation in einem eigenen Browserfenster öffnen; die Schaltfläche wird sonst bewusst ausgeblendet.
 - **Video ohne Untertitel:** Eine lokale `.vtt`-Datei über `videoCaptions` ergänzen. Fehlende Untertitel erzeugen eine Warnung.
+- **Externes Medium deaktiviert:** In `presentation.yml` `externalMedia.enabled: true`, `privacyMode: click-to-load` und für direkte Medien den exakten Host unter `allowedHosts` setzen.
+- **Externer Host abgelehnt:** Nur den Hostnamen ohne Protokoll, Pfad, Port oder Wildcard eintragen. Subdomains separat freigeben.
+- **YouTube lädt nicht:** Direkten Link prüfen; Einbettung, Alter, Land, Schulnetz oder Moodle-CSP können den Player blockieren. Der Fallback-Link bleibt verfügbar.
+- **Offline-Anzeige:** Nach Wiederherstellung der Verbindung erneut aktivieren. Externe Medien werden beim Folienwechsel absichtlich entladen.
 - **Moodle-Paket sehr gross:** Insbesondere Videos komprimieren. Ab 25 MB pro Medium und 100 MB pro ZIP warnt das System.
 - **Animationseffekt oder Trigger unbekannt:** Nur `appear`, `disappear`, `highlight`, `dim`, `grow` sowie `click`, `immediate`, `after-previous` verwenden.
 - **Animationsbereich leer:** Zwischen Startdirektive und Ende sichtbaren Markdown-Inhalt einfügen.

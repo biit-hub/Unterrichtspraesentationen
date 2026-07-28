@@ -1,11 +1,18 @@
 # Interaktionen
 
-Schrittweises Einblenden:
+Für neue schrittweise Inhalte werden Markdown-Animationen verwendet:
 
 ```markdown
-- [fragment] Beobachtung
-- [fragment] Erklärung
+<!-- animation: appear; trigger: click -->
+- Beobachtung
+
+<!-- animation: appear; trigger: click -->
+- Erklärung
+
+<!-- animation:end -->
 ```
+
+Alle Effekte, Trigger, automatische Ketten und Fokusregeln stehen unter [Animationen](animationen.md). Die ältere Schreibweise `- [fragment] …` bleibt für bestehende Präsentationen kompatibel.
 
 Lösung oder Hinweis ohne Speicherung:
 

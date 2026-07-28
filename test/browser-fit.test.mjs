@@ -190,3 +190,197 @@ test("Medienlayout, Browser-Vollbild und Video-Lebenszyklus funktionieren im Bro
     await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   }
 });
+
+test("Markdown-Animationen steuern Reveal-Schritte, Ketten, Fokus, Reset und Druck deterministisch", { timeout: 180000 }, async () => {
+  const out = path.join(ROOT, "dist", "test-browser-animations");
+  const sourceDir = path.join(ROOT, "presentations", "abnahme", "phase-2b");
+  const data = makeData([
+    "<!-- slide\ntype: title\n-->\n# Phase 3",
+    `<!-- slide
+type: content
+-->
+## Schrittweise Liste
+<!-- animation: appear; trigger: click -->
+- [Erster Link](https://example.org/erstens)
+
+<!-- animation: appear; trigger: click -->
+- Zweiter Punkt
+
+<!-- animation: appear; trigger: click -->
+- Dritter Punkt
+<!-- animation:end -->`,
+    `<!-- slide
+type: content
+-->
+## Effekte und Kette
+<!-- animation: appear; trigger: immediate -->
+Sofort sichtbar.
+
+<!-- animation: disappear; trigger: click -->
+[Dieser Link verschwindet](https://example.org/weg)
+
+<!-- animation: highlight; trigger: after-previous; color: yellow -->
+Diese Kernaussage folgt automatisch.
+
+<!-- animation: dim; trigger: after-previous -->
+Dieses Beispiel tritt danach zurück.
+
+<!-- animation: grow; trigger: click -->
+> [!HINWEIS]
+> Die Betonung bleibt innerhalb des Inhaltsbereichs.
+<!-- animation:end -->`,
+    `<!-- slide
+type: theory
+layout: columns
+columns: 2
+columnWidths: [65, 35]
+columnTypes: [text, mixed]
+-->
+## Spaltenfolge
+<!-- animation: appear; trigger: click -->
+Linke Spalte, erster Schritt.
+
+<!-- animation: highlight; trigger: click; color: blue -->
+Linke Spalte, zweiter Schritt.
+
+<!-- column -->
+
+<!-- animation: grow; trigger: click -->
+> [!FRAGE]
+> Rechte Spalte, dritter Schritt.
+<!-- animation:end -->`,
+    `<!-- slide
+type: content
+fit: auto
+-->
+## Verborgener Inhalt zählt
+<!-- animation: appear; trigger: click -->
+${bullets(13)}
+<!-- animation:end -->`,
+    "<!-- slide\ntype: content\n-->\n## Normale Regression\n- Ohne Animation\n- Unverändert sichtbar",
+    "<!-- slide\ntype: image\nlayout: media\nbrowserFullscreen: true\n-->\n## Medienregression\n![Breites Testmotiv](assets/medienmotiv.svg)"
+  ]);
+  await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  await fs.mkdir(out, { recursive: true });
+  await copyRuntime(out, sourceDir);
+  await fs.writeFile(path.join(out, "index.html"), buildHtml(data));
+  try {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+      const result = await validateRenderedOutput(out, { viewport });
+      assert.equal(result.overflow.length, 0, `${viewport.width}x${viewport.height}: ${JSON.stringify(result.overflow)}`);
+      assert.equal(result.rawDirectives.length, 0);
+      assert.deepEqual(result.slides[1].animations.map(group => group.fragmentIndex), [0, 1, 2]);
+      assert.deepEqual(result.slides[3].animations.map(group => group.order), [1, 2, 3]);
+      assert.equal(result.slides[4].status === "overflow", false);
+      assert.ok(result.slides.every(slide => !slide.growOverflow));
+      assert.ok(result.slides.every(slide => !slide.footerOverlap && !slide.navigationFooterOverlap));
+    }
+
+    const { chromium } = await import("playwright");
+    const { server, url } = await startServer(out);
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      await page.goto(url, { waitUntil: "load" });
+      await page.waitForFunction(() => window.Reveal?.isReady?.() && window.PresentationAnimations);
+
+      await page.evaluate(() => window.Reveal.slide(1));
+      await page.waitForFunction(() => document.querySelectorAll(".present .animation-group").length === 3);
+      const initial = await page.locator(".present .animation-group").evaluateAll(groups => groups.map(group => ({
+        state: group.dataset.animationState,
+        inert: group.inert,
+        tabindex: group.querySelector("a")?.getAttribute("tabindex") ?? null,
+        top: group.getBoundingClientRect().top
+      })));
+      assert.ok(initial.every(group => group.state === "initial"));
+      assert.equal(initial[0].inert, true);
+      assert.equal(initial[0].tabindex, "-1");
+      await page.evaluate(() => window.Reveal.next());
+      await page.waitForFunction(() => document.querySelectorAll(".present .animation-group")[0].dataset.animationState === "completed");
+      let states = await page.locator(".present .animation-group").evaluateAll(groups => groups.map(group => group.dataset.animationState));
+      assert.deepEqual(states, ["completed", "initial", "initial"]);
+      assert.equal(await page.locator(".present .animation-group").first().locator("a").getAttribute("tabindex"), null);
+      await page.evaluate(() => window.Reveal.next());
+      await page.waitForFunction(() => document.querySelectorAll(".present .animation-group")[1].dataset.animationState === "completed");
+      states = await page.locator(".present .animation-group").evaluateAll(groups => groups.map(group => group.dataset.animationState));
+      assert.deepEqual(states, ["completed", "completed", "initial"]);
+      await page.evaluate(() => window.Reveal.prev());
+      await page.waitForFunction(() => document.querySelectorAll(".present .animation-group")[1].dataset.animationState === "initial");
+      states = await page.locator(".present .animation-group").evaluateAll(groups => groups.map(group => group.dataset.animationState));
+      assert.deepEqual(states, ["completed", "initial", "initial"]);
+
+      await page.evaluate(() => window.Reveal.slide(2));
+      await page.waitForFunction(() => document.querySelector('.present [data-animation-trigger="immediate"]').dataset.animationState === "completed");
+      const visibleInitialEffects = await page.locator(".present .animation-group").evaluateAll(groups =>
+        groups.slice(1).map(group => ({
+          effect: group.dataset.animationEffect,
+          state: group.dataset.animationState,
+          visibility: getComputedStyle(group).visibility,
+          opacity: Number.parseFloat(getComputedStyle(group).opacity)
+        }))
+      );
+      assert.ok(visibleInitialEffects.every(group =>
+        group.state === "initial" && group.visibility === "visible" && group.opacity > 0
+      ));
+      await page.evaluate(() => window.Reveal.next());
+      await page.waitForFunction(() => document.querySelectorAll(".present .animation-group")[3].dataset.animationState === "completed", null, { timeout: 4000 });
+      const chain = await page.locator(".present .animation-group").evaluateAll(groups => groups.map(group => ({
+        state: group.dataset.animationState,
+        inert: group.inert,
+        tabindex: group.querySelector("a")?.getAttribute("tabindex") ?? null
+      })));
+      assert.deepEqual(chain.slice(0, 4).map(group => group.state), ["completed", "completed", "completed", "completed"]);
+      assert.equal(chain[1].inert, true);
+      assert.equal(chain[1].tabindex, "-1");
+
+      await page.evaluate(() => {
+        window.Reveal.slide(2, 0, -1);
+        window.PresentationAnimations.enterSlide(window.Reveal.getCurrentSlide());
+      });
+      await page.waitForFunction(() => document.querySelector('.present [data-animation-trigger="immediate"]').dataset.animationState === "completed");
+      await page.evaluate(() => window.Reveal.next());
+      await page.waitForFunction(() => document.querySelectorAll(".present .animation-group")[1]?.dataset.animationState === "running");
+      await page.evaluate(() => window.Reveal.slide(5));
+      await page.waitForTimeout(700);
+      assert.ok(await page.locator(".slides > section").nth(2).locator(".animation-group").evaluateAll(groups => groups.every(group => group.dataset.animationState === "initial")));
+      await page.evaluate(() => window.Reveal.slide(2, 0, -1));
+      await page.waitForFunction(() => document.querySelector('.present [data-animation-trigger="immediate"]').dataset.animationState === "completed");
+      assert.ok(await page.locator('.present [data-animation-trigger="after-previous"]').evaluateAll(groups => groups.every(group => group.dataset.animationState === "initial")));
+      await page.evaluate(() => window.Reveal.slide(3, 0, -1));
+      assert.deepEqual(await page.locator(".present .animation-group").evaluateAll(groups => groups.map(group => group.dataset.animationState)), ["initial", "initial", "initial"]);
+
+      await page.evaluate(() => window.Reveal.slide(6));
+      await page.locator(".present .media-fullscreen-button").click();
+      await page.waitForFunction(() => Boolean(document.fullscreenElement));
+      await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => !document.fullscreenElement);
+
+      const reduced = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
+      await reduced.goto(url, { waitUntil: "load" });
+      await reduced.waitForFunction(() => window.Reveal?.isReady?.() && window.PresentationAnimations);
+      await reduced.evaluate(() => window.Reveal.slide(1));
+      await reduced.evaluate(() => window.Reveal.next());
+      await reduced.waitForFunction(() => document.querySelector(".present .animation-group")?.dataset.animationState === "completed");
+      assert.ok(await reduced.locator(".present .animation-group").first().evaluate(group => Number.parseFloat(getComputedStyle(group).transitionDuration) <= .001));
+      await reduced.close();
+
+      const print = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+      await print.emulateMedia({ media: "print" });
+      await print.goto(url, { waitUntil: "load" });
+      await print.waitForFunction(() => window.Reveal?.isReady?.());
+      await print.evaluate(() => window.Reveal.slide(1));
+      const printed = await print.locator(".present .animation-group").evaluateAll(groups => groups.map(group => {
+        const style = getComputedStyle(group);
+        return { opacity: style.opacity, visibility: style.visibility, transform: style.transform };
+      }));
+      assert.ok(printed.every(group => group.opacity === "1" && group.visibility === "visible" && group.transform === "none"));
+      await print.close();
+      await page.close();
+    } finally {
+      await browser.close();
+      await new Promise(resolve => server.close(resolve));
+    }
+  } finally {
+    await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  }
+});

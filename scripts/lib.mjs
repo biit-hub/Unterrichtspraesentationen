@@ -18,6 +18,11 @@ export const MEDIA_META_FIELDS = [
   "mediaFit", "mediaWidth", "mediaHeight", "mediaStage", "browserFullscreen",
   "mediaBackground", "videoControls", "videoPoster", "videoCaptions", "mediaCaption"
 ];
+export const ANIMATION_EFFECTS = ["appear", "disappear", "highlight", "dim", "grow"];
+export const ANIMATION_TRIGGERS = ["click", "immediate", "after-previous"];
+export const ANIMATION_COLORS = ["accent", "yellow", "green", "red", "blue"];
+export const ANIMATION_PROPERTIES = ["effect", "trigger", "color"];
+export const ANIMATION_DEFAULT_DURATION_MS = 350;
 export const CALLOUT_TYPES = {
   FRAGE: { title: "Frage", icon: "question" },
   HINWEIS: { title: "Hinweis", icon: "information" },
@@ -80,7 +85,12 @@ export async function loadPresentation(dir) {
   const markdown = await fs.readFile(path.join(dir, "slides.md"), "utf8");
   return {
     dir, configFile, markdown, sources: sources || {},
-    config: { ...defaults, ...local, theme: { ...defaults.theme, ...local.theme }, sources: { ...defaults.sources, ...local.sources } }
+    config: {
+      ...defaults, ...local,
+      theme: { ...defaults.theme, ...local.theme },
+      sources: { ...defaults.sources, ...local.sources },
+      animations: { ...defaults.animations, ...local.animations }
+    }
   };
 }
 export function splitSlides(markdown) {
@@ -109,6 +119,123 @@ function cleanSlideMarkdown(raw) {
 }
 function isColumnMarker(token) {
   return token.type === "html" && /^<!--\s*column\s*-->$/i.test(token.raw.trim());
+}
+function parseAnimationFields(parts, compact) {
+  const properties = {};
+  const errors = [];
+  for (const rawPart of parts) {
+    const part = rawPart.trim();
+    if (!part) continue;
+    const match = part.match(/^([a-z][a-z0-9-]*)\s*:\s*(.*?)$/i);
+    if (!match && compact && properties.effect === undefined) {
+      properties.effect = part.toLowerCase();
+      continue;
+    }
+    if (!match) {
+      errors.push(`Ungültige Animationszeile "${part}". Verwende "eigenschaft: wert".`);
+      continue;
+    }
+    const key = match[1].toLowerCase();
+    const value = match[2].trim().toLowerCase();
+    if (properties[key] !== undefined)
+      errors.push(`Animationseigenschaft "${key}" ist mehrfach angegeben.`);
+    else
+      properties[key] = value;
+  }
+  return { properties, errors };
+}
+export function parseAnimationDirective(token) {
+  if (token?.type !== "html") return null;
+  const raw = String(token.raw || "").trim();
+  if (/^<!--\s*animation\s*:\s*end\s*-->$/i.test(raw))
+    return { kind: "end", raw, properties: {}, errors: [] };
+  const compact = raw.match(/^<!--\s*animation\s*:\s*([\s\S]*?)\s*-->$/i);
+  if (compact) {
+    const parsed = parseAnimationFields(compact[1].split(";"), true);
+    return { kind: "start", raw, ...parsed };
+  }
+  const multiline = raw.match(/^<!--\s*animation\s*\r?\n([\s\S]*?)\r?\n?\s*-->$/i);
+  if (multiline) {
+    const parsed = parseAnimationFields(multiline[1].split(/\r?\n/), false);
+    return { kind: "start", raw, ...parsed };
+  }
+  return null;
+}
+function animationLikeToken(token) {
+  return token?.type === "html" && /^<!--\s*animation\b/i.test(String(token.raw || "").trim());
+}
+function meaningfulAnimationTokens(tokens) {
+  return tokens.filter(token => {
+    if (token.type === "space") return false;
+    if (token.type !== "html") return true;
+    return !/^(?:\s*<!--[\s\S]*?-->\s*)+$/.test(String(token.raw || ""));
+  });
+}
+function scanAnimationColumn(tokens, slideIndex, columnIndex, state) {
+  const groups = [];
+  let open = null;
+  const close = reason => {
+    if (!open) return;
+    state.order += 1;
+    const group = {
+      id: `animation-${slideIndex}-${state.order}`,
+      order: state.order,
+      column: columnIndex,
+      directive: open.directive,
+      tokens: open.tokens,
+      closeReason: reason,
+      effect: open.directive.properties.effect,
+      trigger: open.directive.properties.trigger || "click",
+      color: open.directive.properties.color || "accent"
+    };
+    if (!meaningfulAnimationTokens(group.tokens).length)
+      state.problems.push({ raw: open.directive.raw, message: "Der Animationsbereich ist leer. Setze sichtbaren Inhalt zwischen Start und Ende." });
+    groups.push(group);
+    open = null;
+  };
+  for (const token of tokens) {
+    const directive = parseAnimationDirective(token);
+    if (directive?.kind === "start") {
+      close("next");
+      open = { directive, tokens: [] };
+      state.problems.push(...directive.errors.map(message => ({ raw: directive.raw, message })));
+      state.lastBoundaryClosed = false;
+      continue;
+    }
+    if (directive?.kind === "end") {
+      if (!open) {
+        const boundary = state.lastBoundaryClosed ? " Der vorherige Bereich wurde bereits an der Spaltengrenze automatisch geschlossen." : "";
+        state.problems.push({ raw: directive.raw, message: `animation:end besitzt keinen offenen Animationsbereich.${boundary}` });
+      } else close("explicit");
+      state.lastBoundaryClosed = false;
+      continue;
+    }
+    if (animationLikeToken(token)) {
+      state.problems.push({ raw: String(token.raw || "").trim(), message: "Animationsdirektive ist syntaktisch ungültig. Verwende die mehrzeilige Form oder die dokumentierte Kurzform." });
+      continue;
+    }
+    if (open) open.tokens.push(token);
+  }
+  if (open) {
+    close("boundary");
+    state.lastBoundaryClosed = true;
+  } else state.lastBoundaryClosed = false;
+  return groups;
+}
+function parseAnimations(tokens, columns, slideIndex) {
+  const state = { order: 0, problems: [], lastBoundaryClosed: false };
+  const groups = [];
+  columns.forEach((column, index) => groups.push(...scanAnimationColumn(column, slideIndex, index + 1, state)));
+  walkTokens(tokens, (token, parents) => {
+    if (!parents.length) return;
+    const directive = parseAnimationDirective(token);
+    if (directive)
+      state.problems.push({
+        raw: directive.raw,
+        message: "Animationsdirektiven dürfen nicht verschachtelt oder innerhalb eines strukturierten Markdown-Blocks stehen. Setze die Direktive vor den vollständigen Block."
+      });
+  });
+  return { groups, problems: state.problems };
 }
 function calloutHeader(token) {
   if (token.type !== "blockquote") return null;
@@ -164,7 +291,7 @@ export function parseMediaContent(raw) {
   );
   return { ...content, videos, images, candidates, primary, extraVisible };
 }
-export function parseSlideContent(raw) {
+export function parseSlideContent(raw, slideIndex = 1) {
   const markdown = cleanSlideMarkdown(raw);
   const tokens = marked.lexer(markdown, { gfm: true });
   const columns = [[]];
@@ -181,13 +308,17 @@ export function parseSlideContent(raw) {
       nested: parents.some(parent => parent.type === "blockquote" && calloutHeader(parent))
     });
   });
+  const animationData = parseAnimations(tokens, columns, slideIndex);
   return {
     markdown,
     notes: extractNotes(raw),
     tokens,
     columns,
     markerCount: columns.length - 1,
-    callouts
+    callouts,
+    animations: animationData.groups,
+    animationProblems: animationData.problems,
+    manualFragments: /\[fragment\]|class\s*=\s*["'][^"']*\bfragment\b/i.test(markdown)
   };
 }
 function columnFacts(tokens) {
@@ -273,6 +404,8 @@ export async function validate(dir) {
   for (const field of ["title", "learningField", "topic", "status"])
     if (!c[field]) errors.push(`${configFile}: Feld "${field}" fehlt. Ergänzen Sie "${field}: …".`);
   if (c.status && !STATUSES.includes(c.status)) errors.push(`${configFile}: Unbekannter Status "${c.status}". Erlaubt: ${STATUSES.join(", ")}.`);
+  if (!Number.isInteger(c.animations?.durationMs) || c.animations.durationMs < 100 || c.animations.durationMs > 1000)
+    errors.push(`${configFile}: animations.durationMs muss eine ganze Millisekundenzahl von 100 bis 1000 sein. Verwende zum Beispiel 350.`);
   const slides = parseSlides(data.markdown);
   if (!slides.some(s => s.meta.type === "title")) errors.push(`${path.join(dir, "slides.md")}: Mindestens eine Folie braucht "type: title".`);
   for (const s of slides) {
@@ -282,12 +415,47 @@ export async function validate(dir) {
     if (!CATEGORIES.includes(s.meta.category)) errors.push(`slides.md, Folie ${s.index}: Unbekannte category "${s.meta.category}".`);
     if (!LAYOUTS.includes(s.meta.layout)) errors.push(`Fehler in Folie ${s.index}: layout "${s.meta.layout}" ist unbekannt. Verwende "top", "center", "columns" oder "media".`);
     if (!["auto", "off"].includes(s.meta.fit)) errors.push(`slides.md, Folie ${s.index}: fit muss "auto" oder "off" sein.`);
-    const structure = parseSlideContent(s.raw);
+    const structure = parseSlideContent(s.raw, s.index);
     s.content = structure;
     const usesColumns = s.meta.layout === "columns";
     const usesMedia = s.meta.layout === "media";
     const media = parseMediaContent(s.raw);
     s.media = media;
+    for (const problem of structure.animationProblems)
+      errors.push(`Fehler in Folie ${s.index}: ${problem.message} Direktive: ${problem.raw}`);
+    for (const group of structure.animations) {
+      const properties = group.directive.properties;
+      const unknown = Object.keys(properties).filter(property => !ANIMATION_PROPERTIES.includes(property));
+      if (unknown.length)
+        errors.push(`Fehler in Folie ${s.index}: Unbekannte Animationseigenschaft "${unknown.join(", ")}" in ${group.directive.raw}. Erlaubt sind effect, trigger und color; delay und duration werden nicht unterstützt.`);
+      if (!group.effect)
+        errors.push(`Fehler in Folie ${s.index}: Animationseigenschaft "effect" fehlt in ${group.directive.raw}. Ergänze zum Beispiel "effect: appear".`);
+      else if (!ANIMATION_EFFECTS.includes(group.effect))
+        errors.push(`Fehler in Folie ${s.index}: effect "${group.effect}" ist unbekannt. Verwende ${ANIMATION_EFFECTS.join(", ")}.`);
+      if (!ANIMATION_TRIGGERS.includes(group.trigger))
+        errors.push(`Fehler in Folie ${s.index}: trigger "${group.trigger}" ist unbekannt. Verwende ${ANIMATION_TRIGGERS.join(", ")}.`);
+      if (properties.color !== undefined && group.effect !== "highlight")
+        errors.push(`Fehler in Folie ${s.index}: color ist nur bei effect "highlight" erlaubt. Entferne color oder ändere den Effekt.`);
+      if (group.effect === "highlight" && !ANIMATION_COLORS.includes(group.color))
+        errors.push(`Fehler in Folie ${s.index}: Highlight-Farbe "${group.color}" ist ungültig. Verwende ${ANIMATION_COLORS.join(", ")}.`);
+      if (group.trigger === "after-previous" && group.order === 1)
+        errors.push(`Fehler in Folie ${s.index}: trigger "after-previous" besitzt keine vorhergehende Animationsgruppe. Verwende für die erste Gruppe "immediate" oder "click".`);
+      if (group.trigger === "immediate" && group.effect === "disappear")
+        warnings.push(`Warnung in Folie ${s.index}: disappear mit trigger "immediate" kann so schnell verschwinden, dass der Inhalt kaum wahrnehmbar ist.`);
+      const targets = meaningfulAnimationTokens(group.tokens);
+      if (targets.some(token => token.type === "heading"))
+        errors.push(`Fehler in Folie ${s.index}: Folientitel und Überschriften können nicht animiert werden. Setze die Animationsdirektive hinter die Überschrift.`);
+      if (targets.some(token => ["code", "table"].includes(token.type)))
+        errors.push(`Fehler in Folie ${s.index}: Animationsgruppe ${group.id} enthält einen nicht unterstützten Code- oder Tabellenblock. Animieren Sie stattdessen einen vollständigen Absatz, eine Liste, ein Bild oder eine Hinweisbox.`);
+      if (targets.some(token => token.type === "html" && !/^(?:\s*<!--[\s\S]*?-->\s*)+$/.test(String(token.raw || ""))))
+        errors.push(`Fehler in Folie ${s.index}: Animationsgruppe ${group.id} enthält eigenes Roh-HTML. Bestehendes HTML bleibt unverändert; setzen Sie die Animation um einen normalen Markdown-Block.`);
+    }
+    if (structure.animations.length > 8)
+      warnings.push(`Warnung in Folie ${s.index}: ${structure.animations.length} Animationsschritte sind didaktisch schwer überschaubar. Prüfe, ob sich die Folie aufteilen lässt.`);
+    if (structure.animations.length && structure.manualFragments)
+      warnings.push(`Warnung in Folie ${s.index}: Manuelle reveal.js-Fragmente und Markdown-Animationen werden kombiniert. Die Kombination bleibt erhalten, wird für neue Inhalte aber nicht empfohlen.`);
+    if (usesMedia && structure.animations.length)
+      errors.push(`Fehler in Folie ${s.index}: Animationen einer Medienkomponente sind in Phase 3 nicht unterstützt. Entferne die Animationsdirektive; Browser-Vollbild, Video und VTT bleiben unverändert verfügbar.`);
     if (!usesColumns && structure.markerCount)
       errors.push(`Fehler in Folie ${s.index}: ${structure.markerCount} Spaltenmarker gefunden, layout ist jedoch "${s.meta.layout}". Setze "layout: columns" mit gültigem "columns"-Wert oder entferne <!-- column -->.`);
     if (usesColumns) {
@@ -508,6 +676,105 @@ function transformCallouts(tokens) {
 function renderTokenGroup(tokens) {
   return marked.parser(transformCallouts(tokens), { gfm: true });
 }
+function animationAttributes(group, sequence) {
+  sequence.order += 1;
+  const effect = group.directive.properties.effect || "appear";
+  const trigger = group.directive.properties.trigger || "click";
+  const color = group.directive.properties.color || "accent";
+  const classes = ["animation-group", `animation-effect-${effect}`, `animation-trigger-${trigger}`];
+  let fragment = "";
+  if (trigger === "click") {
+    classes.push("fragment");
+    fragment = ` data-fragment-index="${sequence.click}"`;
+    sequence.click += 1;
+  }
+  const initiallyHidden = effect === "appear" ? ' aria-hidden="true" inert' : "";
+  return `class="${classes.join(" ")}" data-animation-id="animation-${sequence.slide}-${sequence.order}" data-animation-order="${sequence.order}" data-animation-effect="${escapeAttr(effect)}" data-animation-trigger="${escapeAttr(trigger)}" data-animation-color="${escapeAttr(color)}" data-animation-state="initial"${fragment}${initiallyHidden}`;
+}
+function animationNodes(tokens) {
+  const nodes = [];
+  let open = null;
+  let plain = [];
+  const flushPlain = () => {
+    if (plain.length) nodes.push({ type: "plain", tokens: plain });
+    plain = [];
+  };
+  const close = () => {
+    if (!open) return;
+    nodes.push({ type: "animation", directive: open.directive, tokens: open.tokens });
+    open = null;
+  };
+  for (const token of tokens) {
+    const directive = parseAnimationDirective(token);
+    if (directive?.kind === "start") {
+      close();
+      flushPlain();
+      open = { directive, tokens: [] };
+    } else if (directive?.kind === "end") {
+      close();
+    } else if (animationLikeToken(token)) {
+      // Ungültige Direktiven werden vor dem Build durch die Validierung abgefangen.
+    } else if (open) open.tokens.push(token);
+    else plain.push(token);
+  }
+  close();
+  flushPlain();
+  return nodes;
+}
+function listPiece(node) {
+  const contentTokens = node.tokens.filter(token => token.type !== "space");
+  if (contentTokens.length !== 1 || contentTokens[0].type !== "list") return null;
+  const list = contentTokens[0];
+  if (node.type === "animation" && list.items.length !== 1) return null;
+  return {
+    ordered: list.ordered,
+    start: list.start,
+    node,
+    items: list.items
+  };
+}
+function renderListPieces(pieces, sequence) {
+  const ordered = pieces[0].ordered;
+  const tag = ordered ? "ol" : "ul";
+  const start = ordered && Number(pieces[0].start) > 1 ? ` start="${Number(pieces[0].start)}"` : "";
+  const items = pieces.map(piece => {
+    const attributes = piece.node.type === "animation" ? animationAttributes(piece.node, sequence) : "";
+    return piece.items.map(item => {
+      const checkbox = item.task
+        ? `<input type="checkbox" disabled${item.checked ? " checked" : ""}> `
+        : "";
+      return `<li${attributes ? ` ${attributes}` : ""}>${checkbox}${renderTokenGroup(item.tokens)}</li>`;
+    }).join("");
+  }).join("");
+  return `<${tag}${start}>${items}</${tag}>`;
+}
+function renderAnimatedTokenGroup(tokens, sequence) {
+  const nodes = animationNodes(tokens);
+  let html = "";
+  for (let index = 0; index < nodes.length;) {
+    const firstPiece = listPiece(nodes[index]);
+    if (firstPiece) {
+      const pieces = [firstPiece];
+      let cursor = index + 1;
+      while (cursor < nodes.length) {
+        const piece = listPiece(nodes[cursor]);
+        if (!piece || piece.ordered !== firstPiece.ordered) break;
+        pieces.push(piece);
+        cursor += 1;
+      }
+      html += renderListPieces(pieces, sequence);
+      index = cursor;
+      continue;
+    }
+    const node = nodes[index];
+    if (node.type === "animation")
+      html += `<div ${animationAttributes(node, sequence)}>${renderTokenGroup(node.tokens)}</div>`;
+    else
+      html += renderTokenGroup(node.tokens);
+    index += 1;
+  }
+  return html;
+}
 function splitColumnTokens(tokens) {
   const columns = [[]];
   for (const token of tokens) {
@@ -567,12 +834,13 @@ function renderMedia(text, numbers, sources, config, meta) {
   const figure = `<figure class="media-stage media-stage-${stage} media-background-${background}" data-media-kind="${primary?.kind || "unknown"}" data-media-fit="${fit}" data-media-stage="${stage}" style="--media-width:${width}%;--media-height:${height}%;--media-fit:${fit}"><div class="media-viewport">${mediumHtml}${fullscreen}</div>${figcaption}</figure>`;
   return { html: `${headingHtml}${figure}`, notes };
 }
-function renderMarkdown(text, numbers, sources, config, meta) {
+function renderMarkdown(text, numbers, sources, config, meta, slideIndex) {
   const cleaned = prepareMarkdown(text, numbers, sources, config);
   const tokens = marked.lexer(cleaned, { gfm: true });
   const notes = extractNotes(text);
   if (meta.layout === "media") return renderMedia(text, numbers, sources, config, meta);
-  if (meta.layout !== "columns") return { html: renderTokenGroup(tokens), notes };
+  const animationSequence = { slide: slideIndex, order: 0, click: 0 };
+  if (meta.layout !== "columns") return { html: renderAnimatedTokenGroup(tokens, animationSequence), notes };
 
   const columns = splitColumnTokens(tokens);
   const firstHeading = columns[0].findIndex(token => token.type === "heading" && token.depth <= 3);
@@ -586,7 +854,7 @@ function renderMarkdown(text, numbers, sources, config, meta) {
   const types = Array.isArray(meta.columnTypes) ? meta.columnTypes.map(value => String(value).toLowerCase()) : Array(count).fill("mixed");
   const gap = meta.columnGap ?? 32;
   const columnHtml = columns.map((column, index) =>
-    `<div class="slide-column column-type-${types[index] || "mixed"}" data-column-index="${index + 1}">${renderTokenGroup(column)}</div>`
+    `<div class="slide-column column-type-${types[index] || "mixed"}" data-column-index="${index + 1}">${renderAnimatedTokenGroup(column, animationSequence)}</div>`
   ).join("");
   const grid = `<div class="slide-columns" style="--column-template:${widths.map(width => `${width}fr`).join(" ")};--column-gap:${gap}px;--column-count:${count}">${columnHtml}</div>`;
   return { html: `${headingHtml}${grid}`, notes };
@@ -599,7 +867,7 @@ export function buildHtml(data, builtAt = new Date()) {
   const sections = slides.map(s => {
     const m = s.meta, titleLike = ["title", "section"].includes(m.type);
     const slideStageMedia = m.layout === "media" && (m.mediaStage || "content") === "slide";
-    const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c, m);
+    const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c, m, s.index);
     const labels = [["duration", "Dauer"], ["socialForm", "Sozialform"], ["submission", "Abgabe"], ["materials", "Hilfsmittel"]]
       .filter(([k]) => m[k]).map(([k, label]) => `<span><strong>${label}:</strong> ${escapeHtml(m[k])}</span>`).join("");
     const contentHtml = labels
@@ -627,7 +895,8 @@ ${notes ? `<aside class="notes">${escapeHtml(notes)}</aside>` : ""}</section>`;
       sections.push(`<section class="slide-type-content layout-top sources-slide" data-slide-number="${number}" data-fit="auto" data-title-size="${FIT_DEFAULTS.titleSize}" data-content-size="${FIT_DEFAULTS.sourceContentSize}" data-min-title-size="${FIT_DEFAULTS.minTitleSize}" data-min-content-size="${FIT_DEFAULTS.sourceMinContentSize}" data-manual-title-size="false" data-manual-content-size="false" data-fit-status="pending" data-fit-ready="false"><div class="slide-shell"><header class="slide-header"><span class="slide-category-icon"><img src="theme/icons/content.svg" alt=""></span><span class="slide-header-copy"><span class="slide-learning-field">${escapeHtml(c.learningField)}</span><span class="slide-section-label">Quellen</span></span><span class="slide-category-label">Inhalt</span></header><main class="slide-content"><h2>Quellen · ${p + 1}/${pages}</h2><ol start="${p * perPage + 1}">${keys.map(k => `<li id="quellen-${refs.numbers[k]}">${formatSource(sources[k])}</li>`).join("")}</ol></main><footer class="slide-footer"><span>Aktualisiert: ${date}</span><span class="slide-counter"></span></footer><div class="slide-progress" aria-hidden="true"><div class="slide-progress-value" style="--slide-progress-value:${(number / totalSlides * 100).toFixed(2)}%"></div></div></div></section>`);
     }
   }
-  return `<!doctype html><html lang="${escapeAttr(c.language)}" data-fit-ready="false"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/fit.js"></script><script src="theme/media.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
+  const animationDuration = c.animations?.durationMs ?? ANIMATION_DEFAULT_DURATION_MS;
+  return `<!doctype html><html lang="${escapeAttr(c.language)}" data-fit-ready="false" data-animation-duration="${animationDuration}" style="--animation-duration:${animationDuration}ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.title)}</title><link rel="stylesheet" href="reveal/reset.css"><link rel="stylesheet" href="reveal/reveal.css"><link rel="stylesheet" href="reveal/plugin/highlight/monokai.css"><link rel="stylesheet" href="theme/presentation.css"><link rel="stylesheet" href="theme/layouts.css"><link rel="stylesheet" href="theme/print.css" media="print"></head><body><div class="reveal"><div class="slides">${sections.join("\n")}</div></div><script src="reveal/reveal.js"></script><script src="reveal/plugin/notes/notes.js"></script><script src="reveal/plugin/highlight/highlight.js"></script><script src="reveal/plugin/math/math.js"></script><script src="theme/fit.js"></script><script src="theme/media.js"></script><script src="theme/animations.js"></script><script src="theme/reveal.config.js"></script></body></html>`;
 }
 export async function copyRuntime(out, sourceDir) {
   const cp = (a, b) => fs.cp(a, b, { recursive: true });
@@ -646,6 +915,7 @@ export async function copyRuntime(out, sourceDir) {
   await cp(path.join(ROOT, "template/icons"), path.join(out, "theme/icons"));
   await fs.copyFile(path.join(ROOT, "template/fit.js"), path.join(out, "theme/fit.js"));
   await fs.copyFile(path.join(ROOT, "template/media.js"), path.join(out, "theme/media.js"));
+  await fs.copyFile(path.join(ROOT, "template/animations.js"), path.join(out, "theme/animations.js"));
   await fs.copyFile(path.join(ROOT, "template/reveal.config.js"), path.join(out, "theme/reveal.config.js"));
 }
 async function copyReferencedMedia(out, sourceDir, slides) {

@@ -4,6 +4,8 @@ theme:
   name: bfs-standard
   aspectRatio: "16:9"
   transition: fade
+animations:
+  durationMs: 350
 publishing:
   onlyPublished: true
 sources:

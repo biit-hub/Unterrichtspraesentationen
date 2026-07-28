@@ -49,6 +49,27 @@
   max-height: 100%;
   object-fit: contain;
 }
+.column-type-image > .animation-group {
+  align-items: center;
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+.column-type-image > .animation-group > p:has(img) {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+.column-type-image > .animation-group > p:has(img) img {
+  flex: 1 1 auto;
+  min-height: 0;
+  object-fit: contain;
+}
 .slide-type-title .slide-shell,
 .slide-type-section .slide-shell {
   grid-template-rows: var(--slide-header-height) minmax(0, 1fr) var(--slide-footer-height) var(--slide-progress-height);
@@ -218,6 +239,87 @@ details summary {
   height: 22px;
   width: 22px;
 }
+.reveal .animation-group {
+  --animation-highlight-background: var(--animation-highlight-accent-background);
+  --animation-highlight-border: var(--animation-highlight-accent-border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  transform-origin: center;
+  transition:
+    opacity var(--animation-duration) ease,
+    transform var(--animation-duration) ease,
+    background-color var(--animation-duration) ease,
+    box-shadow var(--animation-duration) ease;
+}
+.reveal .animation-group[data-animation-color="yellow"] {
+  --animation-highlight-background: var(--animation-highlight-yellow-background);
+  --animation-highlight-border: var(--animation-highlight-yellow-border);
+}
+.reveal .animation-group[data-animation-color="green"] {
+  --animation-highlight-background: var(--animation-highlight-green-background);
+  --animation-highlight-border: var(--animation-highlight-green-border);
+}
+.reveal .animation-group[data-animation-color="red"] {
+  --animation-highlight-background: var(--animation-highlight-red-background);
+  --animation-highlight-border: var(--animation-highlight-red-border);
+}
+.reveal .animation-group[data-animation-color="blue"] {
+  --animation-highlight-background: var(--animation-highlight-blue-background);
+  --animation-highlight-border: var(--animation-highlight-blue-border);
+}
+.reveal .animation-effect-appear[data-animation-state="initial"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.reveal .animation-effect-appear[data-animation-state="running"],
+.reveal .animation-effect-appear[data-animation-state="completed"] {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .animation-effect-disappear[data-animation-state="initial"] {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .animation-effect-disappear[data-animation-state="running"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: visible;
+}
+.reveal .animation-effect-disappear[data-animation-state="completed"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.reveal .animation-effect-highlight[data-animation-state="running"],
+.reveal .animation-effect-highlight[data-animation-state="completed"] {
+  background: var(--animation-highlight-background);
+  box-shadow:
+    inset 0 0 0 4px var(--animation-highlight-border),
+    0 4px 14px rgba(23, 50, 77, .16);
+}
+.reveal .animation-effect-dim[data-animation-state="running"],
+.reveal .animation-effect-dim[data-animation-state="completed"] {
+  opacity: var(--animation-dim-opacity);
+}
+.reveal .animation-effect-grow[data-animation-state="running"],
+.reveal .animation-effect-grow[data-animation-state="completed"] {
+  background: var(--animation-highlight-accent-background);
+  box-shadow:
+    inset 0 0 0 4px var(--animation-highlight-accent-border),
+    inset 0 0 24px rgba(22, 131, 167, .18);
+  transform: none;
+}
+.reveal .animation-group.fragment:not(.visible):not(.animation-effect-appear) {
+  opacity: 1;
+  visibility: visible;
+}
+.reveal .animation-group > :first-child { margin-top: 0; }
+.reveal .animation-group > :last-child { margin-bottom: 0; }
+.reveal li.animation-group > p { display: inline; }
+.fit-measuring .animation-group {
+  transition: none !important;
+}
 .layout-media.media-stage-content .slide-content {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
@@ -361,4 +463,13 @@ details summary {
   .slide-column { overflow: visible; }
   .layout-media.media-stage-content .slide-content { padding-inline: 28px; }
   .media-stage figcaption { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal .animation-group {
+    transition-duration: .001ms !important;
+  }
+  .reveal .animation-effect-grow[data-animation-state="running"],
+  .reveal .animation-effect-grow[data-animation-state="completed"] {
+    transform: none;
+  }
 }

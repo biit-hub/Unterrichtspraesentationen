@@ -100,6 +100,23 @@ mediaCaption: "Vollständige Darstellung."
 
 Videos verwenden die eigenständige Direktive `@[video](assets/demo.webm "Zugänglicher Titel")`. Poster, VTT-Untertitel, Bühne, Grössen, Hintergründe, lokale Pfadregeln und alle Standardwerte beschreibt [Medienlayout und Browser-Vollbild](medienlayout.md).
 
+## Animationen
+
+Ein Animationskommentar gruppiert die folgenden Markdown-Blöcke:
+
+```markdown
+<!-- animation
+effect: appear
+trigger: click
+-->
+
+Dieser Absatz erscheint beim nächsten Klick.
+
+<!-- animation:end -->
+```
+
+Die Kurzform lautet `<!-- animation: appear; trigger: click -->`. Unterstützt werden `appear`, `disappear`, `highlight`, `dim` und `grow` sowie `click`, `immediate` und `after-previous`. Einzelne Listenpunkte, ganze Listen, Absätze, Bilder, Hinweisboxen und Inhalte innerhalb einer Spalte können animiert werden. Syntax, automatische Ketten, Reset, Fokus, Reduced Motion, Druck und Einschränkungen beschreibt [Animationen aus Markdown](animationen.md).
+
 ## Schriftgrössen und automatische Anpassung
 
 Standardmässig gilt `fit: auto`. Normale Titel starten bei 46 px, Fliesstext bei 32 px. Die Automatik reduziert Inhalt höchstens bis 24 px und Titel bis 34 px. Code startet bei 26 px und endet frühestens bei 20 px; Quellen verwenden 21 px bis mindestens 16 px.
@@ -132,7 +149,7 @@ minContentSize: 24
 
 Nach der Berechnung kennzeichnet der Renderer jede Folie intern mit `data-fit-status="unchanged"`, `"adjusted"` oder `"overflow"` sowie ursprünglichen und effektiven Pixelgrössen. Diese Attribute sind für Tests bestimmt und erzeugen keine sichtbaren Debug-Elemente.
 
-## Fragmente und Lösungen
+## Bestehende Fragmente und Lösungen
 
 ```markdown
 - [fragment] Erster Schritt
@@ -145,6 +162,8 @@ Die Lösung steht hier.
 
 </details>
 ```
+
+Die ältere Fragment-Schreibweise bleibt kompatibel. Für neue schrittweise Inhalte die dokumentierte [Animationssyntax](animationen.md) verwenden.
 
 ## Bilder, Quellen, Code und Formeln
 

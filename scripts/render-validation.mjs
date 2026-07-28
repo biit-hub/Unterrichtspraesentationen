@@ -78,6 +78,40 @@ export async function validateRenderedOutput(out, options = {}) {
         const mediaButtonRect = mediaButton?.getBoundingClientRect();
         const intersects = (a, b) => Boolean(a && b &&
           a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+        const animationGroups = Array.from(slide?.querySelectorAll(".animation-group") || []).map(group => {
+          const previousState = group.dataset.animationState;
+          const previousTransition = group.style.transition;
+          group.style.transition = "none";
+          group.dataset.animationState = "completed";
+          const rect = group.getBoundingClientRect();
+          const boundary = (group.closest(".slide-column") || content)?.getBoundingClientRect();
+          const growOverflow = group.dataset.animationEffect === "grow" && Boolean(boundary && (
+            rect.left < boundary.left - 1 || rect.right > boundary.right + 1 ||
+            rect.top < boundary.top - 1 || rect.bottom > boundary.bottom + 1 ||
+            intersects(rect, footerRect) || intersects(rect, controlsRect)
+          ));
+          group.dataset.animationState = previousState;
+          group.style.transition = previousTransition;
+          return {
+            id: group.dataset.animationId,
+            order: Number(group.dataset.animationOrder),
+            effect: group.dataset.animationEffect,
+            trigger: group.dataset.animationTrigger,
+            state: previousState,
+            fragmentIndex: group.hasAttribute("data-fragment-index") ? Number(group.dataset.fragmentIndex) : null,
+            growOverflow,
+            width: rect.width,
+            height: rect.height
+          };
+        });
+        const commentWalker = document.createTreeWalker(slide, NodeFilter.SHOW_COMMENT);
+        let rawAnimationDirective = false;
+        while (commentWalker.nextNode()) {
+          if (/^\s*animation(?::|\s|$)/i.test(commentWalker.currentNode.data || "")) {
+            rawAnimationDirective = true;
+            break;
+          }
+        }
         const columns = Array.from(slide?.querySelectorAll(".slide-column") || []).map(column => {
           const rect = column.getBoundingClientRect();
           const images = Array.from(column.querySelectorAll("img")).map(image => {
@@ -134,7 +168,9 @@ export async function validateRenderedOutput(out, options = {}) {
           autoplay: primaryMedia?.tagName === "VIDEO" ? primaryMedia.autoplay : null,
           muted: primaryMedia?.tagName === "VIDEO" ? primaryMedia.muted : null
         } : null,
-        rawDirectiveVisible: Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]|@\[video\]\(/i.test(slide.textContent || "")),
+        animations: animationGroups,
+        growOverflow: animationGroups.some(group => group.growOverflow),
+        rawDirectiveVisible: rawAnimationDirective || Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]|@\[video\]\(/i.test(slide.textContent || "")),
         titleTop: title?.getBoundingClientRect().top || 0,
         footerOverlap: Boolean(contentRect && footerRect && contentRect.bottom > footerRect.top + 1),
         navigationFooterOverlap: Boolean(controlsRect && footerRect &&
@@ -144,7 +180,7 @@ export async function validateRenderedOutput(out, options = {}) {
       }, index));
     }
     const adjusted = slides.filter(slide => slide.status === "adjusted");
-    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.overflowColumns.length || slide.footerOverlap || slide.navigationFooterOverlap || slide.media?.fullscreenButtonNavigationOverlap);
+    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.overflowColumns.length || slide.footerOverlap || slide.navigationFooterOverlap || slide.media?.fullscreenButtonNavigationOverlap || slide.growOverflow);
     const rawDirectives = slides.filter(slide => slide.rawDirectiveVisible);
     return { slides, adjusted, overflow, rawDirectives, consoleMessages };
   } finally {
@@ -162,6 +198,8 @@ export function reportRenderedValidation(result) {
   }
   if (result.overflow.length) {
     const messages = result.overflow.map(slide => {
+      if (slide.growOverflow)
+        return `Folie ${slide.number} „${slide.title}“: effect "grow" überschreitet im Endzustand den sicheren Inhaltsbereich oder überdeckt die Navigation. Verschiebe die Gruppe, kürze den Inhalt oder verwende "highlight".`;
       const correction = slide.manualContentSize
         ? `contentSize ist manuell auf ${slide.effectiveContentSize} px gesetzt. Entferne contentSize, verkleinere den Wert bewusst oder teile den Inhalt auf.`
         : "Teile den Inhalt auf oder passe Spaltenbreiten beziehungsweise Fit-Untergrenzen bewusst an.";

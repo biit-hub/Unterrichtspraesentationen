@@ -10,6 +10,13 @@
 - **Browser-Vollbild fehlt:** Die Fullscreen API ist im Browser oder Einbettungsrahmen nicht verfügbar. Präsentation in einem eigenen Browserfenster öffnen; die Schaltfläche wird sonst bewusst ausgeblendet.
 - **Video ohne Untertitel:** Eine lokale `.vtt`-Datei über `videoCaptions` ergänzen. Fehlende Untertitel erzeugen eine Warnung.
 - **Moodle-Paket sehr gross:** Insbesondere Videos komprimieren. Ab 25 MB pro Medium und 100 MB pro ZIP warnt das System.
+- **Animationseffekt oder Trigger unbekannt:** Nur `appear`, `disappear`, `highlight`, `dim`, `grow` sowie `click`, `immediate`, `after-previous` verwenden.
+- **Animationsbereich leer:** Zwischen Startdirektive und Ende sichtbaren Markdown-Inhalt einfügen.
+- **`animation:end` ohne Bereich:** Überflüssiges Ende entfernen. An einer Spaltengrenze wird ein offener Bereich bereits automatisch geschlossen.
+- **`after-previous` ohne Vorgänger:** Die erste Gruppe mit `click` oder `immediate` starten.
+- **Animation in Liste verschachtelt:** Direktive vor den vollständigen Listenpunkt beziehungsweise die ganze Liste setzen, nicht eingerückt in den Listeninhalt.
+- **Animation und Roh-HTML:** Nur normale Markdown-Blöcke gruppieren. Bestehende manuelle Reveal-Fragmente bleiben erhalten, ihre Kombination mit neuer Syntax wird aber nicht empfohlen.
+- **Animation ist im Druck unsichtbar:** Neu bauen und die lokale `theme/print.css` verwenden; alle Zustände werden dort sichtbar zurückgesetzt.
 - **Folie überfüllt:** Inhalt teilen oder sparsam `classes: [compact]` verwenden.
 - **Folie wurde automatisch angepasst:** Die Warnung nennt Standard- und effektive Schriftgrösse. Bei häufiger oder starker Verkleinerung Inhalt aufteilen.
 - **Visuelle Überlaufprüfung fehlgeschlagen:** `fit: auto` verwenden, Inhalt teilen oder eine bewusst kleinere manuelle Grösse setzen. `dist/` niemals direkt korrigieren.

@@ -26,9 +26,11 @@ sources:
   generateSlides: true
   showImageAttribution: true
   showSlideReferences: true
+animations:
+  durationMs: 350
 ```
 
-Globale Standards in `config/defaults.yml`: `author`, `language`, `theme.name`, `theme.aspectRatio`, `theme.transition`, `publishing.onlyPublished` und die vier Quellenoptionen. Lokale Werte überschreiben nur den entsprechenden Bereich.
+Globale Standards in `config/defaults.yml`: `author`, `language`, `theme.name`, `theme.aspectRatio`, `theme.transition`, `animations.durationMs`, `publishing.onlyPublished` und die vier Quellenoptionen. Lokale Werte überschreiben nur den entsprechenden Bereich. `animations.durationMs` legt ausschliesslich die visuelle Übergangsdauer fest und erlaubt ganze Werte von 100 bis 1000 ms; es ist kein Timer oder Trigger.
 
 Autor, Sprache, reveal.js-Version, Standarddesign, Seitenverhältnis, Ausgabepfad, Pages-Adresse und Aktualisierungsdatum müssen nicht lokal gepflegt werden. Das Datum wird beim Build ausschließlich im Output berechnet. Häufige Fehler sind ein fehlendes Pflichtfeld, falsche Einrückung oder ein unbekannter Status; die Validierung nennt Datei, Feld und Korrektur.
 

@@ -20,6 +20,18 @@
   --slide-pad-x: 62px;
   --slide-content-pad-y: 38px;
   --slide-box-gap: 18px;
+  --animation-duration: 350ms;
+  --animation-dim-opacity: .48;
+  --animation-highlight-accent-background: #e9f4f8;
+  --animation-highlight-accent-border: #1683a7;
+  --animation-highlight-yellow-background: #fff4c2;
+  --animation-highlight-yellow-border: #a16207;
+  --animation-highlight-green-background: #e7f6ec;
+  --animation-highlight-green-border: #226b42;
+  --animation-highlight-red-background: #fdecec;
+  --animation-highlight-red-border: #a12b2b;
+  --animation-highlight-blue-background: #e9f3ff;
+  --animation-highlight-blue-border: #1d5f9a;
 }
 .reveal {
   background: var(--slide-background);

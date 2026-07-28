@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Animationsfolge aus drei Schritten</title>
+  <desc id="desc">Drei nummerierte Karten sind durch Pfeile von links nach rechts verbunden.</desc>
+  <rect width="1200" height="700" fill="#071d2b"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <g transform="translate(90 190)">
+      <rect width="260" height="260" rx="24" fill="#e9f4f8" stroke="#1683a7" stroke-width="8"/>
+      <text x="130" y="105" fill="#17324d" font-size="72" font-weight="700">1</text>
+      <text x="130" y="170" fill="#17324d" font-size="30">Erkennen</text>
+    </g>
+    <path d="M380 320 H465" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+    <path d="M445 290 L485 320 L445 350" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(470 190)">
+      <rect width="260" height="260" rx="24" fill="#fff4c2" stroke="#a16207" stroke-width="8"/>
+      <text x="130" y="105" fill="#17324d" font-size="72" font-weight="700">2</text>
+      <text x="130" y="170" fill="#17324d" font-size="30">Handeln</text>
+    </g>
+    <path d="M760 320 H845" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+    <path d="M825 290 L865 320 L825 350" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(850 190)">
+      <rect width="260" height="260" rx="24" fill="#e7f6ec" stroke="#226b42" stroke-width="8"/>
+      <text x="130" y="105" fill="#17324d" font-size="72" font-weight="700">3</text>
+      <text x="130" y="170" fill="#17324d" font-size="30">Prüfen</text>
+    </g>
+  </g>
+</svg>

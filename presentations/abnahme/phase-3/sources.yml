@@ -1,0 +1,14 @@
+phase3-konzept:
+  type: own
+  title: Abnahmekonzept für einfache Markdown-Animationen
+  author: Beat Sturzenegger
+  shortAuthor: B. Sturzenegger
+  year: 2026
+
+phase3-grafik:
+  type: own
+  title: Schematische Darstellung einer Animationsfolge
+  author: Beat Sturzenegger
+  shortAuthor: B. Sturzenegger
+  year: 2026
+  license: "Eigene Darstellung"

@@ -11,6 +11,7 @@ Reveal.on("slidechanged", event => window.PresentationMedia?.pauseInactiveVideos
 Reveal.on("ready", () => {
   updateNumbers();
   window.PresentationMedia?.initialise();
+  window.PresentationAnimations?.initialise();
   window.PresentationFit?.run();
 });
 function updateNumbers() {

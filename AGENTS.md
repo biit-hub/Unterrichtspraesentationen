@@ -16,6 +16,10 @@
 - Medienpfade relativ zum Präsentationsordner und mit exakter Gross-/Kleinschreibung schreiben; externe URLs, `data:`, absolute Pfade und `..` sind nicht zulässig.
 - Bilder im Medienlayout benötigen Alt-Text, Videos einen zugänglichen Titel; für Videos nach Möglichkeit Poster und lokale VTT-Untertitel angeben.
 - Nach Änderungen am Medienlayout Browserprüfung bei 1920×1080, 1280×720 und 390×844 sowie Vollbild- und Videolebenszyklus-Tests ausführen.
+- Einfache Animationen mit `<!-- animation ... -->` und `<!-- animation:end -->` definieren; erlaubte Effekte und Trigger stehen in `docs/animationen.md`.
+- Animationsdirektiven nur vor vollständigen sichtbaren Markdown-Blöcken setzen, nie in Titel, Code, Tabellen, Roh-HTML oder Medienkomponenten verschachteln.
+- Animationsbereiche nicht über Spaltengrenzen führen; offene Bereiche werden dort automatisch geschlossen. Keine Timer, Verzögerungen oder individuellen CSS-Effekte ergänzen.
+- Nach Animationsänderungen Vorwärts-/Rückwärtsnavigation, automatische Ketten, Fokus, Reduced Motion, Druck sowie 1920×1080, 1280×720 und 390×844 prüfen.
 - Keine Schülerdaten oder vertraulichen Schuldaten aufnehmen.
 - Keine urheberrechtlich geschützten Manuskripte in den Pages-Output kopieren.
 - Befehle vom Repository-Root ausführen, auch wenn die Arbeit im Themenordner beginnt.

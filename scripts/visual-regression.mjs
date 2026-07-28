@@ -21,6 +21,18 @@ await fs.writeFile(path.join(qa, "reference.html"), referenceHtml);
 const productServer = await startServer(out);
 const referenceServer = await startServer(qa);
 const browser = await chromium.launch({ headless: true });
+
+async function showSlide(page, index, fragmentIndex) {
+  await page.evaluate(({ target, fragment }) => {
+    window.Reveal.slide(target, 0, fragment);
+    if (window.Reveal.isScrollView()) {
+      window.Reveal.getSlides()[target]?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, { target: index, fragment: fragmentIndex });
+  await page.waitForFunction(target => window.Reveal.getCurrentSlide() === window.Reveal.getSlides()[target], index);
+  await page.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+}
+
 try {
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     const suffix = `${viewport.width}x${viewport.height}`;
@@ -40,35 +52,62 @@ try {
       columns: window.Reveal.getSlides().findIndex(slide => slide.classList.contains("layout-columns")),
       callout: window.Reveal.getSlides().findIndex(slide => slide.querySelector(".callout")),
       assignment: window.Reveal.getSlides().findIndex(slide => slide.classList.contains("slide-type-assignment")),
-      media: window.Reveal.getSlides().map((slide, index) => slide.classList.contains("layout-media") ? index : -1).filter(index => index >= 0)
+      media: window.Reveal.getSlides().map((slide, index) => slide.classList.contains("layout-media") ? index : -1).filter(index => index >= 0),
+      animation: window.Reveal.getSlides().findIndex(slide => slide.querySelector(".animation-group")),
+      animationChain: window.Reveal.getSlides().findIndex(slide => slide.querySelector('[data-animation-trigger="after-previous"]'))
     }));
     for (const [kind, index] of [["columns", slideKinds.columns], ["callout", slideKinds.callout]]) {
       if (index < 0) continue;
-      await product.evaluate(target => {
-        window.Reveal.slide(target);
-        if (window.innerWidth <= 700) window.Reveal.getSlides()[target]?.scrollIntoView({ block: "center" });
-      }, index);
-      await product.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+      await showSlide(product, index, kind === "columns" ? 9999 : undefined);
+      if (kind === "columns") {
+        await product.evaluate(target => {
+          for (const group of window.Reveal.getSlides()[target].querySelectorAll(".animation-trigger-click")) {
+            group.classList.add("visible");
+            window.PresentationAnimations?.setState(group, "completed");
+          }
+        }, index);
+      }
       await product.waitForTimeout(100);
       await product.screenshot({ path: path.join(qa, `product-${kind}-${suffix}.png`) });
     }
     for (const index of slideKinds.media) {
-      await product.evaluate(target => {
-        window.Reveal.slide(target);
-        if (window.innerWidth <= 700) window.Reveal.getSlides()[target]?.scrollIntoView({ block: "center" });
-      }, index);
-      await product.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+      await showSlide(product, index);
       await product.waitForTimeout(100);
       await product.screenshot({ path: path.join(qa, `product-media-${index + 1}-${suffix}.png`) });
+    }
+    if (slideKinds.animation >= 0) {
+      await showSlide(product, slideKinds.animation, -1);
+      await product.evaluate(() => window.PresentationAnimations?.enterSlide(window.Reveal.getCurrentSlide()));
+      await product.waitForFunction(() => Array.from(document.querySelectorAll(".present .animation-group")).every(group => group.dataset.animationState === "initial"));
+      await product.screenshot({ path: path.join(qa, `product-animation-initial-${suffix}.png`) });
+      const clickGroups = await product.locator(".present .animation-trigger-click").count();
+      if (clickGroups) {
+        await product.evaluate(() => window.Reveal.next());
+        await product.waitForFunction(() => document.querySelector(".present .animation-trigger-click")?.dataset.animationState === "completed");
+        await product.screenshot({ path: path.join(qa, `product-animation-intermediate-${suffix}.png`) });
+        for (let step = 1; step < clickGroups; step++) {
+          await product.evaluate(() => window.Reveal.next());
+          await product.waitForFunction(target => document.querySelectorAll(".present .animation-trigger-click")[target]?.dataset.animationState === "completed", step);
+        }
+        await product.screenshot({ path: path.join(qa, `product-animation-end-${suffix}.png`) });
+      }
+    }
+    if (slideKinds.animationChain >= 0) {
+      await showSlide(product, slideKinds.animationChain, -1);
+      await product.evaluate(() => window.PresentationAnimations?.enterSlide(window.Reveal.getCurrentSlide()));
+      await product.waitForFunction(() =>
+        Array.from(document.querySelectorAll(".present .animation-group")).every(group => group.dataset.animationState === "initial")
+      );
+      await product.screenshot({ path: path.join(qa, `product-animation-chain-initial-${suffix}.png`) });
+      await product.evaluate(() => window.Reveal.next());
+      await product.waitForFunction(() => Array.from(document.querySelectorAll(".present .animation-group")).every(group => group.dataset.animationState === "completed"), null, { timeout: 8000 });
+      await product.screenshot({ path: path.join(qa, `product-animation-chain-end-${suffix}.png`) });
     }
     const reference = await browser.newPage({ viewport });
     await reference.goto(`${referenceServer.url}reference.html`, { waitUntil: "load" });
     await reference.locator(".mock-slide").screenshot({ path: path.join(qa, `reference-${suffix}.png`) });
     if (slideKinds.assignment >= 0) {
-      await product.evaluate(target => {
-        window.Reveal.slide(target);
-        if (window.innerWidth <= 700) window.Reveal.getSlides()[target]?.scrollIntoView({ block: "center" });
-      }, slideKinds.assignment);
+      await showSlide(product, slideKinds.assignment);
       await product.waitForTimeout(100);
       await product.screenshot({ path: path.join(qa, `product-assignment-${suffix}.png`) });
       await reference.locator('[data-slide="4"]').click();

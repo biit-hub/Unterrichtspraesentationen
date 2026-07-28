@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import {
   parseSlide, parseSlideContent, parseMediaContent, splitSlides, collectReferences,
-  outputPath, buildHtml, validate, build, exceedsSizeWarning, MEDIA_FILE_WARNING_BYTES, ROOT
+  parseAnimationDirective, outputPath, buildHtml, validate, build, exceedsSizeWarning,
+  MEDIA_FILE_WARNING_BYTES, ROOT
 } from "../scripts/lib.mjs";
 
 function presentationData(rawSlides, sources = {}) {
@@ -21,10 +22,10 @@ function presentationData(rawSlides, sources = {}) {
   };
 }
 
-async function validateMarkdown(markdown, sources = "{}\n", assets = {}) {
+async function validateMarkdown(markdown, sources = "{}\n", assets = {}, config = "title: Test\nlearningField: Test\ntopic: Phase 2A\nstatus: draft\n") {
   const dir = path.join(ROOT, "presentations", "test-temp", `phase-2a-${Date.now()}-${Math.random().toString(16).slice(2)}`);
   await fs.mkdir(path.join(dir, "assets"), { recursive: true });
-  await fs.writeFile(path.join(dir, "presentation.yml"), "title: Test\nlearningField: Test\ntopic: Phase 2A\nstatus: draft\n");
+  await fs.writeFile(path.join(dir, "presentation.yml"), config);
   await fs.writeFile(path.join(dir, "slides.md"), markdown);
   await fs.writeFile(path.join(dir, "sources.yml"), sources);
   for (const [relative, content] of Object.entries(assets)) {
@@ -100,6 +101,204 @@ test("Alle Hinweisboxen, Titel, compact und Markdown werden semantisch gerendert
   assert.match(html, /<ul>/);
   assert.match(html, /class="hint">Bestehender Hinweis/);
   assert.doesNotMatch(html, /\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)/);
+});
+test("Animationsparser vereinheitlicht mehrzeilige und kompakte Direktiven", () => {
+  const multiline = parseAnimationDirective({
+    type: "html",
+    raw: "<!-- animation\neffect: highlight\ntrigger: after-previous\ncolor: yellow\n-->"
+  });
+  const compact = parseAnimationDirective({
+    type: "html",
+    raw: "<!-- ANIMATION: HIGHLIGHT ; TRIGGER : AFTER-PREVIOUS ; COLOR : YELLOW -->"
+  });
+  assert.deepEqual(compact.properties, multiline.properties);
+  assert.equal(parseAnimationDirective({ type: "html", raw: "<!-- animation:end -->" }).kind, "end");
+});
+test("Animationsbereiche enden explizit, implizit, am Folienende und an Spaltengrenzen", () => {
+  const raw = `## Animationen
+
+<!-- animation
+effect: appear
+trigger: click
+-->
+Erste Gruppe.
+
+<!-- animation: highlight; trigger: click; color: blue -->
+Zweite Gruppe.
+<!-- animation:end -->
+
+<!-- animation: dim; trigger: immediate -->
+Automatisches Ende am Spaltenrand.
+
+<!-- column -->
+
+<!-- animation: grow; trigger: click -->
+Automatisches Ende der Folie.
+
+\`\`\`md
+<!-- animation: disappear; trigger: click -->
+\`\`\`
+
+<!-- notes
+<!-- animation: disappear; trigger: click -->
+-->
+
+<!-- codex
+<!-- animation: disappear; trigger: click -->
+-->`;
+  const first = parseSlideContent(raw, 4);
+  const second = parseSlideContent(raw, 4);
+  assert.equal(first.animations.length, 4);
+  assert.deepEqual(first.animations.map(group => group.id), [
+    "animation-4-1", "animation-4-2", "animation-4-3", "animation-4-4"
+  ]);
+  assert.deepEqual(first.animations.map(group => group.closeReason), ["next", "explicit", "boundary", "boundary"]);
+  assert.deepEqual(second.animations.map(group => group.id), first.animations.map(group => group.id));
+  assert.deepEqual(first.animations.map(group => group.column), [1, 1, 1, 2]);
+});
+test("Animationsrenderer erzeugt fünf Effekte, stabile Fragmente und semantische Einzellistenpunkte", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    `<!-- slide
+type: content
+-->
+## Schritte
+<!-- animation: appear; trigger: click -->
+- Erster Punkt
+
+<!-- animation: appear; trigger: click -->
+- Zweiter Punkt
+
+<!-- animation: disappear; trigger: click -->
+Ein Absatz.
+
+<!-- animation: highlight; trigger: after-previous; color: red -->
+Kernaussage.
+
+<!-- animation: dim; trigger: immediate -->
+Beispiel.
+
+<!-- animation: grow; trigger: click -->
+> [!HINWEIS]
+> Sichere Betonung.
+<!-- animation:end -->`
+  ]));
+  for (const effect of ["appear", "disappear", "highlight", "dim", "grow"])
+    assert.match(html, new RegExp(`animation-effect-${effect}`));
+  assert.equal((html.match(/<ul>/g) || []).length, 1);
+  assert.match(html, /<ul><li class="animation-group[^"]*fragment"[^>]*>[\s\S]*Erster Punkt[\s\S]*<\/li><li class="animation-group/);
+  assert.match(html, /data-animation-id="animation-2-1"/);
+  assert.match(html, /data-animation-id="animation-2-6"/);
+  assert.match(html, /data-fragment-index="0"/);
+  assert.match(html, /data-fragment-index="3"/);
+  assert.match(html, /data-animation-trigger="after-previous"/);
+  assert.match(html, /data-animation-color="red"/);
+  assert.doesNotMatch(html, /<!--\s*animation/i);
+  assert.match(html, /theme\/animations\.js/);
+});
+test("Geordnete Einzellistenpunkte, Unterpunkte und Quellen bleiben semantisch verbunden", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    `<!-- slide
+type: content
+-->
+## Reihenfolge
+<!-- animation: appear; trigger: click -->
+1. Erster Punkt [@quelle]
+   - Unterpunkt mit **Markdown**
+
+<!-- animation: appear; trigger: click -->
+1. Zweiter Punkt
+<!-- animation:end -->`
+  ], { quelle: { type: "own", title: "Quelle", author: "Autor" } }));
+  assert.equal((html.match(/<ol/g) || []).length, 1);
+  assert.equal((html.match(/<li class="animation-group/g) || []).length, 2);
+  assert.match(html, /<ul>[\s\S]*Unterpunkt mit <strong>Markdown<\/strong>/);
+  assert.match(html, /class="citation"/);
+});
+test("Mehrere Blöcke, Hinweisbox und Bild bleiben innerhalb animierter Spalten strukturiert", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    `<!-- slide
+type: theory
+layout: columns
+columns: 2
+columnWidths: [65, 35]
+columnTypes: [text, image]
+-->
+## Animierte Spalten
+<!-- animation: appear; trigger: click -->
+Erster Absatz.
+
+Zweiter Absatz.
+
+> [!HINWEIS]
+> Semantische Hinweisbox.
+<!-- animation:end -->
+
+<!-- column -->
+
+<!-- animation: appear; trigger: click -->
+![Lokale Skizze](assets/skizze.svg)
+<!-- animation:end -->`
+  ]));
+  assert.match(html, /class="slide-column column-type-text"[\s\S]*class="animation-group[^"]*"[\s\S]*<p>Erster Absatz\.<\/p>[\s\S]*<p>Zweiter Absatz\.<\/p>[\s\S]*<aside class="callout callout-hinweis"/);
+  assert.match(html, /class="slide-column column-type-image"[\s\S]*class="animation-group[^"]*"[\s\S]*<img src="assets\/skizze\.svg" alt="Lokale Skizze">/);
+  assert.deepEqual([...html.matchAll(/data-animation-order="(\d+)"/g)].map(match => Number(match[1])), [1, 2]);
+});
+test("Animationsvalidierung meldet Eigenschaften, Struktur, Ziele und Ketten mit Korrekturhilfe", async () => {
+  const markdown = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\n-->\n## Fehler\n<!-- animation: appear; trigger: after-previous -->\nText\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n## Fehler\n<!-- animation: unbekannt; trigger: timer; delay: 3s -->\nText\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n## Fehler\n<!-- animation: appear; color: red -->\nText\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n## Fehler\n<!-- animation: highlight; color: pink -->\nText\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n## Fehler\n<!-- animation: trigger: click -->\nText\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n## Fehler\n<!-- animation: appear; trigger: click -->\n<!-- animation:end -->\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n<!-- animation: appear; trigger: click -->\n## Titel\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\n-->\n## Code\n<!-- animation: appear; trigger: click -->\n```js\nconsole.log('x')\n```\n<!-- animation:end -->",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 2\n-->\n## Spalten\n<!-- animation: appear; trigger: click -->\nLinks\n<!-- column -->\n<!-- animation:end -->\nRechts",
+    "<!-- slide\ntype: image\nlayout: media\n-->\n## Medium\n<!-- animation: appear; trigger: click -->\n![Bild](assets/fehlt.svg)\n<!-- animation:end -->"
+  ].join("\n\n---\n\n");
+  const result = await validateMarkdown(markdown);
+  for (const expected of [
+    "after-previous", "Unbekannte Animationseigenschaft", "effect \"unbekannt\"", "trigger \"timer\"",
+    "color ist nur", "Highlight-Farbe", "\"effect\" fehlt", "Animationsbereich ist leer",
+    "keinen offenen Animationsbereich", "Überschriften können nicht animiert", "Code- oder Tabellenblock",
+    "Spaltengrenze", "Medienkomponente"
+  ]) assert.ok(result.errors.some(error => error.includes(expected)), `Fehlende Meldung: ${expected}\n${result.errors.join("\n")}`);
+});
+test("Animationsdirektiven in Code, Notizen, Codex-Kommentaren und eingebettetem HTML bleiben unangetastet", () => {
+  const raw = `<!-- slide
+type: content
+-->
+## Ignorieren
+\`\`\`md
+<!-- animation: appear; trigger: click -->
+\`\`\`
+<div><!-- animation: appear; trigger: click --></div>
+<!-- notes
+<!-- animation: appear; trigger: click -->
+-->
+<!-- codex
+<!-- animation: appear; trigger: click -->
+-->`;
+  const structure = parseSlideContent(raw, 2);
+  assert.equal(structure.animations.length, 0);
+  assert.equal(structure.animationProblems.length, 0);
+  const html = buildHtml(presentationData(["<!-- slide\ntype: title\n-->\n# Test", raw]));
+  assert.match(html, /&lt;!-- animation: appear; trigger: click --&gt;/);
+  assert.match(html, /<div><!-- animation: appear; trigger: click --><\/div>/);
+  assert.doesNotMatch(html, /class="animation-group/);
+});
+test("Verschachtelte Animationsdirektiven und ungültige globale Dauer werden abgelehnt", async () => {
+  const markdown = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\n-->\n## Verschachtelt\n> Text\n> <!-- animation: appear; trigger: click -->\n> Mehr"
+  ].join("\n\n---\n\n");
+  const result = await validateMarkdown(markdown, "{}", {}, "title: Test\nlearningField: Test\ntopic: Phase 3\nstatus: draft\nanimations:\n  durationMs: 99\n");
+  assert.ok(result.errors.some(error => error.includes("verschachtelt")));
+  assert.ok(result.errors.some(error => error.includes("animations.durationMs")));
 });
 test("Medienparser erkennt nur eigenständige Direktiven und Bilder auf oberster Ebene", () => {
   const content = parseMediaContent(`## Medium

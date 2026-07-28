@@ -1,0 +1,14 @@
+title: Phase 3 – Abnahme
+subtitle: Einfache Animationen aus Markdown
+learningField: Technische Abnahme
+topic: Animationen
+description: Repräsentative Positivfälle für die Abnahme von Phase 3
+tags: [abnahme, animationen, fragmente]
+status: draft
+animations:
+  durationMs: 350
+sources:
+  enabled: true
+  generateSlides: true
+  showImageAttribution: true
+  showSlideReferences: true

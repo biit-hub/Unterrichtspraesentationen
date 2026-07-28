@@ -27,7 +27,7 @@
   font-family: var(--slide-font);
   font-size: var(--slide-content-size-default);
 }
-.reveal .slides > section {
+.reveal .slides section[data-slide-number] {
   box-sizing: border-box;
   height: 100%;
   padding: 0;

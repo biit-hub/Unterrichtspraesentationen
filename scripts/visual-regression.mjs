@@ -6,7 +6,7 @@ import { startServer } from "./render-validation.mjs";
 
 const dir = resolvePresentation(parseArgs().path || "presentations/beispiel-lernfeld/cybersecurity");
 const { out } = await build(dir);
-const qa = path.join(ROOT, "dist", "qa", "phase-1");
+const qa = path.join(ROOT, "dist", "qa", "phase-2a");
 await fs.rm(qa, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
 await fs.mkdir(qa, { recursive: true });
 
@@ -21,16 +21,42 @@ const productServer = await startServer(out);
 const referenceServer = await startServer(qa);
 const browser = await chromium.launch({ headless: true });
 try {
-  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     const suffix = `${viewport.width}x${viewport.height}`;
     const product = await browser.newPage({ viewport });
     await product.goto(productServer.url, { waitUntil: "load" });
+    await product.waitForFunction(() => window.Reveal?.isReady?.());
     await product.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+    await product.evaluate(() => window.PresentationFit?.run());
+    await product.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+    await product.addStyleTag({ content: ".reveal .slides section { transition: none !important; }" });
+    await product.evaluate(() => {
+      window.Reveal.configure({ transition: "none", backgroundTransition: "none" });
+      window.Reveal.getSlides().forEach(slide => slide.dataset.transition = "none");
+    });
     await product.screenshot({ path: path.join(qa, `product-${suffix}.png`) });
+    await product.evaluate(() => {
+      window.Reveal.slide(4);
+      if (window.innerWidth <= 700) window.Reveal.getSlides()[4]?.scrollIntoView({ block: "center" });
+    });
+    await product.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+    await product.waitForTimeout(100);
+    await product.screenshot({ path: path.join(qa, `product-columns-${suffix}.png`) });
+    await product.evaluate(() => {
+      window.Reveal.slide(3);
+      if (window.innerWidth <= 700) window.Reveal.getSlides()[3]?.scrollIntoView({ block: "center" });
+    });
+    await product.waitForFunction(() => document.documentElement.dataset.fitReady === "true");
+    await product.waitForTimeout(100);
+    await product.screenshot({ path: path.join(qa, `product-callout-${suffix}.png`) });
     const reference = await browser.newPage({ viewport });
     await reference.goto(`${referenceServer.url}reference.html`, { waitUntil: "load" });
     await reference.locator(".mock-slide").screenshot({ path: path.join(qa, `reference-${suffix}.png`) });
-    await product.evaluate(() => window.Reveal.slide(5));
+    await product.evaluate(() => {
+      window.Reveal.slide(5);
+      if (window.innerWidth <= 700) window.Reveal.getSlides()[5]?.scrollIntoView({ block: "center" });
+    });
+    await product.waitForTimeout(100);
     await product.screenshot({ path: path.join(qa, `product-assignment-${suffix}.png`) });
     await reference.locator('[data-slide="4"]').click();
     await reference.locator(".mock-slide").screenshot({ path: path.join(qa, `reference-assignment-${suffix}.png`) });

@@ -2,6 +2,53 @@
   align-content: center;
   text-align: left;
 }
+.layout-columns .slide-content {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.slide-columns {
+  align-items: stretch;
+  display: grid;
+  gap: var(--column-gap, 32px);
+  grid-template-columns: var(--column-template);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.slide-column {
+  align-content: start;
+  box-sizing: border-box;
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.slide-column > :first-child { margin-top: 0; }
+.slide-column > :last-child { margin-bottom: 0; }
+.slide-column img {
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  width: auto;
+}
+.column-type-image {
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+}
+.column-type-image > p:has(img) {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+.column-type-image > p:has(img) img {
+  max-height: 100%;
+  object-fit: contain;
+}
 .slide-type-title .slide-shell,
 .slide-type-section .slide-shell {
   grid-template-rows: var(--slide-header-height) minmax(0, 1fr) var(--slide-footer-height) var(--slide-progress-height);
@@ -59,6 +106,8 @@
 }
 .slide-type-image .slide-content { text-align: center; }
 .slide-type-image .slide-content > h2 { text-align: left; }
+.slide-type-image.layout-columns .slide-column { text-align: left; }
+.slide-type-image.layout-columns .column-type-image { text-align: center; }
 .slide-type-code .slide-content { --slide-content-size-default: 26px; }
 .slide-type-info .slide-content { border-left: 12px solid var(--slide-focus); }
 .image-attribution,
@@ -86,6 +135,99 @@ details summary {
   cursor: pointer;
   font-weight: 500;
 }
+.callout {
+  --callout-accent: #2563a8;
+  --callout-background: #edf5fb;
+  --callout-border: #82acd0;
+  align-items: stretch;
+  background: var(--callout-background);
+  border: 2px solid var(--callout-border);
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: var(--slide-foreground);
+  display: grid;
+  gap: .62em;
+  grid-template-columns: 54px minmax(0, 1fr);
+  margin: calc(18px * var(--fit-density, 1)) 0;
+  padding: .62em .72em;
+  width: 100%;
+}
+.callout-icon {
+  align-items: center;
+  align-self: center;
+  background: var(--callout-accent);
+  border-radius: 50%;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+.callout-icon img {
+  height: 28px;
+  margin: 0;
+  width: 28px;
+}
+.callout-copy { min-width: 0; }
+.callout-title {
+  color: var(--callout-accent);
+  font-size: .78em;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: .24em;
+}
+.callout-body > :first-child { margin-top: 0; }
+.callout-body > :last-child { margin-bottom: 0; }
+.callout-body ul,
+.callout-body ol { margin-bottom: 0; }
+.callout-frage {
+  --callout-accent: #5145a6;
+  --callout-background: #f2f0fb;
+  --callout-border: #aaa2d7;
+}
+.callout-hinweis {
+  --callout-accent: #1d5f9a;
+  --callout-background: #edf5fb;
+  --callout-border: #8ab4d5;
+}
+.callout-warnung {
+  --callout-accent: #9a5708;
+  --callout-background: #fff7df;
+  --callout-border: #dfad4c;
+}
+.callout-falsch {
+  --callout-accent: #a12b2b;
+  --callout-background: #fdf0f0;
+  --callout-border: #d78b8b;
+}
+.callout-richtig {
+  --callout-accent: #226b42;
+  --callout-background: #eef8f1;
+  --callout-border: #86bd98;
+}
+.callout-compact {
+  gap: .42em;
+  grid-template-columns: 44px minmax(0, 1fr);
+  margin: calc(9px * var(--fit-density, 1)) 0;
+  padding: .36em .56em;
+}
+.callout-compact .callout-icon {
+  height: 34px;
+  width: 34px;
+}
+.callout-compact .callout-icon img {
+  height: 22px;
+  width: 22px;
+}
 @media (max-width: 700px) {
   :root { --slide-pad-x: 48px; }
+  .layout-columns .slide-content {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .slide-columns {
+    gap: min(var(--column-gap, 32px), 20px);
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(var(--column-count, 1), minmax(0, auto));
+    height: auto;
+  }
+  .slide-column { overflow: visible; }
 }

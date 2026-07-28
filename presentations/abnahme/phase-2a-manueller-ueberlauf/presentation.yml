@@ -1,0 +1,11 @@
+title: Phase 2A – Negativtest
+learningField: Technische Abnahme
+topic: Manueller contentSize-Überlauf
+description: Bewusst ungültiger Negativfall für die Browser-Überlaufprüfung
+tags: [abnahme, negativtest, ueberlauf]
+status: draft
+sources:
+  enabled: false
+  generateSlides: false
+  showImageAttribution: false
+  showSlideReferences: false

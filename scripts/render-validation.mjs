@@ -50,13 +50,17 @@ export async function validateRenderedOutput(out, options = {}) {
     });
     page.on("pageerror", error => consoleMessages.push({ type: "error", text: error.message }));
     await page.goto(url, { waitUntil: "load" });
+    await page.waitForFunction(() => window.Reveal?.isReady?.(), null, { timeout: 15000 });
     await page.waitForFunction(() => document.documentElement.dataset.fitReady === "true", null, { timeout: 15000 });
-    const total = await page.locator(".slides > section").count();
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.PresentationFit?.run());
+    await page.waitForFunction(() => document.documentElement.dataset.fitReady === "true", null, { timeout: 15000 });
+    const total = await page.evaluate(() => window.Reveal?.getSlides()?.length ?? document.querySelectorAll(".slides > section").length);
     const slides = [];
     for (let index = 0; index < total; index++) {
       await page.evaluate(i => window.Reveal.slide(i), index);
-      slides.push(await page.evaluate(() => {
-        const slide = document.querySelector(".slides > section.present");
+      slides.push(await page.evaluate(targetIndex => {
+        const slide = window.Reveal?.getSlides()?.[targetIndex] || document.querySelectorAll(".slides > section")[targetIndex];
         const content = slide?.querySelector(".slide-content");
         const title = content?.querySelector(":scope > h1, :scope > h2, :scope > h3");
         const footer = slide?.querySelector(".slide-footer");
@@ -64,6 +68,28 @@ export async function validateRenderedOutput(out, options = {}) {
         const contentRect = content?.getBoundingClientRect();
         const footerRect = footer?.getBoundingClientRect();
         const controlsRect = controls?.getBoundingClientRect();
+        const columns = Array.from(slide?.querySelectorAll(".slide-column") || []).map(column => {
+          const rect = column.getBoundingClientRect();
+          const images = Array.from(column.querySelectorAll("img")).map(image => {
+            const imageRect = image.getBoundingClientRect();
+            return {
+              naturalRatio: image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 0,
+              renderedRatio: imageRect.height ? imageRect.width / imageRect.height : 0
+            };
+          });
+          return {
+            index: Number(column.dataset.columnIndex),
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+            scrollWidth: column.scrollWidth,
+            scrollHeight: column.scrollHeight,
+            overflow: column.scrollHeight > column.clientHeight + 1 || column.scrollWidth > column.clientWidth + 1,
+            textAlign: getComputedStyle(column).textAlign,
+            images
+          };
+        });
         return {
         number: Number(slide.dataset.slideNumber),
         title: title?.textContent?.trim() || "",
@@ -72,20 +98,28 @@ export async function validateRenderedOutput(out, options = {}) {
         effectiveContentSize: Number(slide.dataset.effectiveContentSize),
         originalTitleSize: Number(slide.dataset.originalTitleSize),
         effectiveTitleSize: Number(slide.dataset.effectiveTitleSize),
+        manualContentSize: slide.dataset.manualContentSize === "true",
         contentOverflow: content ? content.scrollHeight > content.clientHeight + 1 || content.scrollWidth > content.clientWidth + 1 : false,
         contentHeight: content?.clientHeight || 0,
         contentScrollHeight: content?.scrollHeight || 0,
+        columns,
+        overflowColumns: columns.filter(column => column.overflow).map(column => column.index),
+        columnsStacked: columns.length > 1 && columns.every((column, index) =>
+          index === 0 || (Math.abs(column.left - columns[0].left) <= 2 && column.top > columns[index - 1].top)
+        ),
+        rawDirectiveVisible: Boolean(slide && /<!--\s*column\s*-->|\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)(?:\|[^\]]+)?\]/i.test(slide.textContent || "")),
         titleTop: title?.getBoundingClientRect().top || 0,
         footerOverlap: Boolean(contentRect && footerRect && contentRect.bottom > footerRect.top + 1),
         navigationFooterOverlap: Boolean(controlsRect && footerRect &&
           controlsRect.left < footerRect.right && controlsRect.right > footerRect.left &&
           controlsRect.top < footerRect.bottom && controlsRect.bottom > footerRect.top)
       };
-      }));
+      }, index));
     }
     const adjusted = slides.filter(slide => slide.status === "adjusted");
-    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.footerOverlap || slide.navigationFooterOverlap);
-    return { slides, adjusted, overflow, consoleMessages };
+    const overflow = slides.filter(slide => slide.status === "overflow" || slide.contentOverflow || slide.overflowColumns.length || slide.footerOverlap || slide.navigationFooterOverlap);
+    const rawDirectives = slides.filter(slide => slide.rawDirectiveVisible);
+    return { slides, adjusted, overflow, rawDirectives, consoleMessages };
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));
@@ -100,11 +134,16 @@ export function reportRenderedValidation(result) {
     console.warn(`WARNUNG: Folie ${slide.number} „${slide.title}“ automatisch angepasst: ${changes.join(", ")}.`);
   }
   if (result.overflow.length) {
-    const messages = result.overflow.map(slide =>
-      `Folie ${slide.number} „${slide.title}“ passt nicht in den Inhaltsbereich (${slide.contentScrollHeight}px benötigt, ${slide.contentHeight}px verfügbar). Inhalt aufteilen oder Fit-Einstellungen bewusst anpassen.`
-    );
+    const messages = result.overflow.map(slide => {
+      const correction = slide.manualContentSize
+        ? `contentSize ist manuell auf ${slide.effectiveContentSize} px gesetzt. Entferne contentSize, verkleinere den Wert bewusst oder teile den Inhalt auf.`
+        : "Teile den Inhalt auf oder passe Spaltenbreiten beziehungsweise Fit-Untergrenzen bewusst an.";
+      return `Folie ${slide.number} „${slide.title}“ passt nicht in den Inhaltsbereich (${slide.contentScrollHeight}px benötigt, ${slide.contentHeight}px verfügbar${slide.overflowColumns.length ? `; überlaufende Spalten: ${slide.overflowColumns.join(", ")}` : ""}). ${correction}`;
+    });
     throw new Error(`VISUELLE ÜBERLAUFPRÜFUNG FEHLGESCHLAGEN:\n${messages.join("\n")}`);
   }
+  if (result.rawDirectives.length)
+    throw new Error(`RENDERINGPRÜFUNG FEHLGESCHLAGEN:\n${result.rawDirectives.map(slide => `Folie ${slide.number} zeigt eine unverarbeitete Spalten- oder Hinweisboxdirektive.`).join("\n")}`);
   const browserErrors = result.consoleMessages.filter(message => message.type === "error");
   if (browserErrors.length)
     throw new Error(`BROWSERPRÜFUNG FEHLGESCHLAGEN:\n${browserErrors.map(message => message.text).join("\n")}`);

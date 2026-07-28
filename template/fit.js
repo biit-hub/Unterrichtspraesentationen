@@ -25,6 +25,7 @@
   function fitOne(slide) {
     const content = slide.querySelector(".slide-content");
     const title = titleOf(slide);
+    const columns = Array.from(slide.querySelectorAll(".slide-column"));
     if (!content) return null;
 
     const isCode = slide.classList.contains("slide-type-code");
@@ -47,8 +48,16 @@
     let titleSize = originalTitle;
     let adjusted = false;
 
-    const measure = () => overflows(content) || Boolean(title && title.scrollWidth > title.clientWidth + TOLERANCE);
-    if (fitMode === "auto") {
+    const overflowState = () => ({
+      content: overflows(content),
+      title: Boolean(title && title.scrollWidth > title.clientWidth + TOLERANCE),
+      columns: columns.map((column, index) => overflows(column) ? index + 1 : null).filter(Boolean)
+    });
+    const measure = () => {
+      const state = overflowState();
+      return state.content || state.title || state.columns.length > 0;
+    };
+    if (fitMode === "auto" && !manualContent) {
       while (measure() && !manualContent && contentSize > minContent) {
         contentSize -= 1;
         slide.style.setProperty("--slide-content-size", px(contentSize));
@@ -69,18 +78,23 @@
     }
 
     const overflow = measure();
+    const finalOverflow = overflowState();
     slide.dataset.effectiveContentSize = String(contentSize);
     slide.dataset.effectiveTitleSize = String(titleSize);
+    slide.dataset.overflowColumns = finalOverflow.columns.join(",");
     slide.dataset.fitStatus = overflow ? "overflow" : adjusted ? "adjusted" : "unchanged";
     slide.dataset.fitReady = "true";
 
     const heading = title?.textContent?.trim() || `Folie ${slide.dataset.slideNumber}`;
     const number = slide.dataset.slideNumber || "?";
     if (overflow) {
+      const location = finalOverflow.columns.length
+        ? `; betroffen: ${finalOverflow.columns.map(index => `Spalte ${index}`).join(", ")}`
+        : "";
       const detail = manualContent
-        ? `läuft bei der manuell gesetzten Inhaltsschrift von ${contentSize} px über`
+        ? `läuft mit dem manuell gesetzten contentSize von ${contentSize} px über`
         : `passt selbst bei ${contentSize} px nicht in den verfügbaren Inhaltsbereich`;
-      console.error(`Fehler: Folie ${number} „${heading}“ ${detail}. Empfehlung: Inhalt auf mehrere Folien aufteilen oder eine kleinere manuelle Schrift wählen.`);
+      console.error(`Fehler: Folie ${number} „${heading}“ ${detail}${location}. Empfehlung: Inhalt auf mehrere Folien aufteilen, Spaltenbreiten anpassen oder die manuelle Schriftgrösse entfernen.`);
     } else if (adjusted) {
       const changes = [];
       if (contentSize !== originalContent) changes.push(`Inhaltsschrift: ${originalContent} px → ${contentSize} px`);
@@ -105,7 +119,7 @@
     if (running) { pending = true; return; }
     running = true;
     document.documentElement.dataset.fitReady = "false";
-    const slides = Array.from(document.querySelectorAll(".slides > section"));
+    const slides = Array.from(window.Reveal?.getSlides?.() || document.querySelectorAll(".slides section[data-slide-number]"));
     await waitForAssets(document);
     slides.forEach(slide => slide.classList.add("fit-measuring"));
     slides.forEach(fitOne);

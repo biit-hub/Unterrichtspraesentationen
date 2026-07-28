@@ -53,7 +53,8 @@ $$n^l$$
 - [fragment] Jedes zusätzliche Zeichen multipliziert den Suchraum.
 - [fragment] Wiederverwendung macht selbst starke Passwörter riskant.
 
-Die Länge beeinflusst den möglichen Suchraum. [@bsi-passwoerter]
+> [!HINWEIS|compact]
+> Die Länge beeinflusst den möglichen Suchraum. [@bsi-passwoerter]
 
 ---
 
@@ -61,9 +62,22 @@ Die Länge beeinflusst den möglichen Suchraum. [@bsi-passwoerter]
 type: image
 category: content
 section: Angriff
+layout: columns
+columns: 2
+columnWidths: [38, 62]
+columnGap: 32
+columnTypes: [text, image]
 -->
 
 ## Ein vereinfachter Angriff
+
+- Ein Angriff prüft sehr viele mögliche Zeichenfolgen.
+- Ein längeres Passwort vergrössert den Suchraum stark.
+
+> [!FRAGE] Kurze Denkpause
+> Welche Änderung vergrössert den Suchraum am stärksten?
+
+<!-- column -->
 
 ![Ein Schlüssel vor einem Raster möglicher Zeichen](assets/passwort-suchraum.svg)
 

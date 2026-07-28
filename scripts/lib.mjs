@@ -8,6 +8,16 @@ export const ROOT = path.resolve(import.meta.dirname, "..");
 export const STATUSES = ["draft", "review", "published", "archived"];
 export const TYPES = ["title", "section", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"];
 export const CATEGORIES = ["content", "learning-goals", "assignment", "info", "theory"];
+export const LAYOUTS = ["top", "center", "columns"];
+export const COLUMN_TYPES = ["text", "image", "mixed"];
+export const CALLOUT_TYPES = {
+  FRAGE: { title: "Frage", icon: "question" },
+  HINWEIS: { title: "Hinweis", icon: "information" },
+  WARNUNG: { title: "Warnung", icon: "warning" },
+  FALSCH: { title: "Falsch", icon: "cross" },
+  RICHTIG: { title: "Richtig", icon: "check" }
+};
+export const CALLOUT_MODIFIERS = ["compact"];
 export const SOURCE_TYPES = ["website", "book", "article", "image", "video", "documentation", "own", "ai-generated"];
 export const FIT_DEFAULTS = {
   titleSize: 46, contentSize: 32, minTitleSize: 34, minContentSize: 24,
@@ -81,6 +91,69 @@ export function parseSlide(raw, index) {
     meta: { ...metadata, type, category: metadata.category || defaultCategory, layout: metadata.layout || defaultLayout, fit: metadata.fit || "auto" } };
 }
 export function parseSlides(markdown) { return splitSlides(markdown).map(parseSlide); }
+function extractNotes(raw) {
+  return [...raw.matchAll(/<!--\s*notes\s*\r?\n([\s\S]*?)-->/gi)].map(match => match[1].trim()).join("\n");
+}
+function cleanSlideMarkdown(raw) {
+  return raw
+    .replace(/<!--\s*(?:slide|codex)\b[\s\S]*?-->/gi, "")
+    .replace(/<!--\s*notes\b[\s\S]*?-->/gi, "");
+}
+function isColumnMarker(token) {
+  return token.type === "html" && /^<!--\s*column\s*-->$/i.test(token.raw.trim());
+}
+function calloutHeader(token) {
+  if (token.type !== "blockquote") return null;
+  const [firstLine = "", ...bodyLines] = String(token.text || "").split(/\r?\n/);
+  const match = firstLine.match(/^\s*\[!([^|\]\s]+)(?:\|([^\]]+))?\](?:\s+(.*))?\s*$/);
+  if (!match) return null;
+  const type = match[1].toUpperCase();
+  const modifiers = match[2] ? match[2].split(",").map(value => value.trim().toLowerCase()).filter(Boolean) : [];
+  return { type, modifiers, title: match[3]?.trim() || "", body: bodyLines.join("\n").trim() };
+}
+function walkTokens(tokens, visit, parents = []) {
+  for (const token of tokens) {
+    visit(token, parents);
+    if (token.tokens) walkTokens(token.tokens, visit, [...parents, token]);
+    if (token.items) for (const item of token.items) if (item.tokens) walkTokens(item.tokens, visit, [...parents, token, item]);
+  }
+}
+export function parseSlideContent(raw) {
+  const markdown = cleanSlideMarkdown(raw);
+  const tokens = marked.lexer(markdown, { gfm: true });
+  const columns = [[]];
+  for (const token of tokens) {
+    if (isColumnMarker(token)) columns.push([]);
+    else columns.at(-1).push(token);
+  }
+  const callouts = [];
+  walkTokens(tokens, (token, parents) => {
+    const header = calloutHeader(token);
+    if (!header) return;
+    callouts.push({
+      ...header,
+      nested: parents.some(parent => parent.type === "blockquote" && calloutHeader(parent))
+    });
+  });
+  return {
+    markdown,
+    notes: extractNotes(raw),
+    tokens,
+    columns,
+    markerCount: columns.length - 1,
+    callouts
+  };
+}
+function columnFacts(tokens) {
+  let images = 0;
+  let textLength = 0;
+  walkTokens(tokens, token => {
+    if (token.type === "image") images += 1;
+    if (token.type === "text" && !token.tokens && typeof token.text === "string")
+      textLength += token.text.replace(/<[^>]+>/g, "").trim().length;
+  });
+  return { images, textLength };
+}
 function refsIn(text) {
   const refs = [];
   for (const match of text.matchAll(/\[@([a-z0-9-]+(?:\s*;\s*@[a-z0-9-]+)*)\]/gi))
@@ -116,8 +189,75 @@ export async function validate(dir) {
     if (s.metadataError) errors.push(`slides.md, Folie ${s.index}: Ungültige Metadaten: ${s.metadataError}`);
     if (!TYPES.includes(s.meta.type)) errors.push(`slides.md, Folie ${s.index}: Unbekannter type "${s.meta.type}".`);
     if (!CATEGORIES.includes(s.meta.category)) errors.push(`slides.md, Folie ${s.index}: Unbekannte category "${s.meta.category}".`);
-    if (!["top", "center"].includes(s.meta.layout)) errors.push(`slides.md, Folie ${s.index}: layout muss "top" oder "center" sein.`);
+    if (!LAYOUTS.includes(s.meta.layout)) errors.push(`Fehler in Folie ${s.index}: layout "${s.meta.layout}" ist unbekannt. Verwende "top", "center" oder "columns".`);
     if (!["auto", "off"].includes(s.meta.fit)) errors.push(`slides.md, Folie ${s.index}: fit muss "auto" oder "off" sein.`);
+    const structure = parseSlideContent(s.raw);
+    s.content = structure;
+    const usesColumns = s.meta.layout === "columns";
+    if (!usesColumns && structure.markerCount)
+      errors.push(`Fehler in Folie ${s.index}: ${structure.markerCount} Spaltenmarker gefunden, layout ist jedoch "${s.meta.layout}". Setze "layout: columns" mit gültigem "columns"-Wert oder entferne <!-- column -->.`);
+    if (usesColumns) {
+      if (!Number.isInteger(s.meta.columns) || s.meta.columns < 2 || s.meta.columns > 4)
+        errors.push(`Fehler in Folie ${s.index}: columns muss eine ganze Zahl von 2 bis 4 sein. Ergänze zum Beispiel "columns: 2".`);
+      if (Number.isInteger(s.meta.columns) && structure.markerCount !== s.meta.columns - 1)
+        errors.push(`Fehler in Folie ${s.index}: columns ist ${s.meta.columns}, aber es wurden ${structure.markerCount} Spaltenmarker gefunden. Verwende exakt ${s.meta.columns - 1} Marker <!-- column -->.`);
+      if (s.meta.columns === 4)
+        warnings.push(`Warnung in Folie ${s.index}: columns ist 4. Pro Spalte steht wenig Platz zur Verfügung; halte Text und Bilder besonders kompakt.`);
+      if (s.meta.columnWidths !== undefined) {
+        if (!Array.isArray(s.meta.columnWidths))
+          errors.push(`Fehler in Folie ${s.index}: columnWidths muss eine YAML-Liste positiver Zahlen sein, zum Beispiel [65, 35].`);
+        else {
+          if (Number.isInteger(s.meta.columns) && s.meta.columnWidths.length !== s.meta.columns)
+            errors.push(`Fehler in Folie ${s.index}: columnWidths enthält ${s.meta.columnWidths.length} Werte, columns ist jedoch ${s.meta.columns}. Ergänze oder entferne Breiten, sodass die Anzahl übereinstimmt und die Summe 100 ergibt.`);
+          if (s.meta.columnWidths.some(value => !Number.isFinite(value) || value <= 0))
+            errors.push(`Fehler in Folie ${s.index}: columnWidths darf nur positive Zahlen enthalten. Korrigiere alle Breiten und stelle sicher, dass ihre Summe 100 ergibt.`);
+          else {
+            const sum = s.meta.columnWidths.reduce((total, value) => total + Number(value), 0);
+            if (Math.abs(sum - 100) > 0.01)
+              errors.push(`Fehler in Folie ${s.index}: columnWidths ergibt ${sum} statt 100. Passe die Breiten so an, dass ihre Summe 100 beträgt.`);
+          }
+        }
+      }
+      if (s.meta.columnGap !== undefined && (!Number.isInteger(s.meta.columnGap) || s.meta.columnGap < 0 || s.meta.columnGap > 96))
+        errors.push(`Fehler in Folie ${s.index}: columnGap muss eine ganze Pixelzahl von 0 bis 96 sein. Verwende zum Beispiel "columnGap: 32".`);
+      if (s.meta.columnTypes !== undefined) {
+        if (!Array.isArray(s.meta.columnTypes))
+          errors.push(`Fehler in Folie ${s.index}: columnTypes muss eine YAML-Liste sein. Erlaubt sind "text", "image" und "mixed".`);
+        else {
+          if (Number.isInteger(s.meta.columns) && s.meta.columnTypes.length !== s.meta.columns)
+            errors.push(`Fehler in Folie ${s.index}: columnTypes enthält ${s.meta.columnTypes.length} Werte, columns ist jedoch ${s.meta.columns}. Gib genau einen Typ pro Spalte an.`);
+          const unknown = s.meta.columnTypes.filter(value => !COLUMN_TYPES.includes(String(value).toLowerCase()));
+          if (unknown.length)
+            errors.push(`Fehler in Folie ${s.index}: columnTypes enthält unbekannte Werte (${unknown.join(", ")}). Erlaubt sind "text", "image" und "mixed".`);
+        }
+      }
+      if (Number.isInteger(s.meta.columns) && structure.columns.length === s.meta.columns) {
+        const types = Array.isArray(s.meta.columnTypes) && s.meta.columnTypes.length === s.meta.columns
+          ? s.meta.columnTypes.map(value => String(value).toLowerCase())
+          : Array(s.meta.columns).fill("mixed");
+        structure.columns.forEach((tokens, columnIndex) => {
+          const facts = columnFacts(tokens);
+          const type = types[columnIndex];
+          if (type === "text" && facts.images)
+            warnings.push(`Warnung in Folie ${s.index}, columnTypes Spalte ${columnIndex + 1}: Eine "text"-Spalte enthält ${facts.images} Bild(er). Verwende "mixed"/"image" oder entferne das Bild.`);
+          if (type === "image" && (facts.images > 1 || facts.textLength > 280))
+            warnings.push(`Warnung in Folie ${s.index}, columnTypes Spalte ${columnIndex + 1}: Die "image"-Spalte enthält ${facts.images} Bilder oder umfangreichen Text. Reduziere den Inhalt oder verwende "mixed".`);
+        });
+      }
+    } else {
+      for (const property of ["columns", "columnWidths", "columnGap", "columnTypes"])
+        if (s.meta[property] !== undefined)
+          errors.push(`Fehler in Folie ${s.index}: "${property}" ist nur mit "layout: columns" erlaubt. Ergänze das Spaltenlayout oder entferne die Eigenschaft.`);
+    }
+    for (const callout of structure.callouts) {
+      if (!CALLOUT_TYPES[callout.type])
+        errors.push(`Fehler in Folie ${s.index}: Hinweisboxtyp "${callout.type}" ist unbekannt. Verwende FRAGE, HINWEIS, WARNUNG, FALSCH oder RICHTIG.`);
+      const unknownModifiers = callout.modifiers.filter(modifier => !CALLOUT_MODIFIERS.includes(modifier));
+      if (unknownModifiers.length)
+        errors.push(`Fehler in Folie ${s.index}: Hinweisbox-Modifikator "${unknownModifiers.join(", ")}" ist unbekannt. Erlaubt ist nur "compact".`);
+      if (callout.nested)
+        errors.push(`Fehler in Folie ${s.index}: Verschachtelte Hinweisboxen werden nicht unterstützt. Beende die äussere Box und setze die zweite Hinweisbox danach.`);
+    }
     for (const field of ["titleSize", "contentSize", "minTitleSize", "minContentSize"]) {
       if (s.meta[field] !== undefined && (!Number.isFinite(Number(s.meta[field])) || Number(s.meta[field]) <= 0))
         errors.push(`slides.md, Folie ${s.index}: "${field}" muss eine positive Pixelzahl ohne Einheit sein.`);
@@ -169,22 +309,74 @@ export function formatSource(s) {
 function escapeHtml(x) { return String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function escapeAttr(x) { return escapeHtml(x).replace(/'/g, "&#39;"); }
 function iconName(category) { return CATEGORIES.includes(category) ? category : "content"; }
-function renderMarkdown(text, numbers, sources, config) {
-  let cleaned = text.replace(/<!--\s*(?:slide|codex)\b[\s\S]*?-->/gi, "");
-  const notes = [...cleaned.matchAll(/<!--\s*notes\s*\r?\n([\s\S]*?)-->/gi)].map(m => m[1].trim()).join("\n");
-  cleaned = cleaned.replace(/<!--\s*notes\b[\s\S]*?-->/gi, "");
-  cleaned = cleaned.replace(/<!--\s*image-source:\s*([a-z0-9-]+)\s*-->/gi, (_, key) => {
+function prepareMarkdown(text, numbers, sources, config) {
+  let cleaned = cleanSlideMarkdown(text);
+  cleaned = cleaned.replace(/^([ \t]*(?:>[ \t]*)?)<!--\s*image-source:\s*([a-z0-9-]+)\s*-->[ \t]*$/gim, (_, prefix, key) => {
     if (!config.sources.showImageAttribution) return "";
     const s = sources[key], n = numbers[key]; if (!s) return "";
-    return `\n<small class="image-attribution">Quelle: ${escapeHtml(s.shortAuthor || s.author)}, ${escapeHtml(s.year || "o. J.")} <a href="#/quellen-${n}">[${n}]</a></small>\n`;
+    return `${prefix}<small class="image-attribution">Quelle: ${escapeHtml(s.shortAuthor || s.author)}, ${escapeHtml(s.year || "o. J.")} <a href="#/quellen-${n}">[${n}]</a></small>`;
   });
   cleaned = cleaned.replace(/\[@([a-z0-9-]+(?:\s*;\s*@[a-z0-9-]+)*)\]/gi, (_, group) => {
     const ns = group.split(/\s*;\s*@/).map(k => numbers[k]);
     return `<a class="citation" href="#/quellen-${ns[0]}" aria-label="Quelle ${ns.join(", ")}">[${ns.join(", ")}]</a>`;
   });
   cleaned = cleaned.replace(/^(\s*)-\s+\[fragment\]\s+(.+)$/gim, '$1- <span class="fragment">$2</span>');
-  const html = marked.parse(cleaned, { gfm: true });
-  return { html, notes };
+  return cleaned;
+}
+function transformCallouts(tokens) {
+  const transformed = tokens.map(token => {
+    const header = calloutHeader(token);
+    if (header && CALLOUT_TYPES[header.type] && header.modifiers.every(modifier => CALLOUT_MODIFIERS.includes(modifier))) {
+      const definition = CALLOUT_TYPES[header.type];
+      const bodyTokens = transformCallouts(marked.lexer(header.body, { gfm: true }));
+      const bodyHtml = marked.parser(bodyTokens, { gfm: true });
+      const titleHtml = marked.parseInline(header.title || definition.title, { gfm: true });
+      const compact = header.modifiers.includes("compact") ? " callout-compact" : "";
+      const typeClass = header.type.toLowerCase();
+      const html = `<aside class="callout callout-${typeClass}${compact}" aria-label="${escapeAttr(header.title || definition.title)}"><span class="callout-icon" aria-hidden="true"><img src="theme/icons/callout-${definition.icon}.svg" alt=""></span><div class="callout-copy"><div class="callout-title">${titleHtml}</div><div class="callout-body">${bodyHtml}</div></div></aside>`;
+      return { type: "html", raw: html, text: html, block: true };
+    }
+    if (token.tokens) token.tokens = transformCallouts(token.tokens);
+    if (token.items) for (const item of token.items) if (item.tokens) item.tokens = transformCallouts(item.tokens);
+    return token;
+  });
+  transformed.links = tokens.links;
+  return transformed;
+}
+function renderTokenGroup(tokens) {
+  return marked.parser(transformCallouts(tokens), { gfm: true });
+}
+function splitColumnTokens(tokens) {
+  const columns = [[]];
+  for (const token of tokens) {
+    if (isColumnMarker(token)) columns.push([]);
+    else columns.at(-1).push(token);
+  }
+  columns.links = tokens.links;
+  return columns;
+}
+function renderMarkdown(text, numbers, sources, config, meta) {
+  const cleaned = prepareMarkdown(text, numbers, sources, config);
+  const tokens = marked.lexer(cleaned, { gfm: true });
+  const notes = extractNotes(text);
+  if (meta.layout !== "columns") return { html: renderTokenGroup(tokens), notes };
+
+  const columns = splitColumnTokens(tokens);
+  const firstHeading = columns[0].findIndex(token => token.type === "heading" && token.depth <= 3);
+  let headingHtml = "";
+  if (firstHeading >= 0) {
+    headingHtml = renderTokenGroup([columns[0][firstHeading]]);
+    columns[0] = columns[0].filter((_, index) => index !== firstHeading);
+  }
+  const count = Number(meta.columns);
+  const widths = Array.isArray(meta.columnWidths) ? meta.columnWidths.map(Number) : Array(count).fill(1);
+  const types = Array.isArray(meta.columnTypes) ? meta.columnTypes.map(value => String(value).toLowerCase()) : Array(count).fill("mixed");
+  const gap = meta.columnGap ?? 32;
+  const columnHtml = columns.map((column, index) =>
+    `<div class="slide-column column-type-${types[index] || "mixed"}" data-column-index="${index + 1}">${renderTokenGroup(column)}</div>`
+  ).join("");
+  const grid = `<div class="slide-columns" style="--column-template:${widths.map(width => `${width}fr`).join(" ")};--column-gap:${gap}px;--column-count:${count}">${columnHtml}</div>`;
+  return { html: `${headingHtml}${grid}`, notes };
 }
 export function buildHtml(data, builtAt = new Date()) {
   const { config: c, slides, refs, sources } = data;
@@ -192,8 +384,8 @@ export function buildHtml(data, builtAt = new Date()) {
   const sourcePages = c.sources.enabled && c.sources.generateSlides && refs.order.length ? Math.ceil(refs.order.length / 6) : 0;
   const totalSlides = slides.length + sourcePages;
   const sections = slides.map(s => {
-    const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c);
     const m = s.meta, titleLike = ["title", "section"].includes(m.type);
+    const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c, m);
     const labels = [["duration", "Dauer"], ["socialForm", "Sozialform"], ["submission", "Abgabe"], ["materials", "Hilfsmittel"]]
       .filter(([k]) => m[k]).map(([k, label]) => `<span><strong>${label}:</strong> ${escapeHtml(m[k])}</span>`).join("");
     const contentHtml = labels

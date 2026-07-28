@@ -32,4 +32,4 @@ Globale Standards in `config/defaults.yml`: `author`, `language`, `theme.name`, 
 
 Autor, Sprache, reveal.js-Version, Standarddesign, Seitenverhältnis, Ausgabepfad, Pages-Adresse und Aktualisierungsdatum müssen nicht lokal gepflegt werden. Das Datum wird beim Build ausschließlich im Output berechnet. Häufige Fehler sind ein fehlendes Pflichtfeld, falsche Einrückung oder ein unbekannter Status; die Validierung nennt Datei, Feld und Korrektur.
 
-Die Einstellungen `fit`, `titleSize`, `contentSize`, `minTitleSize` und `minContentSize` gehören nicht in `presentation.yml`, sondern in den Metadatenblock der jeweiligen Folie. Damit bleiben bewusste Ausnahmen lokal und die zentralen lesbaren Standards verbindlich.
+Die Einstellungen `fit`, `titleSize`, `contentSize`, `minTitleSize`, `minContentSize`, `layout`, `columns`, `columnWidths`, `columnGap` und `columnTypes` gehören nicht in `presentation.yml`, sondern in den Metadatenblock der jeweiligen Folie. Damit bleiben bewusste Ausnahmen lokal und die zentralen lesbaren Standards verbindlich.

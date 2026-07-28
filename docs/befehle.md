@@ -19,3 +19,5 @@ Ein Einzel-Build verändert ausschließlich `dist/<lernfeld>/<thema>/` und setzt
 ```powershell
 npx playwright install chromium
 ```
+
+`presentation:visual-check` erzeugt Vergleichsbilder für 1920×1080, 1280×720 und 390×844 unter `dist/qa/phase-2a/`. Der Hochformat-Viewport prüft insbesondere, ob Spalten unterhalb von 700 px gestapelt werden.

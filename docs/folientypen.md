@@ -1,6 +1,6 @@
 # Folientypen
 
-`type` bestimmt Aufbau/Layout, `category` ausschließlich Icon und Kategorietext. Eine explizite Kategorie überschreibt den Standard.
+`type` bestimmt die semantische Rolle, `category` ausschliesslich Icon und Kategorietext, `layout` die Anordnung des Inhalts. Eine explizite Kategorie überschreibt den Standard. `layout: columns` ist kein Folientyp und kann mit allen bestehenden Typen und Kategorien kombiniert werden.
 
 | Typ | Zweck | Standardkategorie | Layout | Didaktischer Einsatz |
 |---|---|---|---|---|
@@ -151,3 +151,5 @@ Für `title`/`section` möglichst wenig Text verwenden. Inhalts- und Theorieblö
 | Labels | mindestens 16 px | 16 px |
 
 `title` und `section` bleiben mit `layout: center` vertikal zentriert. Alle normalen Folien verwenden `layout: top`; ihre Titel beginnen unabhängig von der effektiven Inhaltsschrift an derselben oberen Position.
+
+Für zwei bis vier Spalten kann der typabhängige Layoutstandard pro Folie mit `layout: columns` überschrieben werden. Syntax, Breiten, Spaltentypen und Responsive-Verhalten beschreibt [Spaltenlayout](spaltenlayout.md).

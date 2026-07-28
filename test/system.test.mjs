@@ -3,7 +3,30 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { parseSlide, splitSlides, collectReferences, outputPath, buildHtml, validate, build, ROOT } from "../scripts/lib.mjs";
+import { parseSlide, parseSlideContent, splitSlides, collectReferences, outputPath, buildHtml, validate, build, ROOT } from "../scripts/lib.mjs";
+
+function presentationData(rawSlides, sources = {}) {
+  const slides = rawSlides.map((raw, index) => parseSlide(raw, index));
+  const refs = collectReferences(slides);
+  return {
+    config: {
+      title: "Test", language: "de-CH", learningField: "Test", topic: "Bausteine",
+      theme: { transition: "none" },
+      sources: { enabled: true, generateSlides: false, showImageAttribution: true, showSlideReferences: true }
+    },
+    slides, refs, sources
+  };
+}
+
+async function validateMarkdown(markdown, sources = "{}\n") {
+  const dir = path.join(ROOT, "presentations", "test-temp", `phase-2a-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+  await fs.mkdir(path.join(dir, "assets"), { recursive: true });
+  await fs.writeFile(path.join(dir, "presentation.yml"), "title: Test\nlearningField: Test\ntopic: Phase 2A\nstatus: draft\n");
+  await fs.writeFile(path.join(dir, "slides.md"), markdown);
+  await fs.writeFile(path.join(dir, "sources.yml"), sources);
+  try { return await validate(dir); }
+  finally { await fs.rm(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 }); }
+}
 
 test("Folientrennung ignoriert Trennlinien in Code", () => {
   const slides = splitSlides("# A\n\n---\n\n# B");
@@ -24,6 +47,68 @@ test("Fit-Metadaten und semantische Slide-Shell werden gerendert", () => {
   assert.match(html,/data-fit="off"/);
   assert.match(html,/data-title-size="40"/);
   assert.match(html,/data-content-size="27"/);
+});
+test("Spalten werden strukturiert gerendert und Standardbreiten bleiben verhältnisbasiert", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: theory\nlayout: columns\ncolumns: 2\n-->\n## Zwei Spalten\nLinks\n<!-- column -->\nRechts",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 2\ncolumnWidths: [65, 35]\ncolumnGap: 24\ncolumnTypes: [text, image]\n-->\n## Ungleich\nText\n<!-- column -->\n![Bild](data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='100'%3E%3C/svg%3E)",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 3\n-->\n## Drei\nA\n<!-- column -->\nB\n<!-- column -->\nC"
+  ]));
+  assert.match(html, /class="slide-type-theory layout-columns/);
+  assert.match(html, /--column-template:1fr 1fr;--column-gap:32px;--column-count:2/);
+  assert.match(html, /--column-template:65fr 35fr;--column-gap:24px;--column-count:2/);
+  assert.match(html, /column-type-text/);
+  assert.match(html, /column-type-image/);
+  assert.match(html, /--column-template:1fr 1fr 1fr/);
+  assert.equal((html.match(/<!--\s*column\s*-->/gi) || []).length, 0);
+});
+test("Spaltenmarker werden nur auf oberster Markdown-Ebene erkannt", () => {
+  const content = parseSlideContent("## Marker\n\n```md\n<!-- column -->\n```\n\n<!-- notes\n<!-- column -->\n-->\n\n<!-- codex\n<!-- column -->\n-->\n\n<!-- column -->\nZwei");
+  assert.equal(content.markerCount, 1);
+  assert.equal(content.columns.length, 2);
+  assert.match(content.columns[0].map(token => token.raw).join(""), /```md/);
+});
+test("Alle Hinweisboxen, Titel, compact und Markdown werden semantisch gerendert", () => {
+  const boxes = [
+    "> [!FRAGE]\n> Warum?",
+    "> [!HINWEIS] Eigener **Titel**\n> Text mit [Link](https://example.org), `Code` und [@quelle].\n>\n> - Eins\n> - Zwei\n>\n> ![Miniatur](data:image/png;base64,AA==)\n> <!-- image-source: quelle -->",
+    "> [!WARNUNG|compact]\n> Vorsicht.",
+    "> [!FALSCH]\n> Nicht so.",
+    "> [!RICHTIG]\n> So ist es richtig."
+  ].join("\n\n");
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    `<!-- slide\ntype: content\n-->\n## Boxen\n${boxes}\n\n<div class="hint">Bestehender Hinweis</div>`
+  ], { quelle: { type: "own", title: "Quelle", author: "Autor" } }));
+  for (const type of ["frage", "hinweis", "warnung", "falsch", "richtig"]) assert.match(html, new RegExp(`callout-${type}`));
+  assert.match(html, /callout-compact/);
+  for (const title of ["Frage", "Warnung", "Falsch", "Richtig"]) assert.match(html, new RegExp(`callout-title\">${title}<`));
+  assert.match(html, /<strong>Titel<\/strong>/);
+  assert.match(html, /class="citation"/);
+  assert.match(html, /class="image-attribution"/);
+  const hintStart = html.indexOf("callout-hinweis");
+  assert.ok(html.indexOf("image-attribution", hintStart) < html.indexOf("</aside>", hintStart));
+  assert.match(html, /<ul>/);
+  assert.match(html, /class="hint">Bestehender Hinweis/);
+  assert.doesNotMatch(html, /\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)/);
+});
+test("Spalten- und Hinweisboxvalidierung meldet Eigenschaften mit Korrekturhilfe", async () => {
+  const markdown = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\n-->\n## Marker\n<!-- column -->\nText",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 4\ncolumnWidths: [60, 20]\ncolumnGap: 97\ncolumnTypes: [text, video, mixed]\n-->\n## Fehler\n![Bild](data:image/png;base64,AA==)\n<!-- column -->\nB",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 2\ncolumnWidths: [60, 39]\n-->\n## Summe\nA\n<!-- column -->\nB",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 5\n-->\n## Zu viele\nA\n<!-- column -->\nB\n<!-- column -->\nC\n<!-- column -->\nD\n<!-- column -->\nE",
+    "<!-- slide\ntype: content\nlayout: columns\ncolumns: 2\ncolumnTypes: [text, mixed]\n-->\n## Warnung\n![Bild](data:image/png;base64,AA==)\n<!-- column -->\nB",
+    "<!-- slide\ntype: content\n-->\n## Boxen\n> [!UNBEKANNT]\n> Text\n\n> [!HINWEIS|gross]\n> Text\n\n> [!HINWEIS]\n> Aussen\n> > [!FRAGE]\n> > Innen"
+  ].join("\n\n---\n\n");
+  const result = await validateMarkdown(markdown);
+  for (const property of ["layout", "columns muss", "columnWidths", "columnGap", "columnTypes", "Hinweisboxtyp", "Hinweisbox-Modifikator", "Verschachtelte Hinweisboxen"])
+    assert.ok(result.errors.some(error => error.includes(property)), `Fehlende Meldung für ${property}`);
+  assert.ok(result.errors.every(error => !error.includes("Folie") || /Folie \d+/.test(error)));
+  assert.ok(result.warnings.some(warning => warning.includes("columns ist 4")));
+  assert.ok(result.warnings.some(warning => warning.includes('"text"-Spalte')));
 });
 test("Quellen erhalten stabile Nummern", () => {
   const refs = collectReferences([{index:1,raw:"A [@zwei] [@eins; @zwei]",meta:{}},{index:2,raw:"[@eins]",meta:{}}]);

@@ -43,7 +43,42 @@ Erstelle eine lokale Simulation. Keine Daten speichern oder übertragen.
 -->
 ```
 
-Slide- und Codex-Kommentare werden entfernt. Notes werden unsichtbare reveal.js-Referentennotizen. `type` steuert Aufbau/Layout, `category` Icon und Beschriftung.
+Slide- und Codex-Kommentare werden entfernt. Notes werden unsichtbare reveal.js-Referentennotizen. `type` beschreibt den semantischen Folientyp, `category` Icon und Beschriftung, `layout` die Inhaltsanordnung.
+
+## Spalten und Hinweisboxen
+
+`layout: columns` ergänzt bestehende Folientypen um zwei bis vier Spalten. Die Metadaten `columns`, `columnWidths`, `columnGap` und `columnTypes` sowie kopierbare Beispiele sind unter [Spaltenlayout](spaltenlayout.md) dokumentiert.
+
+```markdown
+<!-- slide
+type: theory
+category: theory
+layout: columns
+columns: 2
+columnWidths: [65, 35]
+columnTypes: [text, image]
+-->
+
+## Zwei Perspektiven
+
+Text der ersten Spalte.
+
+<!-- column -->
+
+![Illustration](assets/bild.svg)
+```
+
+Semantische Hinweisboxen verwenden Blockquote-Syntax:
+
+```markdown
+> [!FRAGE] Diskutiert zu zweit
+> Welche Ursache könnt ihr beeinflussen?
+
+> [!HINWEIS|compact]
+> Schutzbrille tragen.
+```
+
+Alle fünf Typen, Markdown innerhalb der Box und Fehlerregeln stehen unter [Hinweisboxen](hinweisboxen.md).
 
 ## Schriftgrössen und automatische Anpassung
 

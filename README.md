@@ -31,12 +31,16 @@ npx playwright install chromium
 
 Automatisch angepasste Folien werden mit ursprünglicher und effektiver Schriftgrösse gemeldet. Inhalt darf nicht durch Footer oder Navigation verdeckt werden.
 
+Folien unterstützen zusätzlich zwei bis vier responsive Spalten (`layout: columns`) sowie semantische Markdown-Hinweisboxen für Fragen, Hinweise, Warnungen, falsches und richtiges Verhalten. Beide Bausteine sind in Parser, Auto-Fit, Validierung, Browserprüfung und Moodle-Export integriert.
+
 ## Dokumentation
 
 - [Erste Präsentation](docs/erste-praesentation.md)
 - [Markdown-Syntax](docs/markdown-syntax.md)
 - [presentation.yml](docs/presentation-yml.md)
 - [Folientypen](docs/folientypen.md)
+- [Spaltenlayout](docs/spaltenlayout.md)
+- [Hinweisboxen](docs/hinweisboxen.md)
 - [Interaktionen](docs/interaktionen.md)
 - [Quellen](docs/quellen.md)
 - [Befehle](docs/befehle.md)

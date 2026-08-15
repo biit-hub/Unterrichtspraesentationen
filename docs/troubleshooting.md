@@ -32,6 +32,9 @@
 - **Hinweisbox unbekannt:** Nur `FRAGE`, `HINWEIS`, `WARNUNG`, `FALSCH` und `RICHTIG` sowie optional `compact` verwenden.
 - **Hinweisbox verschachtelt:** Äussere Box beenden und die zweite Box danach beginnen.
 - **Chromium fehlt:** Einmal `npx playwright install chromium` ausführen.
-- **Vorschau-Port belegt:** `npm run presentation:dev -- --path "…" --port 4174`.
+- **Port der Präsentationsvorschau belegt:** Einen freien Port wählen, zum Beispiel `npm run presentation:dev -- --path "…" --port 4180`.
+- **Port des Markdown-Editors belegt:** In PowerShell einen freien Port setzen: `$env:EDITOR_PORT=4181; npm run editor`.
+- **Editor kann nicht in die geöffnete Datei zurückschreiben:** Einen Chromium-basierten Browser verwenden oder die von **Speichern** heruntergeladene Markdown-Datei am gewünschten Ort ablegen.
+- **Lokales Bild erscheint im Editor nur als Platzhalter:** Beim Import einer einzelnen Markdown-Datei erhält der Browser keinen Zugriff auf benachbarte Assets. Der verbindliche Build prüft und rendert lokale Medien vollständig.
 - **Moodle zeigt nur Dateien:** ZIP entpacken und `index.html` als Hauptdatei festlegen.
 - **Änderung nicht sichtbar:** Browser neu laden; bei Bedarf Dev-Server neu starten.

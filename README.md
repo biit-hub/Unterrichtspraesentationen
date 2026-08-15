@@ -21,6 +21,16 @@ npm run presentation:moodle -- --path "presentations/beispiel-lernfeld/cybersecu
 npm run presentation:build-all
 ```
 
+## Markdown-Editor
+
+Der lokale Split-View-Editor zeigt Raw-Markdown und eine folienweise Live-Vorschau nebeneinander. Er versteht die projektspezifischen Kommentare und bietet Autocomplete für Folien-Metadaten sowie einfügbare Bausteine für Hinweisboxen, Spalten, Notizen, Animationen, Medien und weitere Folienelemente.
+
+```powershell
+npm run editor
+```
+
+Danach `http://127.0.0.1:4174` öffnen. Bedienung, Tastenkürzel und Einschränkungen stehen in der [Editor-Dokumentation](editor/README.md).
+
 Inhalt wird in `slides.md`, Konfiguration in `presentation.yml`, Quellen in `sources.yml` und lokale Medien in `assets/` bearbeitet. `dist/` ist generiert und wird nie manuell geändert. Ein Einzel-Build erneuert nur seinen eigenen Output und sein Build-Datum; `build-all` erneuert alle berücksichtigten Präsentationen.
 
 Produktions-Build, Validierung und Moodle-Export führen eine echte Browserprüfung mit Playwright aus. Sie warten auf Schriften und Bilder, passen überfüllte Folien innerhalb lesbarer Mindestgrössen an und brechen bei verbleibendem Überlauf ab. Nach der Installation muss Chromium einmalig verfügbar gemacht werden:
@@ -50,3 +60,4 @@ Folien unterstützen zusätzlich responsive Spalten (`layout: columns`), semanti
 - [Moodle-Export](docs/moodle-export.md)
 - [GitHub Pages](docs/github-pages.md)
 - [Fehlerbehebung](docs/troubleshooting.md)
+- [Präsentations-Markdown-Editor](editor/README.md)

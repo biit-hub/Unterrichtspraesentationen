@@ -19,8 +19,11 @@
 
   <main class="workspace">
     <section class="pane editor-pane" aria-labelledby="editor-title">
-      <div class="pane-header"><div><span class="eyebrow">Quelle</span><h1 id="editor-title">Markdown (Raw)</h1></div><span id="position" class="status-chip">Zeile 1 · Spalte 1</span></div>
-      <textarea id="editor" spellcheck="false" aria-label="Markdown bearbeiten"></textarea>
+      <div class="pane-header"><div><span class="eyebrow">Quelle</span><h1 id="editor-title">Markdown (Raw)</h1></div><div class="editor-actions"><button id="helper-button" class="icon-button" type="button" aria-expanded="false">+ Baustein</button><span id="position" class="status-chip">Zeile 1 · Spalte 1</span></div></div>
+      <div class="editor-stage">
+        <textarea id="editor" spellcheck="false" aria-label="Markdown bearbeiten" aria-autocomplete="list" aria-controls="autocomplete"></textarea>
+        <div id="autocomplete" class="autocomplete" role="listbox" aria-label="Vorschläge" hidden></div>
+      </div>
       <footer class="pane-footer"><span id="document-stats">0 Wörter · 0 Folien</span><span id="save-state">Nicht gespeichert</span></footer>
     </section>
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Präsentations-Markdown-Editor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">M↓</span><div><strong>Präsentations-Editor</strong><small id="file-name">Unbenannt.md</small></div></div>
+    <div class="toolbar" role="toolbar" aria-label="Dateiaktionen">
+      <button id="new-button" class="button button-quiet" type="button">Neu</button>
+      <button id="open-button" class="button" type="button">Markdown öffnen</button>
+      <button id="save-button" class="button button-primary" type="button">Speichern</button>
+      <input id="file-input" type="file" accept=".md,.markdown,text/markdown,text/plain" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="pane editor-pane" aria-labelledby="editor-title">
+      <div class="pane-header"><div><span class="eyebrow">Quelle</span><h1 id="editor-title">Markdown (Raw)</h1></div><div class="editor-actions"><button id="helper-button" class="icon-button" type="button" aria-expanded="false">+ Baustein</button><span id="position" class="status-chip">Zeile 1 · Spalte 1</span></div></div>
+      <div class="editor-stage">
+        <textarea id="editor" spellcheck="false" aria-label="Markdown bearbeiten" aria-autocomplete="list" aria-controls="autocomplete"></textarea>
+        <div id="autocomplete" class="autocomplete" role="listbox" aria-label="Vorschläge" hidden></div>
+      </div>
+      <footer class="pane-footer"><span id="document-stats">0 Wörter · 0 Folien</span><span id="save-state">Nicht gespeichert</span></footer>
+    </section>
+
+    <div id="divider" class="divider" role="separator" aria-orientation="vertical" aria-label="Bereiche skalieren" tabindex="0"></div>
+
+    <section class="pane preview-pane" aria-labelledby="preview-title">
+      <div class="pane-header"><div><span class="eyebrow">Darstellung</span><h1 id="preview-title">Live-Vorschau</h1></div><div class="preview-actions"><button id="comments-button" class="icon-button is-active" type="button" aria-pressed="true">Kommentare</button><button id="fullscreen-button" class="icon-button" type="button">Fokus</button></div></div>
+      <div id="preview" class="preview" aria-live="polite"></div>
+      <footer class="pane-footer"><span id="comment-stats">0 Kommentare</span><span>Vorschau wird lokal erzeugt</span></footer>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

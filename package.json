@@ -6,6 +6,7 @@
   "engines": { "node": ">=22 <25" },
   "scripts": {
     "test": "node --test --test-isolation=none",
+    "editor": "node editor/server.mjs",
     "presentation:create": "node scripts/create-presentation.mjs",
     "presentation:validate": "node scripts/validate-presentation.mjs",
     "presentation:build": "node scripts/build-presentation.mjs",

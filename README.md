@@ -41,7 +41,7 @@ npx playwright install chromium
 
 Automatisch angepasste Folien werden mit ursprünglicher und effektiver Schriftgrösse gemeldet. Inhalt darf nicht durch Footer oder Navigation verdeckt werden.
 
-Folien unterstützen zusätzlich responsive Spalten (`layout: columns`), semantische Markdown-Hinweisboxen, lokale Einzelmedien (`layout: media`), einfache Markdown-Animationen und ausdrücklich freigeschaltete externe Medien mit Click-to-load. Die fünf Effekte `appear`, `disappear`, `highlight`, `dim` und `grow` können per Klick, beim Folieneintritt oder nach der vorherigen Animation ausgelöst werden. Alle Bausteine sind in Parser, Auto-Fit, Validierung, Browserprüfung und Moodle-Export integriert.
+Folien unterstützen zusätzlich automatische Inhaltsverzeichnisse (`type: table-of-contents`), responsive Spalten (`layout: columns`), semantische Markdown-Hinweisboxen, lokale Einzelmedien (`layout: media`), einfache Markdown-Animationen und ausdrücklich freigeschaltete externe Medien mit Click-to-load. Die fünf Effekte `appear`, `disappear`, `highlight`, `dim` und `grow` können per Klick, beim Folieneintritt oder nach der vorherigen Animation ausgelöst werden; vollständige Markdown-Tabellen lassen sich als eine Gruppe animieren. Alle Bausteine sind in Parser, Auto-Fit, Validierung, Browserprüfung und Moodle-Export integriert.
 
 ## Dokumentation
 

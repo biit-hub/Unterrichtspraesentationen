@@ -45,6 +45,39 @@ Erstelle eine lokale Simulation. Keine Daten speichern oder übertragen.
 
 Slide- und Codex-Kommentare werden entfernt. Notes werden unsichtbare reveal.js-Referentennotizen. `type` beschreibt den semantischen Folientyp, `category` Icon und Beschriftung, `layout` die Inhaltsanordnung.
 
+## Automatisches Inhaltsverzeichnis
+
+Der Folientyp `table-of-contents` erzeugt die Übersicht beim Build automatisch:
+
+```markdown
+<!-- slide
+type: table-of-contents
+section: Übersicht
+-->
+
+## Inhaltsverzeichnis
+```
+
+Kapitel stammen aus Folien mit `type: section`. Darunter erscheinen eingerückt die Folientitel bis zur nächsten Abschnittsfolie. Direkt aufeinanderfolgende identische Folientitel werden einmal angezeigt. Die Übersicht enthält keine Foliennummern; Kapitel und Folientitel sind intern mit ihren Folien verlinkt.
+
+## Überschriften und Fettdruck
+
+Der sichtbare Folientitel verwendet normalerweise `##`. Unterabschnitte innerhalb derselben Folie verwenden `###` und erhalten automatisch eine kleinere Schrift, eine Akzentlinie und zusätzlichen Abstand zum vorherigen Inhaltsblock:
+
+```markdown
+## Besondere Situationen
+
+### Ätzende Flüssigkeit
+
+- Sofort mit Wasser spülen
+
+### Elektrischer Strom
+
+- Zuerst den Strom ausschalten
+```
+
+Fettdruck wird mit zwei Sternchen geschrieben: `**wichtiger Text**`. Das Präsentationstheme stellt diese Auszeichnung mit einem sichtbaren Schriftgewicht dar.
+
 ## Spalten und Hinweisboxen
 
 `layout: columns` ergänzt bestehende Folientypen um zwei bis vier Spalten. Die Metadaten `columns`, `columnWidths`, `columnGap` und `columnTypes` sowie kopierbare Beispiele sind unter [Spaltenlayout](spaltenlayout.md) dokumentiert.
@@ -117,7 +150,7 @@ Dieser Absatz erscheint beim nächsten Klick.
 <!-- animation:end -->
 ```
 
-Die Kurzform lautet `<!-- animation: appear; trigger: click -->`. Unterstützt werden `appear`, `disappear`, `highlight`, `dim` und `grow` sowie `click`, `immediate` und `after-previous`. Einzelne Listenpunkte, ganze Listen, Absätze, Bilder, Hinweisboxen und Inhalte innerhalb einer Spalte können animiert werden. Syntax, automatische Ketten, Reset, Fokus, Reduced Motion, Druck und Einschränkungen beschreibt [Animationen aus Markdown](animationen.md).
+Die Kurzform lautet `<!-- animation: appear; trigger: click -->`. Unterstützt werden `appear`, `disappear`, `highlight`, `dim` und `grow` sowie `click`, `immediate` und `after-previous`. Einzelne Listenpunkte, ganze Listen, Absätze, vollständige Markdown-Tabellen, Bilder, Hinweisboxen und Inhalte innerhalb einer Spalte können animiert werden. Bei Tabellen stehen die Direktiven vor und nach der vollständigen Tabelle; einzelne Zeilen, Spalten oder Zellen werden nicht separat animiert. Syntax, automatische Ketten, Reset, Fokus, Reduced Motion, Druck und Einschränkungen beschreibt [Animationen aus Markdown](animationen.md).
 
 ## Schriftgrössen und automatische Anpassung
 

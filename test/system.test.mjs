@@ -133,8 +133,8 @@ test("Markdown-Fettschrift bleibt nach dem Reveal-Reset sichtbar", async () => {
 });
 test("H3-Unterüberschriften erhalten eine kleinere Hierarchie und eigenen Abschnittsabstand", async () => {
   const css = await fs.readFile(path.join(ROOT, "template", "theme", "presentation.css"), "utf8");
-  assert.match(css, /\.slide-content > h3:not\(:first-child\)\s*\{[\s\S]*?font-size:\s*1\.05em;[\s\S]*?margin:\s*calc\(30px/);
-  assert.match(css, /\.slide-content > h3:not\(:first-child\)\s*\{[\s\S]*?border-left:/);
+  assert.match(css, /\.slide-content > h3:not\(:first-child\),\s*\.slide-column > h3\s*\{[\s\S]*?font-size:\s*1\.05em;[\s\S]*?margin:\s*calc\(30px/);
+  assert.match(css, /\.slide-column > h3\s*\{[\s\S]*?border-left:/);
   assert.match(css, /\.slide-content > h2 \+ h3:not\(:first-child\)/);
 });
 test("Animationsparser vereinheitlicht mehrzeilige und kompakte Direktiven", () => {

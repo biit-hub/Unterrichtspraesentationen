@@ -103,7 +103,25 @@ type: content
 - Grundsätzlich nicht bewegen oder transportieren
 - Ausnahme: akute Gefahr
 ### Elektrischer Strom
-- Zuerst den Strom ausschalten`
+- Zuerst den Strom ausschalten`,
+    `<!-- slide
+type: content
+layout: columns
+columns: 2
+columnWidths: [65, 35]
+columnTypes: [text, image]
+-->
+## Bewusstlose Person
+Reagiert die verletzte Person nicht:
+1. Atmung überprüfen
+2. Rettungsdienst alarmieren
+
+### Weitere Massnahmen
+
+- Nichts zu trinken geben
+- Vor Witterung schützen
+<!-- column -->
+![Schematische Darstellung](assets/passwort-suchraum.svg)`
   ]);
   await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   await fs.mkdir(out, { recursive: true });
@@ -113,6 +131,7 @@ type: content
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
       const result = await validateRenderedOutput(out, { viewport });
       assert.notEqual(result.slides[1].status, "overflow", `${viewport.width}x${viewport.height}: ${JSON.stringify(result.slides[1])}`);
+      assert.notEqual(result.slides[2].status, "overflow", `${viewport.width}x${viewport.height}: ${JSON.stringify(result.slides[2])}`);
     }
     const { chromium } = await import("playwright");
     const { server, url } = await startServer(out);
@@ -135,6 +154,21 @@ type: content
       assert.ok(hierarchy.subheadingSizes.every(size => size < hierarchy.titleSize));
       assert.ok(hierarchy.borders.every(width => width > 0));
       assert.ok(hierarchy.gaps.every(gap => gap >= 10), JSON.stringify(hierarchy));
+
+      await page.evaluate(() => window.Reveal.slide(2));
+      const columnHierarchy = await page.locator(".present .slide-content").evaluate(content => {
+        const title = content.querySelector(":scope > h2");
+        const subheading = content.querySelector(":scope .slide-column > h3");
+        return {
+          titleSize: Number.parseFloat(getComputedStyle(title).fontSize),
+          subheadingSize: Number.parseFloat(getComputedStyle(subheading).fontSize),
+          border: Number.parseFloat(getComputedStyle(subheading).borderLeftWidth),
+          gap: subheading.getBoundingClientRect().top - subheading.previousElementSibling.getBoundingClientRect().bottom
+        };
+      });
+      assert.ok(columnHierarchy.subheadingSize < columnHierarchy.titleSize);
+      assert.ok(columnHierarchy.border > 0);
+      assert.ok(columnHierarchy.gap >= 10, JSON.stringify(columnHierarchy));
     } finally {
       await browser.close();
       await new Promise(resolve => server.close(resolve));

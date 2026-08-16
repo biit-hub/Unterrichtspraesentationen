@@ -142,7 +142,8 @@
   overflow-wrap: anywhere;
   text-transform: none;
 }
-.slide-content > h3:not(:first-child) {
+.slide-content > h3:not(:first-child),
+.slide-column > h3 {
   border-left: .14em solid var(--slide-progress);
   color: var(--slide-heading);
   font-size: 1.05em;

@@ -48,11 +48,8 @@ section: Sicherheit am Arbeitsplatz
 - In der Schweiz ereignen sich jährlich 250’000 Arbeitsunfälle [@suva-vereinheitlichung]
 - Das Risiko für Lernende ist fast doppelt so hoch wie bei erfahrenen Arbeitern [@suva-unfallrisiko-lernende]
 
-
-<div class="hint" style="margin-top: 1.5em;">
-    <div>❓<span style="font-weight: 700;">Frage</span>❓</div>
-  <div style="margin-top: 0.3em;">Warum ist das Risiko für Lernende höher?</div>
-</div>
+> [!FRAGE]
+> Warum ist das Risiko für Lernende höher?
 
 ---
 
@@ -78,32 +75,72 @@ section: Sicherheit am Arbeitsplatz
 
 ## Grund für Unfälle
 
-<div class="hint">
-    ⚠️ Unfälle sind “selten” Pech, sondern haben meist konkrete Ursachen
-</div>
+> [!FRAGE] 
+> Was können Gründe für Unfälle sein?
 
-- **Menschliche Faktoren:** 
+<br>
+<br>
+
+<!-- animation
+effect: appear
+trigger: click
+-->
+
+> [!WARNUNG] 
+> Unfälle sind “selten” Pech, sondern haben meist konkrete Ursachen
+
+<!-- animation:end -->
+
+---
+
+<!-- slide
+type: content
+category: content
+section: Sicherheit am Arbeitsplatz
+-->
+
+## Grund für Unfälle
+
+- **Menschliche Faktoren** 
     - Fehlende Erfahrung
     - falsche Risikoeinschätzung (besonders bei jungen Menschen)
     - Unachtsamkeit
     - Zeitdruck
     - die Gefahren der Routine
     - Schlafmangel
-- **Organisatorische Mängel:** 
+
+---
+
+<!-- slide
+type: content
+category: content
+section: Sicherheit am Arbeitsplatz
+-->
+
+## Grund für Unfälle
+
+- **Organisatorische Mängel** 
     - Unklare Instruktionen
     - Missachtung von Sicherheitsregeln
     - mangelhafte Wartung von Maschinen
-- **Substanzmissbrauch:**
+
+---
+
+<!-- slide
+type: content
+category: content
+section: Sicherheit am Arbeitsplatz
+-->
+
+## Grund für Unfälle
+- **Substanzmissbrauch**
     - Alkohol
     - Drogen
     - starke Medikamente 
 
-<div class="hint">
-    <ul>
-    <li>⚠️ Substanzen beeinträchtigen die Reaktionszeit massiv</li>
-    <li>Bereits 0,3 ‰ Restalkohol **verdreifachen** das Unfallrisiko</li>
-    </ul>
-</div>
+> [!WARNUNG] Achtung
+> Substanzen beeinträchtigen die Reaktionszeit massiv
+> Bereits 0,3 ‰ Restalkohol **verdreifachen** das Unfallrisiko
 
 ---
 
@@ -131,7 +168,7 @@ type: section
 
 ## Verhalten im Notfall
 
-Falls doch mal etwas passiert...
+Falls doch einmal etwas passiert ...
 
 ---
 
@@ -140,13 +177,52 @@ type: content
 section: Verhalten im Notfall
 -->
 
+## Verhalten im Notfall
+
+Ein Notfall kann unerwartet auftreten. Deshalb ist es wichtig, vorbereitet zu sein.
+
+- Wo befindet sich das **Erste-Hilfe-Material**?
+- Welche **Notrufnummern** brauche ich?
+- Wer muss im Betrieb **informiert** werden?
+- Welche **Notfalleinrichtungen** gibt es?
+
+> [!HINWEIS]
+> Im Notfall ruhig bleiben und überlegt handeln.
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+layout: columns
+columns: 2
+columnWidths: [65, 35]
+-->
+
 ## Ampelschema
 
-- **Rot (Schauen):** Situation überblicken. Was ist geschehen? Wer ist betroffen?.
-- **Gelb (Denken):** Gefahren erkennen (z. B. Stromfluss unterbrechen, Selbstschutz beachten).
-- **Grün (Handeln):** Nothilfe leisten, Fachhilfe alarmieren
+- **Rot – Schauen**
+  - Was ist passiert?
+  - Wer ist betroffen?
+  - Welche Gefahren sind erkennbar?
 
-![Ampel](assets/ampelschema.png)
+- **Gelb – Denken**
+  - Besteht noch eine Gefahr?
+  - Wie kann ich mich selbst schützen?
+  - Was muss zuerst gesichert oder ausgeschaltet werden?
+
+- **Grün – Handeln**
+  - Gefahr beseitigen oder Unfallstelle sichern
+  - Nothilfe leisten
+  - Fachhilfe alarmieren
+
+> [!WARNUNG] Bei einem Unfall ist es...
+> ... nicht wichtig, wer an dem Unfall schuld ist.<br>
+> ... nicht hilfreich die Anwesenden zu belehren und zu erklären, was falsch gemacht wurde.
+
+<!-- column -->
+
+![Ampel](assets/050_ampelschema_low_0.13.png)
 <!-- image-source: own -->
 
 ---
@@ -156,51 +232,205 @@ type: content
 section: Verhalten im Notfall
 -->
 
-## Ampelschema 2
+## Alarmieren
 
-<div style="display: grid; grid-template-columns: 60% 40%; gap: 1.5em; align-items: center;">
+Im Notfall muss **schnell Hilfe organisiert** werden.
 
-  <div>
-    <ul>
-      <li><strong style="font-weight: 700 !important;">Rot (Schauen):</strong> Situation überblicken. Was ist geschehen? Wer ist betroffen?</li>
-      <li><strong style="font-weight: 700 !important;">Gelb (Denken):</strong> Gefahren erkennen, zum Beispiel Stromfluss unterbrechen und Selbstschutz beachten.</li>
-      <li><strong style="font-weight: 700 !important;">Grün (Handeln):</strong> Nothilfe leisten und Fachhilfe alarmieren.</li>
-    </ul>
-  </div>
+<!-- animation
+effect: appear
+trigger: click
+-->
 
-  <div style="text-align: center;">
-    <img src="assets/ampelschema.png"
-         alt="Ampelschema"
-         style="width: 100%; max-height: 500px; object-fit: contain;">
-         <!-- image-source: own -->
-  </div>
+| Notfall | Nummer |
+| --- | ---: |
+| **Sanität** | **144** |
+| **Polizei** | **117** |
+| **Feuerwehr** | **118** |
+| **Luftrettung / Rega** | **1414** |
+| **Toxzentrum** | **145** |
+| **Internationaler Notruf** | **112** |
 
-</div>
+<!-- animation:end -->
 
+> [!HINWEIS]
+> Zusätzlich gelten die betrieblichen Notfallnummern und Meldewege.
 
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Notruf richtig absetzen
+
+> [!FRAGE]
+> Was muss bei einem Notruf erwähnt werden?
+
+<!-- animation
+effect: appear
+trigger: click
+-->
+
+1. **Wo?** – Ort des Notfalls
+2. **Wer?** – Name und Rückrufnummer
+3. **Was?** – Art des Notfalls
+4. **Wann?** – Zeitpunkt des Notfalls
+5. **Wie viele?** – Anzahl verletzter Personen
+6. **Weiteres?** – Weitere Gefahren oder wichtige Informationen
+
+> [!HINWEIS]
+> Ruhe bewahren und klar sprechen.
+
+<!-- animation:end -->
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Sonderfall Stromunfall
+
+Bei einem Unfall mit elektrischem Strom:
+
+1. **Zuerst den Strom ausschalten**
+2. Zustand der verletzten Person beurteilen
+3. Notwendige Hilfe organisieren
+4. Erste Hilfe leisten
+
+> [!WARNUNG]
+> Der Eigenschutz hat Priorität.  
+> Helfende dürfen sich nicht selbst in Gefahr bringen.
+
+<!-- animation
+effect: appear
+trigger: click
+-->
+
+> [!Frage]
+> Was mache ich, wenn die Person immer noch unter Strom steht?
+
+<!-- animation:end -->
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Verletzte Person beurteilen
+
+### Ist die Person ansprechbar?
+
+Folgende Punkte können abgeklärt werden:
+
+- Was ist passiert?
+- Wo und welche Schmerzen bestehen?
+- Gibt es Bewegungseinschränkungen?
+- Gibt es Gefühllosigkeit?
+- Bestehen bedrohliche Blutungen?
+- Wie ist die Atmung?
+
+> [!WARNUNG]
+> Bei fehlender oder abnormaler Atmung sofort nach dem **BLS-AED-Algorithmus** vorgehen.
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Bewusstlose Person
+
+Reagiert die verletzte Person nicht:
+
+1. **Atmung überprüfen**
+2. Bei normaler Atmung: **Bewusstlosenlagerung**
+3. **Rettungsdienst alarmieren**
+4. Person dauernd überwachen – insbesondere die Atmung
+
+### Weitere Massnahmen
+
+- Nichts zu trinken geben
+- Einengende Kleidung öffnen
+- Brille abnehmen
+- Vor Witterung schützen
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Besondere Situationen
+
+### Ätzende Flüssigkeit
+
+- Augen und Haut **sofort mit viel Wasser spülen**
+- **10–15 Minuten** spülen
+- Schnellstmöglich eine Ärztin oder einen Arzt aufsuchen
+
+### Verletzte Person bewegen?
+
+- Grundsätzlich **nicht bewegen oder transportieren**
+- Ausnahme: **akute Gefahr**
+
+### Elektrischer Strom
+
+- **Zuerst den Strom ausschalten**
 
 ---
 
 <!-- slide
 type: assignment
-section: Anwendung
-duration: 10 Minuten
-socialForm: Zweiergruppe
-submission: Moodle
+section: Verhalten im Notfall
+duration: 30 Minuten
+socialForm: Gruppenarbeit
+submission: Präsentation
 -->
 
-## Auftrag>
+## Unfallszenarien
 
-1. Bearbeitet …
-2. Vergleicht …
+Ihr erhaltet ein Unfallszenario aus dem Berufsalltag.
+
+Besprecht gemeinsam:
+
+1. **Was ist passiert?**
+2. **Welche Gefahren bestehen noch?**
+3. **Was müsst ihr zuerst tun?**
+4. **Wie könnt ihr der betroffenen Person helfen?**
+5. **Welche Hilfe muss alarmiert werden?**
+6. **Was dürft ihr auf keinen Fall tun?**
+7. **Wie hätte der Unfall verhindert werden können?**
+
+> [!HINWEIS]
+> Haltet eure wichtigsten Erkenntnisse auf dem Arbeitsblatt fest und stellt eure Lösung anschliessend kurz der Klasse vor.
 
 ---
 
 <!-- slide
-type: exit-ticket
-section: Abschluss
+type: assignment
+section: Verhalten im Notfall
+duration: 10 Minuten
+materials: Moodle
 -->
 
-## Exit-Ticket
+## Quiz: Verhalten im Notfall
 
-Notiere die wichtigste Erkenntnis.
+Löse den Test im Moodle zum Verhalten im Notfall.<br>
+Kurs: **LFB_MEM_SII**<br>
+Kapitel: **Arbeitssicherheit**<br>
+Aufgabe: **Quiz: Verhalten im Notfall**<br>
+
+> [!HINWEIS]
+> Das Ergebnis wird erst am Schluss angezeigt.
+> Du hast unendlich viele Versuche.
+> Du brauchst 8 Punkte um den Test erfolgreich abzuschliessen!
+
+---
+

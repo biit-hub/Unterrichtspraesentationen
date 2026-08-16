@@ -102,6 +102,10 @@ test("Alle Hinweisboxen, Titel, compact und Markdown werden semantisch gerendert
   assert.match(html, /class="hint">Bestehender Hinweis/);
   assert.doesNotMatch(html, /\[!(?:FRAGE|HINWEIS|WARNUNG|FALSCH|RICHTIG)/);
 });
+test("Markdown-Fettschrift bleibt nach dem Reveal-Reset sichtbar", async () => {
+  const css = await fs.readFile(path.join(ROOT, "template", "theme", "presentation.css"), "utf8");
+  assert.match(css, /\.reveal strong,\s*\.reveal b\s*\{\s*font-weight:\s*700;/);
+});
 test("Animationsparser vereinheitlicht mehrzeilige und kompakte Direktiven", () => {
   const multiline = parseAnimationDirective({
     type: "html",

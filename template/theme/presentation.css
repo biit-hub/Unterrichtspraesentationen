@@ -39,6 +39,10 @@
   font-family: var(--slide-font);
   font-size: var(--slide-content-size-default);
 }
+.reveal strong,
+.reveal b {
+  font-weight: 700;
+}
 .reveal .slides section[data-slide-number] {
   box-sizing: border-box;
   height: 100%;

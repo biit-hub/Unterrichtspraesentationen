@@ -1,6 +1,6 @@
 # Animationen aus Markdown
 
-Animationen werden als verständliche Kommentare um sichtbare Markdown-Blöcke gesetzt. Jeder Bereich ist genau eine logische Animationsgruppe. Folientitel, Header, Footer, Quellenverzeichnis, Codeblöcke, Tabellen, eigenes Roh-HTML und Medienkomponenten werden nicht animiert.
+Animationen werden als verständliche Kommentare um sichtbare Markdown-Blöcke gesetzt. Jeder Bereich ist genau eine logische Animationsgruppe. Folientitel, Header, Footer, Quellenverzeichnis, Codeblöcke, eigenes Roh-HTML und Medienkomponenten werden nicht animiert. Vollständige Markdown-Tabellen können als eine Gruppe animiert werden.
 
 ## Syntax
 
@@ -121,6 +121,21 @@ trigger: click
 
 Die Hinweisbox bleibt semantisch erhalten. Bilder und Quellenmarker können ebenfalls Teil einer Gruppe sein.
 
+## Tabelle
+
+Eine vollständige Markdown-Tabelle kann als eine Gruppe animiert werden:
+
+```markdown
+<!-- animation: appear; trigger: click -->
+| Notfall | Nummer |
+| --- | ---: |
+| Sanität | **144** |
+| Polizei | **117** |
+<!-- animation:end -->
+```
+
+Die Direktiven müssen ausserhalb der Tabelle stehen. Einzelne Zeilen, Spalten oder Zellen werden nicht separat animiert.
+
 ## Spalten
 
 Animationen bleiben immer in ihrer Spalte. Die Reihenfolge folgt der Lesereihenfolge: erste Spalte von oben nach unten, danach die zweite Spalte. Ein offener Bereich wird am `<!-- column -->`-Marker automatisch beendet.
@@ -150,4 +165,4 @@ Manuell geschriebenes HTML mit `fragment` sowie die ältere Schreibweise `- [fra
 
 ## Einschränkungen
 
-Nicht unterstützt werden frei definierbare Verzögerungen oder Einzeldauern, Timer, automatisch fortlaufende Präsentationen, Bewegungspfade, eigene CSS-Effekte, Folienübergänge, Animationen in Videos, Medienkomponenten von `layout: media`, einzelne Tabellenzellen, Codeblöcke oder Teile von Roh-HTML. Medienfolien selbst sowie Browser-Vollbild, Video, Poster und VTT bleiben unverändert funktionsfähig.
+Nicht unterstützt werden frei definierbare Verzögerungen oder Einzeldauern, Timer, automatisch fortlaufende Präsentationen, Bewegungspfade, eigene CSS-Effekte, Folienübergänge, Animationen in Videos, Medienkomponenten von `layout: media`, einzelne Tabellenzeilen, -spalten oder -zellen, Codeblöcke oder Teile von Roh-HTML. Medienfolien selbst sowie Browser-Vollbild, Video, Poster und VTT bleiben unverändert funktionsfähig.

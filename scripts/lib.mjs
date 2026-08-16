@@ -549,8 +549,8 @@ export async function validate(dir) {
       const targets = meaningfulAnimationTokens(group.tokens);
       if (targets.some(token => token.type === "heading"))
         errors.push(`Fehler in Folie ${s.index}: Folientitel und Überschriften können nicht animiert werden. Setze die Animationsdirektive hinter die Überschrift.`);
-      if (targets.some(token => ["code", "table"].includes(token.type)))
-        errors.push(`Fehler in Folie ${s.index}: Animationsgruppe ${group.id} enthält einen nicht unterstützten Code- oder Tabellenblock. Animieren Sie stattdessen einen vollständigen Absatz, eine Liste, ein Bild oder eine Hinweisbox.`);
+      if (targets.some(token => token.type === "code"))
+        errors.push(`Fehler in Folie ${s.index}: Animationsgruppe ${group.id} enthält einen nicht unterstützten Codeblock. Animieren Sie stattdessen einen vollständigen Absatz, eine Liste, eine Tabelle, ein Bild oder eine Hinweisbox.`);
       if (targets.some(token => token.type === "html" && !/^(?:\s*<!--[\s\S]*?-->\s*)+$/.test(String(token.raw || ""))))
         errors.push(`Fehler in Folie ${s.index}: Animationsgruppe ${group.id} enthält eigenes Roh-HTML. Bestehendes HTML bleibt unverändert; setzen Sie die Animation um einen normalen Markdown-Block.`);
     }

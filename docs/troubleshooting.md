@@ -16,6 +16,7 @@
 - **Moodle-Paket sehr gross:** Insbesondere Videos komprimieren. Ab 25 MB pro Medium und 100 MB pro ZIP warnt das System.
 - **Animationseffekt oder Trigger unbekannt:** Nur `appear`, `disappear`, `highlight`, `dim`, `grow` sowie `click`, `immediate`, `after-previous` verwenden.
 - **Animationsbereich leer:** Zwischen Startdirektive und Ende sichtbaren Markdown-Inhalt einfügen.
+- **Tabelle erscheint nicht als Animation:** Startdirektive unmittelbar vor und `<!-- animation:end -->` unmittelbar nach die vollständige Markdown-Tabelle setzen. Direktiven nicht in Tabellenzellen schreiben.
 - **`animation:end` ohne Bereich:** Überflüssiges Ende entfernen. An einer Spaltengrenze wird ein offener Bereich bereits automatisch geschlossen.
 - **`after-previous` ohne Vorgänger:** Die erste Gruppe mit `click` oder `immediate` starten.
 - **Animation in Liste verschachtelt:** Direktive vor den vollständigen Listenpunkt beziehungsweise die ganze Liste setzen, nicht eingerückt in den Listeninhalt.

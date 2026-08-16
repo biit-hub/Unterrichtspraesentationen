@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | `title` | Einstieg | content | center | Titel und Leitfrage |
 | `section` | Abschnittswechsel | content | center | Orientierung |
+| `table-of-contents` | Inhaltsverzeichnis | content | top | automatische Kapitelübersicht |
 | `content` | allgemeiner Inhalt | content | top | Erklärung/Beispiel |
 | `learning-goals` | Lernziele | learning-goals | top | überprüfbare Ziele |
 | `assignment` | Arbeitsauftrag | assignment | top | klare Handlungen |
@@ -34,6 +35,16 @@ section: Neues Kapitel
 -->
 ## Neues Kapitel
 ```
+
+```markdown
+<!-- slide
+type: table-of-contents
+section: Übersicht
+-->
+## Inhaltsverzeichnis
+```
+
+`table-of-contents` sammelt automatisch alle folgenden Kapitel aus Folien mit `type: section`. Unter jedem Kapitel erscheinen eingerückt die Folientitel bis zum nächsten Kapitel. Direkt aufeinanderfolgende identische Folientitel werden nur einmal aufgeführt; Foliennummern werden nicht angezeigt. Die Einträge verlinken auf die zugehörigen Folien.
 
 ```markdown
 <!-- slide

@@ -8,7 +8,7 @@ import { reportRenderedValidation, validateRenderedOutput } from "./render-valid
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
 export const STATUSES = ["draft", "review", "published", "archived"];
-export const TYPES = ["title", "section", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"];
+export const TYPES = ["title", "section", "table-of-contents", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"];
 export const CATEGORIES = ["content", "learning-goals", "assignment", "info", "theory"];
 export const LAYOUTS = ["top", "center", "columns", "media"];
 export const COLUMN_TYPES = ["text", "image", "mixed"];
@@ -46,7 +46,7 @@ export const FIT_DEFAULTS = {
   codeContentSize: 26, codeMinContentSize: 20, sourceContentSize: 21, sourceMinContentSize: 16
 };
 export const TYPE_DEFAULTS = {
-  title: ["content", "center"], section: ["content", "center"], content: ["content", "top"],
+  title: ["content", "center"], section: ["content", "center"], "table-of-contents": ["content", "top"], content: ["content", "top"],
   "learning-goals": ["learning-goals", "top"], assignment: ["assignment", "top"],
   info: ["info", "top"], theory: ["theory", "top"], code: ["theory", "top"],
   image: ["content", "top"], interaction: ["assignment", "top"], summary: ["content", "top"],
@@ -1023,6 +1023,45 @@ function renderMarkdown(text, numbers, sources, config, meta, slideIndex) {
   const grid = `<div class="slide-columns" style="--column-template:${widths.map(width => `${width}fr`).join(" ")};--column-gap:${gap}px;--column-count:${count}">${columnHtml}</div>`;
   return { html: `${headingHtml}${grid}`, notes };
 }
+function firstSlideHeading(slide) {
+  const token = marked.lexer(cleanSlideMarkdown(slide.raw), { gfm: true })
+    .find(candidate => candidate.type === "heading" && candidate.depth <= 2);
+  if (!token) return null;
+  const text = String(token.text || "").replace(/\s+/g, " ").trim();
+  return text ? { text, html: marked.parseInline(text, { gfm: true }) } : null;
+}
+function tableOfContentsHtml(slides) {
+  const chapters = [];
+  let current = null;
+  for (const slide of slides) {
+    if (slide.meta.type === "section") {
+      const heading = firstSlideHeading(slide);
+      const fallback = String(slide.meta.section || "").trim();
+      if (!heading && !fallback) { current = null; continue; }
+      current = {
+        titleHtml: heading?.html || escapeHtml(fallback),
+        slideIndex: slide.index,
+        titles: [],
+        lastTitle: ""
+      };
+      chapters.push(current);
+      continue;
+    }
+    if (!current || ["title", "table-of-contents"].includes(slide.meta.type)) continue;
+    const heading = firstSlideHeading(slide);
+    if (!heading) continue;
+    const normalized = heading.text.normalize("NFC").toLocaleLowerCase("de-CH");
+    if (normalized === current.lastTitle) continue;
+    current.titles.push({ html: heading.html, slideIndex: slide.index });
+    current.lastTitle = normalized;
+  }
+  const items = chapters.map(chapter =>
+    `<li class="toc-chapter"><a class="toc-chapter-title" href="#/folie-${chapter.slideIndex}">${chapter.titleHtml}</a>${chapter.titles.length
+      ? `<ul class="toc-slide-titles">${chapter.titles.map(title => `<li><a href="#/folie-${title.slideIndex}">${title.html}</a></li>`).join("")}</ul>`
+      : ""}</li>`
+  ).join("");
+  return `<nav class="table-of-contents" aria-label="Inhaltsverzeichnis"><ul class="toc-chapters">${items}</ul></nav>`;
+}
 export function buildHtml(data, builtAt = new Date()) {
   const { config: c, slides, refs, sources } = data;
   const date = new Intl.DateTimeFormat("de-CH", { timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "numeric" }).format(builtAt).replaceAll("/", ".");
@@ -1031,7 +1070,9 @@ export function buildHtml(data, builtAt = new Date()) {
   const sections = slides.map(s => {
     const m = s.meta, titleLike = ["title", "section"].includes(m.type);
     const slideStageMedia = m.layout === "media" && (m.mediaStage || "content") === "slide";
-    const { html, notes } = renderMarkdown(s.raw, refs.numbers, sources, c, m, s.index);
+    const rendered = renderMarkdown(s.raw, refs.numbers, sources, c, m, s.index);
+    const html = m.type === "table-of-contents" ? `${rendered.html}${tableOfContentsHtml(slides)}` : rendered.html;
+    const notes = rendered.notes;
     const labels = [["duration", "Dauer"], ["socialForm", "Sozialform"], ["submission", "Abgabe"], ["materials", "Hilfsmittel"]]
       .filter(([k]) => m[k]).map(([k, label]) => `<span><strong>${label}:</strong> ${escapeHtml(m[k])}</span>`).join("");
     const contentHtml = labels

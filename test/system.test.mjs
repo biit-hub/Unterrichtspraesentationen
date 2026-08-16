@@ -47,6 +47,31 @@ test("Metadaten und Standardwerte", () => {
   assert.equal(s.meta.fit, "auto");
   assert.equal(parseSlide("# Titel", 0).meta.type, "title");
 });
+test("Automatisches Inhaltsverzeichnis gruppiert Kapitel und dedupliziert aufeinanderfolgende Folientitel", async () => {
+  const rawSlides = [
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: table-of-contents\nsection: Übersicht\n-->\n## Inhaltsverzeichnis",
+    "<!-- slide\ntype: section\n-->\n## Grundlagen",
+    "<!-- slide\ntype: content\n-->\n## Unfallursachen\nA",
+    "<!-- slide\ntype: content\n-->\n## Unfallursachen\nB",
+    "<!-- slide\ntype: content\n-->\n## Schutzmassnahmen\nC",
+    "<!-- slide\ntype: content\n-->\n## Unfallursachen\nD",
+    "<!-- slide\ntype: section\n-->\n## Verhalten im Notfall",
+    "<!-- slide\ntype: content\n-->\n## Alarmieren\nE"
+  ];
+  const html = buildHtml(presentationData(rawSlides));
+  assert.match(html, /slide-type-table-of-contents layout-top/);
+  assert.match(html, /<nav class="table-of-contents" aria-label="Inhaltsverzeichnis">/);
+  assert.match(html, /toc-chapter-title" href="#\/folie-3">Grundlagen<\/a>/);
+  assert.match(html, /toc-chapter-title" href="#\/folie-8">Verhalten im Notfall<\/a>/);
+  const toc = html.match(/<nav class="table-of-contents"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.equal((toc.match(/>Unfallursachen<\/a>/g) || []).length, 2);
+  assert.equal((toc.match(/>Schutzmassnahmen<\/a>/g) || []).length, 1);
+  assert.match(toc, /href="#\/folie-9">Alarmieren<\/a>/);
+  assert.doesNotMatch(toc, />\s*\d+\s*</);
+  const validation = await validateMarkdown(rawSlides.join("\n\n---\n\n"));
+  assert.deepEqual(validation.errors, []);
+});
 test("Fit-Metadaten und semantische Slide-Shell werden gerendert", () => {
   const slide=parseSlide("<!-- slide\ntype: content\nfit: off\ntitleSize: 40\ncontentSize: 27\n-->\n## Titel\nText",0);
   const data={config:{title:"T",language:"de-CH",learningField:"LF",topic:"X",theme:{transition:"fade"},sources:{enabled:false,generateSlides:false,showImageAttribution:false,showSlideReferences:false}},slides:[slide],refs:{order:[],numbers:{}},sources:{}};

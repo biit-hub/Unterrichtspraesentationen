@@ -43,7 +43,7 @@ let selectedSuggestion = 0;
 let suggestionRange = null;
 
 const metadataFields = [
-  { label: "type", detail: "Semantischer Folientyp", values: ["title", "section", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"] },
+  { label: "type", detail: "Semantischer Folientyp", values: ["title", "section", "table-of-contents", "content", "learning-goals", "assignment", "info", "theory", "code", "image", "interaction", "summary", "exit-ticket"] },
   { label: "category", detail: "Icon und Beschriftung", values: ["content", "learning-goals", "assignment", "info", "theory"] },
   { label: "layout", detail: "Anordnung der Inhalte", values: ["top", "center", "columns", "media"] },
   { label: "section", detail: "Kapitelbezeichnung" }, { label: "duration", detail: "Zum Beispiel 12 Minuten" },

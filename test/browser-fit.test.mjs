@@ -60,6 +60,33 @@ test("Browser-Fit misst echte Layouts und respektiert manuelle Sperren", { timeo
   }
 });
 
+test("Automatisches Inhaltsverzeichnis bleibt in Desktop und Hochformat lesbar", { timeout: 120000 }, async () => {
+  const out = path.join(ROOT, "dist", "test-browser-table-of-contents");
+  const slides = [
+    "<!-- slide\ntype: title\n-->\n# Inhaltsverzeichnis-Test",
+    "<!-- slide\ntype: table-of-contents\nsection: Übersicht\n-->\n## Inhaltsverzeichnis"
+  ];
+  for (let chapter = 1; chapter <= 4; chapter++) {
+    slides.push(`<!-- slide\ntype: section\n-->\n## Kapitel ${chapter}`);
+    for (let item = 1; item <= 4; item++)
+      slides.push(`<!-- slide\ntype: content\n-->\n## Thema ${chapter}.${item}\nKurzer Inhalt.`);
+  }
+  const data = makeData(slides);
+  await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  await fs.mkdir(out, { recursive: true });
+  await copyRuntime(out, path.join(ROOT, "presentations", "beispiel-lernfeld", "cybersecurity"));
+  await fs.writeFile(path.join(out, "index.html"), buildHtml(data));
+  try {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+      const result = await validateRenderedOutput(out, { viewport });
+      assert.notEqual(result.slides[1].status, "overflow", `${viewport.width}x${viewport.height}: ${JSON.stringify(result.slides[1])}`);
+      assert.equal(result.slides[1].rawDirectiveVisible, false);
+    }
+  } finally {
+    await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+  }
+});
+
 test("Spalten, Hinweisboxen und Hochformat-Stacking werden im Browser geprüft", { timeout: 120000 }, async () => {
   const out = path.join(ROOT, "dist", "test-browser-columns");
   const denseColumn = Array.from({ length: 13 }, (_, index) => `- Detail ${index + 1} mit erklärendem Text für die überlaufende Einzelspalte`).join("\n");

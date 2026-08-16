@@ -258,7 +258,17 @@ fit: auto
 ${bullets(13)}
 <!-- animation:end -->`,
     "<!-- slide\ntype: content\n-->\n## Normale Regression\n- Ohne Animation\n- Unverändert sichtbar",
-    "<!-- slide\ntype: image\nlayout: media\nbrowserFullscreen: true\n-->\n## Medienregression\n![Breites Testmotiv](assets/medienmotiv.svg)"
+    "<!-- slide\ntype: image\nlayout: media\nbrowserFullscreen: true\n-->\n## Medienregression\n![Breites Testmotiv](assets/medienmotiv.svg)",
+    `<!-- slide
+type: content
+-->
+## Animierte Tabelle
+<!-- animation: appear; trigger: click -->
+| Notfall | Nummer |
+| --- | ---: |
+| Sanität | **144** |
+| Polizei | **117** |
+<!-- animation:end -->`
   ]);
   await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
   await fs.mkdir(out, { recursive: true });
@@ -354,6 +364,12 @@ ${bullets(13)}
       await page.waitForFunction(() => Boolean(document.fullscreenElement));
       await page.evaluate(() => document.exitFullscreen());
       await page.waitForFunction(() => !document.fullscreenElement);
+
+      await page.evaluate(() => window.Reveal.slide(7));
+      assert.equal(await page.locator(".present .animation-group > table").count(), 1);
+      assert.equal(await page.locator(".present .animation-group").getAttribute("data-animation-state"), "initial");
+      await page.evaluate(() => window.Reveal.next());
+      await page.waitForFunction(() => document.querySelector(".present .animation-group")?.dataset.animationState === "completed");
 
       const reduced = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
       await reduced.goto(url, { waitUntil: "load" });

@@ -250,6 +250,23 @@ Zweiter Absatz.
   assert.match(html, /class="slide-column column-type-image"[\s\S]*class="animation-group[^"]*"[\s\S]*<img src="assets\/skizze\.svg" alt="Lokale Skizze">/);
   assert.deepEqual([...html.matchAll(/data-animation-order="(\d+)"/g)].map(match => Number(match[1])), [1, 2]);
 });
+test("Vollständige Markdown-Tabellen können als Animationsgruppe erscheinen", async () => {
+  const slide = `<!-- slide
+type: content
+-->
+## Notrufnummern
+<!-- animation: appear; trigger: click -->
+| Notfall | Nummer |
+| --- | ---: |
+| Sanität | **144** |
+| Polizei | **117** |
+<!-- animation:end -->`;
+  const html = buildHtml(presentationData(["<!-- slide\ntype: title\n-->\n# Test", slide]));
+  assert.match(html, /<div class="animation-group[^\"]*fragment"[^>]*><table>/);
+  assert.match(html, /<td[^>]*><strong>144<\/strong><\/td>/);
+  const validation = await validateMarkdown(["<!-- slide\ntype: title\n-->\n# Test", slide].join("\n\n---\n\n"));
+  assert.deepEqual(validation.errors, []);
+});
 test("Animationsvalidierung meldet Eigenschaften, Struktur, Ziele und Ketten mit Korrekturhilfe", async () => {
   const markdown = [
     "<!-- slide\ntype: title\n-->\n# Test",
@@ -268,7 +285,7 @@ test("Animationsvalidierung meldet Eigenschaften, Struktur, Ziele und Ketten mit
   for (const expected of [
     "after-previous", "Unbekannte Animationseigenschaft", "effect \"unbekannt\"", "trigger \"timer\"",
     "color ist nur", "Highlight-Farbe", "\"effect\" fehlt", "Animationsbereich ist leer",
-    "keinen offenen Animationsbereich", "Überschriften können nicht animiert", "Code- oder Tabellenblock",
+    "keinen offenen Animationsbereich", "Überschriften können nicht animiert", "Codeblock",
     "Spaltengrenze", "Medienkomponente"
   ]) assert.ok(result.errors.some(error => error.includes(expected)), `Fehlende Meldung: ${expected}\n${result.errors.join("\n")}`);
 });

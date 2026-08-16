@@ -13,18 +13,30 @@ section: Einstieg
 
 ## Lernziele
 
-- Ich kann …
+Nach dieser Unterrichtseinheit kann ich …
+
+- Gefahren am Arbeitsplatz erkennen und geeignete Massnahmen zum Schutz von Personen, Umwelt und Sachwerten ableiten. (LZ_112)
+
+- wichtige Vorschriften und Verhaltensregeln zum Personen- und Sachschutz erklären und in typischen Arbeitssituationen berücksichtigen. (LZ_1064)
+
+- für typische Arbeitssituationen eine geeignete persönliche Schutzausrüstung auswählen und deren Einsatz erklären. (LZ_7520)
+
+- Sicherheitszeichen und Gefahrenpiktogramme erkennen und ihre Bedeutung erklären.
+
+- mich bei einem Notfall nach dem Ampelschema verhalten, korrekt alarmieren und geeignete Sofortmassnahmen ableiten.
+
+- Etiketten und Sicherheitsdatenblätter von chemischen Gefahrstoffen lesen und wichtige Informationen daraus erklären. (LZ_235)
+
+- H- und P-Sätze interpretieren und daraus geeignete Schutzmassnahmen ableiten. (LZ_237)
 
 ---
 
 <!-- slide
-type: content
-section: Grundlagen
+type: table-of-contents
+section: Übersicht
 -->
 
 ## Inhalt
-
-Ergänzen Sie hier den Inhalt.
 
 ---
 
@@ -58,22 +70,7 @@ type: content
 section: Sicherheit am Arbeitsplatz
 -->
 
-## Gefahrenbeispiele
-
-- **Mechanische Gefahren**
-- **Elektrische Gefahren**
-- **Gefahrenstoffe**
-- **Thermische Gefahren**
-- **Ergonomische Gefahren**
-
----
-
-<!-- slide
-type: content
-section: Sicherheit am Arbeitsplatz
--->
-
-## Grund für Unfälle
+## Gründe für Unfälle
 
 > [!FRAGE] 
 > Was können Gründe für Unfälle sein?
@@ -99,7 +96,7 @@ category: content
 section: Sicherheit am Arbeitsplatz
 -->
 
-## Grund für Unfälle
+## Gründe für Unfälle
 
 - **Menschliche Faktoren** 
     - Fehlende Erfahrung
@@ -117,7 +114,7 @@ category: content
 section: Sicherheit am Arbeitsplatz
 -->
 
-## Grund für Unfälle
+## Gründe für Unfälle
 
 - **Organisatorische Mängel** 
     - Unklare Instruktionen
@@ -132,15 +129,15 @@ category: content
 section: Sicherheit am Arbeitsplatz
 -->
 
-## Grund für Unfälle
+## Gründe für Unfälle
 - **Substanzmissbrauch**
     - Alkohol
     - Drogen
     - starke Medikamente 
 
 > [!WARNUNG] Achtung
-> Substanzen beeinträchtigen die Reaktionszeit massiv
-> Bereits 0,3 ‰ Restalkohol **verdreifachen** das Unfallrisiko
+> Substanzen beeinträchtigen die Reaktionszeit massiv.<br>
+> Bereits 0,3 ‰ Restalkohol **verdreifachen** das Unfallrisiko. [@santesecu]
 
 ---
 
@@ -151,7 +148,7 @@ section: Sicherheit am Arbeitsplatz
 
 ## Persönliche Schutzausrüstung
 
-Massnahme wenn technische Schutzmassnahmen nicht aussreichen
+Persönliche Schutzausrüstung ist die letzte Stufe des STOP-Prinzips und kommt zum Einsatz, wenn Gefahren nicht ausreichend durch andere Massnahmen verhindert werden können.
 
 - **Schutzbrille:** Pflicht bei Arbeiten mit wegfliegenden Teilen, Chemikalien oder Druckluft.
 - **Sicherheitsschuhe:** Schutz vor herabfallenden Gegenständen und scharfen Teilen am Boden.
@@ -159,6 +156,140 @@ Massnahme wenn technische Schutzmassnahmen nicht aussreichen
 - **Schutzhandschuhe:** Schutz bei Hitze oder Chemikalien; **Achtung:** Handschuhe sind in der Nähe von rotierenden Teilen (Bohrer, Fräser) streng verboten, da Einziehgefahr besteht.
 - **Atemschutzmasken:** Schutz bei Staub oder Dämpfen
 - **Spezialschutz:** ESD-Armbänder und -Schuhe zum Schutz empfindlicher Elektronikbauteile
+
+---
+
+<!-- slide
+type: assignment
+section: Sicherheit am Arbeitsplatz
+socialForm: Zweiergruppen
+-->
+
+## Gefahren erkennen
+
+### Aufgabe
+1. Aufstehen
+2. Einen Partner suchen
+3. Es wird euch ein Bild gezeigt. Besprecht zu zweit die folgenden Fragen:
+- **Welche Gefahren erkennt ihr?**
+- **Warum ist das gefährlich?**
+- **Wie könnte man die Gefahr verhindern?**
+4. Teilt eure Erkenntnisse mit der Klasse
+5. Sucht euch einen neuen Partner für das nächste Bild
+
+---
+
+<!-- slide
+type: image
+layout: media
+section: Sicherheit am Arbeitsplatz
+mediaFit: contain
+mediaStage: content
+-->
+
+## Gefahren erkennen
+
+![Alt-Text](assets/Löten%20an%20einem%20schlecht%20eingerichteten%20Arbeitsplatz.png)
+<!-- image-source: ai-generated-image -->
+
+---
+
+<!-- slide
+type: image
+layout: media
+section: Sicherheit am Arbeitsplatz
+mediaFit: contain
+mediaStage: content
+-->
+
+## Gefahren erkennen
+
+![Alt-Text](assets/Beschädigte%20Kabel%20und%20Mehrfachsteckdose.png)
+<!-- image-source: ai-generated-image -->
+
+---
+
+<!-- slide
+type: image
+layout: media
+section: Sicherheit am Arbeitsplatz
+mediaFit: contain
+mediaStage: content
+-->
+
+## Gefahren erkennen
+
+![Alt-Text](assets/mechanische%20Bearbeitung%20ohne%20Schutz.png)
+<!-- image-source: ai-generated-image -->
+
+---
+
+<!-- slide
+type: image
+layout: media
+section: Sicherheit am Arbeitsplatz
+mediaFit: contain
+mediaStage: content
+-->
+
+## Gefahren erkennen
+
+![Alt-Text](assets/Batterie-Arbeitsplatz.png)
+<!-- image-source: ai-generated-image -->
+
+---
+
+<!-- slide
+type: image
+layout: media
+section: Sicherheit am Arbeitsplatz
+mediaFit: contain
+mediaStage: content
+-->
+
+## Gefahren erkennen
+
+![Alt-Text](assets/Umgang%20mit%20Chemikalien.png)
+<!-- image-source: ai-generated-image -->
+
+---
+
+
+<!-- slide
+type: image
+layout: media
+section: Sicherheit am Arbeitsplatz
+mediaFit: contain
+mediaStage: content
+-->
+
+## Gefahren erkennen
+
+![Alt-Text](assets/Transport-Situation.png)
+<!-- image-source: ai-generated-image -->
+
+---
+
+<!-- slide
+type: assignment
+section: Sicherheit am Arbeitsplatz
+socialForm: Einzelarbeit
+duration: 10 Minuten
+materials: Moodle
+-->
+
+## Quiz: Quiz: Sicherheitszeichen erkennen und richtig deuten
+
+### Aufgabe
+Löse das Quiz im Moodle zu Sicherheitszeichen.<br>
+
+### Moodle
+Kurs: **LFB_MEM_SII**<br>
+Kapitel: **Arbeitssicherheit**<br>
+Aufgabe: **Quiz: Sicherheitszeichen erkennen und richtig deuten**<br>
+
+> [!HINWEIS]
+> Nach dem Abgeben einer Antwort kann durch die Taste "Prüfen" die Antwort geprüft werden und **Informationen zur Aufgabe** angezeigt werden.
 
 ---
 
@@ -194,36 +325,20 @@ Ein Notfall kann unerwartet auftreten. Deshalb ist es wichtig, vorbereitet zu se
 <!-- slide
 type: content
 section: Verhalten im Notfall
-layout: columns
-columns: 2
-columnWidths: [65, 35]
 -->
 
 ## Ampelschema
 
-- **Rot – Schauen**
-  - Was ist passiert?
-  - Wer ist betroffen?
-  - Welche Gefahren sind erkennbar?
+<div style="text-align: center;">
+  <img src="assets/050_ampelschema_low_0.13.png"
+       alt="Ampelschema"
+       style="width: 70%; height: auto;">
+</div>
+<!-- image-source: nextecmedia -->
 
-- **Gelb – Denken**
-  - Besteht noch eine Gefahr?
-  - Wie kann ich mich selbst schützen?
-  - Was muss zuerst gesichert oder ausgeschaltet werden?
-
-- **Grün – Handeln**
-  - Gefahr beseitigen oder Unfallstelle sichern
-  - Nothilfe leisten
-  - Fachhilfe alarmieren
-
-> [!WARNUNG] Bei einem Unfall ist es...
+> [!WARNUNG] Bei einem Unfall ist es ...
 > ... nicht wichtig, wer an dem Unfall schuld ist.<br>
 > ... nicht hilfreich die Anwesenden zu belehren und zu erklären, was falsch gemacht wurde.
-
-<!-- column -->
-
-![Ampel](assets/050_ampelschema_low_0.13.png)
-<!-- image-source: own -->
 
 ---
 
@@ -250,10 +365,10 @@ trigger: click
 | **Toxzentrum** | **145** |
 | **Internationaler Notruf** | **112** |
 
-<!-- animation:end -->
-
 > [!HINWEIS]
 > Zusätzlich gelten die betrieblichen Notfallnummern und Meldewege.
+
+<!-- animation:end -->
 
 ---
 
@@ -334,14 +449,14 @@ Folgende Punkte können abgeklärt werden:
 - Bestehen bedrohliche Blutungen?
 - Wie ist die Atmung?
 
-> [!WARNUNG]
-> Bei fehlender oder abnormaler Atmung sofort nach dem **BLS-AED-Algorithmus** vorgehen.
-
 ---
 
 <!-- slide
 type: content
 section: Verhalten im Notfall
+layout: columns
+columns: 2
+columnWidths: [65, 35]
 -->
 
 ## Bewusstlose Person
@@ -360,6 +475,67 @@ Reagiert die verletzte Person nicht:
 - Brille abnehmen
 - Vor Witterung schützen
 
+<!-- column -->
+
+![Alt-Text](assets/051_pp1_0052_low.13.png)
+<!-- image-source: nextecmedia -->
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## BLS-AED-Algorithmus
+
+### Keine oder abnormale Atmung
+
+1. **Sicherheit der Umgebung prüfen**
+2. **144 alarmieren**
+3. **AED holen lassen**
+4. **BLS beginnen**
+   - 30 Thoraxkompressionen → 100–120/min | 5–6 cm tief
+   - 2 Beatmungen
+5. **AED einschalten**
+6. **Anweisungen des AED befolgen**
+7. Massnahmen fortsetzen, bis professionelle Hilfe übernimmt
+
+### Begriffe
+
+- **BLS – Basic Life Support**  
+  Lebensrettende Basismassnahmen wie Thoraxkompressionen und Beatmung.
+
+- **AED – Automatisierter Externer Defibrillator**  
+  Ein Gerät, das den Herzrhythmus analysiert und bei Bedarf einen Elektroschock zur Wiederherstellung eines wirksamen Herzrhythmus abgeben kann.
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Ablauf im Notfall
+
+### 1. Ampelschema
+Schauen → Denken → Handeln
+
+### 2. Bewusstsein und Atmung prüfen
+**Person ansprechbar**  
+→ Verletzungen beurteilen und betreuen
+
+**Bewusstlos + normale Atmung**  
+→ Bewusstlosenlagerung  
+→ Atmung überwachen
+
+**Keine oder abnormale Atmung**  
+→ **BLS-AED-Algorithmus**
+
+> [!WARNUNG]
+> **Schauen → Denken → Handeln**  
+> Eigenschutz hat immer Priorität.
+
 ---
 
 <!-- slide
@@ -374,6 +550,13 @@ section: Verhalten im Notfall
 - Augen und Haut **sofort mit viel Wasser spülen**
 - **10–15 Minuten** spülen
 - Schnellstmöglich eine Ärztin oder einen Arzt aufsuchen
+
+### Verbrennungen
+
+- Verbrennungsstelle **sofort kühlen**
+- Mindestens **10 Minuten mit handwarmem, fliessendem Wasser** kühlen
+- Anschliessend Wunde **trocken abdecken**
+- Bei grösseren oder schweren Verbrennungen professionelle Hilfe organisieren
 
 ### Verletzte Person bewegen?
 
@@ -396,6 +579,7 @@ submission: Präsentation
 
 ## Unfallszenarien
 
+### Aufgabe
 Ihr erhaltet ein Unfallszenario aus dem Berufsalltag.
 
 Besprecht gemeinsam:
@@ -422,7 +606,10 @@ materials: Moodle
 
 ## Quiz: Verhalten im Notfall
 
+### Aufgabe
 Löse den Test im Moodle zum Verhalten im Notfall.<br>
+
+### Moodle
 Kurs: **LFB_MEM_SII**<br>
 Kapitel: **Arbeitssicherheit**<br>
 Aufgabe: **Quiz: Verhalten im Notfall**<br>
@@ -434,3 +621,37 @@ Aufgabe: **Quiz: Verhalten im Notfall**<br>
 
 ---
 
+<!-- slide
+type: section
+-->
+
+## Gefahrstoffe sicher handhaben
+
+Kann ich das trinken?
+
+---
+
+<!-- slide
+type: assignment
+section: Gefahrstoffe sicher handhaben
+duration: 50 Minuten
+socialForm: Partnerarbeit
+materials: Moodle
+submission: Moodle
+-->
+
+## Aufgabe: Gefahrstoffe sicher handhaben
+
+### Aufgabe
+- Lese dir die Theorie im Moodle durch.
+- Löse alleine oder zu zweit das Aufgabenblatt
+
+### Moodle
+Kurs: **LFB_MEM_SII**<br>
+Kapitel: **Arbeitssicherheit**<br>
+Aufgabe: **Aufgabe: Gefahrstoffe sicher handhaben**<br>
+
+> [!HINWEIS]
+> **Jeder** muss das PDF auf Moodle hochladen, auch wenn ihr es zu zweit löst!
+
+---

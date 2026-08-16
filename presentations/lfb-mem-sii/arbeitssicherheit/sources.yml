@@ -14,7 +14,25 @@ suva-unfallrisiko-lernende:
   year: 2021
   url: "https://www.suva.ch/de-ch/ueber-uns/magazin-und-medien/medien/lernende-haben-ein-erhohtes-unfallrisiko"
   accessed: "20.07.2026"
-own:
-  type: own
-  title: Eigene Grafik
-  author: Beat Sturzenegger
+santesecu:
+  type: website
+  title: SanteSecu.lu
+  author: SanteSecu
+  shortAuthor: SanteSecu
+  year: 2019
+  url: "https://santesecu.public.lu/de/campagnes/2019/semaine-action-alcool-2019.html"
+  accessed: "16.08.2026"
+ai-generated-image:
+  type: ai-generated
+  title: KI generiertes Bild
+  author: Beat Sturzenegger mit OpenAI
+  platform: ChatGPT
+  year: 2026
+nextecmedia:
+  type: documentation
+  title: Arbeitsprozesse planen, prüfen und sicher umsetzen
+  author: nextecmedia digital
+  url: "https://app.nextecmedia.ch"
+
+
+

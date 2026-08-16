@@ -189,7 +189,7 @@ mediaStage: content
 
 ## Gefahren erkennen
 
-![Alt-Text](assets/Löten%20an%20einem%20schlecht%20eingerichteten%20Arbeitsplatz.png)
+![Lernsituation: Eine Person lötet an einem schlecht eingerichteten Arbeitsplatz](assets/Löten%20an%20einem%20schlecht%20eingerichteten%20Arbeitsplatz.png)
 <!-- image-source: ai-generated-image -->
 
 ---
@@ -204,7 +204,7 @@ mediaStage: content
 
 ## Gefahren erkennen
 
-![Alt-Text](assets/Beschädigte%20Kabel%20und%20Mehrfachsteckdose.png)
+![Lernsituation: Beschädigte Kabel und eine Mehrfachsteckdose an einem Arbeitsplatz](assets/Beschädigte%20Kabel%20und%20Mehrfachsteckdose.png)
 <!-- image-source: ai-generated-image -->
 
 ---
@@ -219,7 +219,7 @@ mediaStage: content
 
 ## Gefahren erkennen
 
-![Alt-Text](assets/mechanische%20Bearbeitung%20ohne%20Schutz.png)
+![Lernsituation: Mechanische Bearbeitung ohne erkennbare Schutzmassnahmen](assets/mechanische%20Bearbeitung%20ohne%20Schutz.png)
 <!-- image-source: ai-generated-image -->
 
 ---
@@ -234,7 +234,7 @@ mediaStage: content
 
 ## Gefahren erkennen
 
-![Alt-Text](assets/Batterie-Arbeitsplatz.png)
+![Lernsituation: Arbeiten mit einer Batterie an einem Arbeitsplatz](assets/Batterie-Arbeitsplatz.png)
 <!-- image-source: ai-generated-image -->
 
 ---
@@ -249,7 +249,7 @@ mediaStage: content
 
 ## Gefahren erkennen
 
-![Alt-Text](assets/Umgang%20mit%20Chemikalien.png)
+![Lernsituation: Umgang mit Chemikalien an einem Arbeitsplatz](assets/Umgang%20mit%20Chemikalien.png)
 <!-- image-source: ai-generated-image -->
 
 ---
@@ -265,7 +265,7 @@ mediaStage: content
 
 ## Gefahren erkennen
 
-![Alt-Text](assets/Transport-Situation.png)
+![Lernsituation: Transport einer Last an einem Arbeitsplatz](assets/Transport-Situation.png)
 <!-- image-source: ai-generated-image -->
 
 ---
@@ -278,7 +278,7 @@ duration: 10 Minuten
 materials: Moodle
 -->
 
-## Quiz: Quiz: Sicherheitszeichen erkennen und richtig deuten
+## Quiz: Sicherheitszeichen erkennen und richtig deuten
 
 ### Aufgabe
 Löse das Quiz im Moodle zu Sicherheitszeichen.<br>
@@ -331,10 +331,9 @@ section: Verhalten im Notfall
 
 <div style="text-align: center;">
   <img src="assets/050_ampelschema_low_0.13.png"
-       alt="Ampelschema"
-       style="width: 70%; height: auto;">
+       alt="Ampelschema">
+  <!-- image-source: nextecmedia -->
 </div>
-<!-- image-source: nextecmedia -->
 
 > [!WARNUNG] Bei einem Unfall ist es ...
 > ... nicht wichtig, wer an dem Unfall schuld ist.<br>
@@ -477,7 +476,7 @@ Reagiert die verletzte Person nicht:
 
 <!-- column -->
 
-![Alt-Text](assets/051_pp1_0052_low.13.png)
+![Illustration einer bewusstlosen Person in stabiler Seitenlage](assets/051_pp1_0052_low.13.png)
 <!-- image-source: nextecmedia -->
 
 ---
@@ -485,6 +484,10 @@ Reagiert die verletzte Person nicht:
 <!-- slide
 type: content
 section: Verhalten im Notfall
+layout: columns
+columns: 2
+columnWidths: [58, 42]
+columnTypes: [text, text]
 -->
 
 ## BLS-AED-Algorithmus
@@ -500,6 +503,8 @@ section: Verhalten im Notfall
 5. **AED einschalten**
 6. **Anweisungen des AED befolgen**
 7. Massnahmen fortsetzen, bis professionelle Hilfe übernimmt
+
+<!-- column -->
 
 ### Begriffe
 
@@ -543,7 +548,7 @@ type: content
 section: Verhalten im Notfall
 -->
 
-## Besondere Situationen
+## Besondere Situationen I
 
 ### Ätzende Flüssigkeit
 
@@ -557,6 +562,15 @@ section: Verhalten im Notfall
 - Mindestens **10 Minuten mit handwarmem, fliessendem Wasser** kühlen
 - Anschliessend Wunde **trocken abdecken**
 - Bei grösseren oder schweren Verbrennungen professionelle Hilfe organisieren
+
+---
+
+<!-- slide
+type: content
+section: Verhalten im Notfall
+-->
+
+## Besondere Situationen II
 
 ### Verletzte Person bewegen?
 
@@ -575,6 +589,8 @@ section: Verhalten im Notfall
 duration: 30 Minuten
 socialForm: Gruppenarbeit
 submission: Präsentation
+titleSize: 34
+contentSize: 24
 -->
 
 ## Unfallszenarien
@@ -592,7 +608,7 @@ Besprecht gemeinsam:
 6. **Was dürft ihr auf keinen Fall tun?**
 7. **Wie hätte der Unfall verhindert werden können?**
 
-> [!HINWEIS]
+> [!HINWEIS|compact]
 > Haltet eure wichtigsten Erkenntnisse auf dem Arbeitsblatt fest und stellt eure Lösung anschliessend kurz der Klasse vor.
 
 ---

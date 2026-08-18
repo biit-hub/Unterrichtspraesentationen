@@ -58,6 +58,7 @@ const metadataFields = [
   { label: "titleSize", detail: "Manuelle Titelgrösse in px" }, { label: "contentSize", detail: "Manuelle Inhaltsgrösse in px" },
   { label: "minTitleSize", detail: "Minimale Titelgrösse" }, { label: "minContentSize", detail: "Minimale Inhaltsgrösse" },
   { label: "mediaFit", detail: "Darstellung des Mediums", values: ["contain", "cover"] }, { label: "mediaStage", detail: "Medienfläche", values: ["content", "slide"] },
+  { label: "mediaBackground", detail: "Hintergrund der Medienfläche", values: ["black", "transparent", "theme"] },
   { label: "browserFullscreen", detail: "Vollbild erlauben", values: ["false", "true"] }, { label: "mediaCaption", detail: "Bild- oder Videobeschriftung" },
   { label: "videoPoster", detail: "Relativer Posterpfad" }, { label: "videoCaptions", detail: "Relativer VTT-Pfad" }, { label: "sources", detail: "Quellenschlüssel", values: ["[quellen-key]"] }
 ];

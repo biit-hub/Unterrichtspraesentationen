@@ -373,7 +373,7 @@ test("Medienlayout rendert Bild, Video, Beschriftung, Quelle und Vollbild semant
   const html = buildHtml(presentationData([
     "<!-- slide\ntype: title\n-->\n# Test",
     "<!-- slide\ntype: image\nlayout: media\nmediaFit: cover\nmediaWidth: 70\nmediaHeight: 55\nbrowserFullscreen: true\nmediaCaption: Kurze **Beschriftung**\n-->\n## Bild\n![Arbeitsplatz mit Schutzbrille](assets/bild.svg)\n<!-- image-source: quelle -->",
-    "<!-- slide\ntype: content\nlayout: media\nmediaStage: slide\nvideoPoster: assets/poster.svg\nvideoCaptions: assets/demo.vtt\n-->\n## Unsichtbarer Bühnentitel\n@[video](assets/demo.mp4 \"Demonstrationsvideo\")"
+    "<!-- slide\ntype: content\nlayout: media\nmediaStage: slide\nmediaBackground: transparent\nvideoPoster: assets/poster.svg\nvideoCaptions: assets/demo.vtt\n-->\n## Unsichtbarer Bühnentitel\n@[video](assets/demo.mp4 \"Demonstrationsvideo\")"
   ], { quelle: { type: "own", title: "Eigenes Bild", author: "Autor" } }));
   assert.match(html, /class="slide-type-image layout-media media-stage-content/);
   assert.match(html, /data-media-fit="cover"/);
@@ -382,7 +382,7 @@ test("Medienlayout rendert Bild, Video, Beschriftung, Quelle und Vollbild semant
   assert.match(html, /class="media-fullscreen-button"/);
   assert.match(html, /class="media-caption">Kurze <strong>Beschriftung<\/strong>/);
   assert.match(html, /class="image-attribution"/);
-  assert.match(html, /layout-media media-stage-slide/);
+  assert.match(html, /layout-media media-stage-slide media-background-transparent/);
   assert.match(html, /<video[^>]+preload="metadata"[^>]+controls/);
   assert.match(html, /<track kind="captions"[^>]+demo\.vtt/);
   assert.doesNotMatch(html, /autoplay| muted/);

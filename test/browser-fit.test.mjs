@@ -237,7 +237,8 @@ test("Medienlayout, Browser-Vollbild und Video-Lebenszyklus funktionieren im Bro
     "<!-- slide\ntype: title\n-->\n# Phase 2B",
     "<!-- slide\ntype: image\nlayout: media\nmediaFit: contain\nbrowserFullscreen: true\nmediaBackground: black\n-->\n## Contain\n![Breites Testmotiv](assets/medienmotiv.svg)",
     "<!-- slide\ntype: image\nlayout: media\nmediaFit: cover\nmediaWidth: 70\nmediaHeight: 55\nmediaBackground: transparent\n-->\n## Cover reduziert\n![Breites Testmotiv](assets/medienmotiv.svg)",
-    "<!-- slide\ntype: image\nlayout: media\nmediaStage: slide\nmediaFit: cover\nbrowserFullscreen: true\nmediaCaption: Bühnenbeschriftung\n-->\n## Wird auf der Bühne ausgeblendet\n![Breites Testmotiv](assets/medienmotiv.svg)",
+    "<!-- slide\ntype: image\nlayout: media\nmediaStage: slide\nmediaFit: cover\nmediaBackground: transparent\nbrowserFullscreen: true\nmediaCaption: Bühnenbeschriftung\n-->\n## Wird auf der Bühne ausgeblendet\n![Breites Testmotiv](assets/medienmotiv.svg)",
+    "<!-- slide\ntype: image\nlayout: media\nmediaStage: slide\nmediaFit: contain\n-->\n## Schwarzer Standard\n![Breites Testmotiv](assets/medienmotiv.svg)",
     "<!-- slide\ntype: content\nlayout: media\nbrowserFullscreen: true\nvideoPoster: assets/video-poster.svg\nvideoCaptions: assets/demo.vtt\n-->\n## Video\n@[video](assets/demo.webm \"Kurzes Demonstrationsvideo\")"
   ]);
   await fs.rm(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
@@ -252,15 +253,19 @@ test("Medienlayout, Browser-Vollbild und Video-Lebenszyklus funktionieren im Bro
       assert.equal(result.slides[2].media.fit, "cover");
       assert.ok(result.slides[2].media.width < result.slides[1].media.width);
       assert.equal(result.slides[3].media.stage, "slide");
+      assert.equal(result.slides[3].media.viewportBackground, "rgba(0, 0, 0, 0)");
+      assert.notEqual(result.slides[3].media.slideShellBackground, "rgb(0, 0, 0)");
       assert.ok(result.slides[3].media.height > result.slides[3].slideHeight * .95);
       assert.ok(result.slides[3].media.primaryHeight > result.slides[3].media.height * .95);
       assert.ok(result.slides[3].media.primaryWidth > result.slides[3].media.width * .95);
-      assert.equal(result.slides[4].media.kind, "video");
-      assert.equal(result.slides[4].media.hasPoster, true);
-      assert.equal(result.slides[4].media.captionTracks, 1);
-      assert.equal(result.slides[4].media.controls, true);
-      assert.equal(result.slides[4].media.autoplay, false);
-      assert.equal(result.slides[4].media.muted, false);
+      assert.equal(result.slides[4].media.viewportBackground, "rgb(0, 0, 0)");
+      assert.equal(result.slides[4].media.slideShellBackground, "rgb(0, 0, 0)");
+      assert.equal(result.slides[5].media.kind, "video");
+      assert.equal(result.slides[5].media.hasPoster, true);
+      assert.equal(result.slides[5].media.captionTracks, 1);
+      assert.equal(result.slides[5].media.controls, true);
+      assert.equal(result.slides[5].media.autoplay, false);
+      assert.equal(result.slides[5].media.muted, false);
       assert.ok(result.slides.filter(slide => slide.media).every(slide => !slide.media.fullscreenButtonNavigationOverlap));
     }
 
@@ -271,7 +276,7 @@ test("Medienlayout, Browser-Vollbild und Video-Lebenszyklus funktionieren im Bro
       const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
       await page.goto(url, { waitUntil: "load" });
       await page.waitForFunction(() => window.Reveal?.isReady?.() && window.PresentationMedia);
-      await page.evaluate(() => window.Reveal.slide(4));
+      await page.evaluate(() => window.Reveal.slide(5));
       await page.locator(".present .media-fullscreen-button").click();
       await page.waitForFunction(() => Boolean(document.fullscreenElement));
       const before = await page.locator(".present video").evaluate(video => {

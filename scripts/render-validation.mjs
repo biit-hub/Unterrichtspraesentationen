@@ -71,6 +71,8 @@ export async function validateRenderedOutput(out, options = {}) {
         const footerRect = footer?.getBoundingClientRect();
         const controlsRect = controls?.getBoundingClientRect();
         const mediaStage = slide?.querySelector(".media-stage");
+        const mediaViewport = mediaStage?.querySelector(".media-viewport");
+        const slideShell = slide?.querySelector(".slide-shell");
         const primaryMedia = mediaStage?.querySelector(".primary-media");
         const mediaButton = mediaStage?.querySelector(".media-fullscreen-button:not([hidden])");
         const mediaRect = mediaStage?.getBoundingClientRect();
@@ -160,6 +162,8 @@ export async function validateRenderedOutput(out, options = {}) {
           height: mediaRect?.height || 0,
           primaryWidth: primaryRect?.width || 0,
           primaryHeight: primaryRect?.height || 0,
+          viewportBackground: mediaViewport ? getComputedStyle(mediaViewport).backgroundColor : "",
+          slideShellBackground: slideShell ? getComputedStyle(slideShell).backgroundColor : "",
           fullscreenButton: Boolean(mediaButton),
           fullscreenButtonNavigationOverlap: intersects(mediaButtonRect, controlsRect),
           hasPoster: primaryMedia?.tagName === "VIDEO" && Boolean(primaryMedia.getAttribute("poster")),

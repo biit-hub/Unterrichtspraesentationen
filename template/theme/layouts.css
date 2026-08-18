@@ -528,8 +528,11 @@ details summary {
   position: absolute;
   width: 1px;
 }
-.layout-media.media-stage-slide.no-slide-header.no-slide-footer .slide-shell {
+.layout-media.media-stage-slide.media-background-black.no-slide-header.no-slide-footer .slide-shell {
   background: #000;
+  grid-template-rows: minmax(0, 1fr);
+}
+.layout-media.media-stage-slide.no-slide-header.no-slide-footer .slide-shell {
   grid-template-rows: minmax(0, 1fr);
 }
 .media-stage-slide .slide-content {

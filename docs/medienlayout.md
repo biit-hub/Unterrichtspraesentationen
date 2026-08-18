@@ -64,6 +64,16 @@ Erlaubte Videoformate sind `.mp4` und `.webm`; Untertitel müssen als lokale `.v
 
 `mediaStage: content` respektiert Header, Titel, Footer und Navigation. `mediaStage: slide` füllt die Folie und blendet Header, Titel, Footer, Fortschritt sowie die lokale Quellenzeile aus; die zentrale Quellenfolie bleibt erhalten. Die Browser-Vollbild-Schaltfläche ist eine echte Nutzeraktion und wird ausgeblendet, wenn die Fullscreen API nicht verfügbar ist. Im Druck erscheint sie nie.
 
+Der schwarze Hintergrund bleibt der Standard. Für transparente PNG- oder SVG-Dateien mit dunklen Inhalten kann er pro Folie deaktiviert werden:
+
+```yaml
+layout: media
+mediaStage: slide
+mediaBackground: transparent
+```
+
+Bei `mediaStage: slide` gilt der gewählte Hintergrund auch für die gesamte Folienfläche. `transparent` zeigt deshalb den normalen Folienhintergrund; `theme` verwendet die Akzentfarbe und `black` die schwarze Medienbühne.
+
 ## Dateien und Grenzen
 
 Lokale Medienpfade sind relativ zum Präsentationsordner, verwenden `/`, müssen exakt zur Gross-/Kleinschreibung der Datei passen und dürfen den Ordner nicht mit `..` verlassen. Externe URLs sind nur mit Opt-in, exakter Allowlist und Click-to-load erlaubt. `data:`-URLs und absolute Pfade bleiben unzulässig. Lokale Assets werden inklusive Poster und VTT in Build und Moodle-ZIP kopiert.

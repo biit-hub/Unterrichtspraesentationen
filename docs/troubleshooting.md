@@ -35,6 +35,9 @@
 - **Chromium fehlt:** Einmal `npx playwright install chromium` ausführen.
 - **Port der Präsentationsvorschau belegt:** Einen freien Port wählen, zum Beispiel `npm run presentation:dev -- --path "…" --port 4180`.
 - **Port des Markdown-Editors belegt:** In PowerShell einen freien Port setzen: `$env:EDITOR_PORT=4181; npm run editor`.
+- **Port des Präsentations-Managers belegt:** In PowerShell einen freien Port setzen: `$env:MANAGER_PORT=4182; npm run manager`.
+- **Verknüpfungsoption ist deaktiviert:** Zuerst für HTML **Build** oder für das ZIP **Moodle** ausführen. Danach aktualisiert der Manager die Dateizustände automatisch.
+- **Verknüpfung öffnet kein Ziel mehr:** Das Repository oder `dist/` wurde wahrscheinlich verschoben. Die Verknüpfung im aktuellen Zielordner erneut über den Manager erzeugen.
 - **Editor kann nicht in die geöffnete Datei zurückschreiben:** Einen Chromium-basierten Browser verwenden oder die von **Speichern** heruntergeladene Markdown-Datei am gewünschten Ort ablegen.
 - **Lokales Bild erscheint im Editor nur als Platzhalter:** Beim Import einer einzelnen Markdown-Datei erhält der Browser keinen Zugriff auf benachbarte Assets. Der verbindliche Build prüft und rendert lokale Medien vollständig.
 - **Moodle zeigt nur Dateien:** ZIP entpacken und `index.html` als Hauptdatei festlegen.

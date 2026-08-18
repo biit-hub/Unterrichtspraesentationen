@@ -12,6 +12,8 @@ npm run editor
 
 Danach `http://127.0.0.1:4174` im Browser öffnen. Mit **Markdown öffnen** eine `.md`-Datei importieren. In Chromium-basierten Browsern schreibt **Speichern** in die geöffnete Datei zurück; andernfalls wird die Datei heruntergeladen. `Strg+O` und `Strg+S` funktionieren ebenfalls.
 
+Wird der Editor über den [Präsentations-Manager](../manager/README.md) geöffnet, lädt er die `slides.md` der dort ausgewählten Präsentation automatisch. **Speichern** schreibt sie in diesem Modus direkt zurück. Der serverseitige Zugriff ist auf `slides.md` unter `presentations/` begrenzt.
+
 Die Vorschau führt aus Sicherheitsgründen weder Skripte noch individuelles HTML aus. Lokale Bilder werden beim Import einer einzelnen Markdown-Datei als beschriftete Platzhalter dargestellt, weil der Browser keinen Zugriff auf benachbarte Asset-Dateien erhält. Der verbindliche Präsentations-Build bleibt `npm run presentation:build -- --path ...`.
 
 ## Schreibassistent

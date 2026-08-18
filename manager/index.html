@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Präsentations-Manager</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div><span class="eyebrow">Unterrichtspräsentationen</span><h1>Präsentations-Manager</h1></div>
+    <span id="connection" class="connection">Wird verbunden …</span>
+  </header>
+  <main>
+    <section class="card selection-card" aria-labelledby="selection-title">
+      <div class="section-heading"><div><span class="step">1</span><h2 id="selection-title">Präsentation auswählen</h2></div><button id="refresh" class="button quiet" type="button">Aktualisieren</button></div>
+      <label for="presentation">Präsentation</label>
+      <select id="presentation"><option>Lade Präsentationen …</option></select>
+      <div id="meta" class="meta"></div>
+      <div class="row status-row">
+        <label for="status">Zustand</label>
+        <select id="status"></select>
+        <button id="save-status" class="button" type="button">Status speichern</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="actions-title">
+      <div class="section-heading"><div><span class="step">2</span><h2 id="actions-title">Aktion ausführen</h2></div></div>
+      <div class="actions">
+        <button class="action validate" data-action="validate" type="button"><span>✓</span><strong>Validieren</strong><small>Inhalt und Darstellung prüfen</small></button>
+        <button class="action dev" data-action="dev" type="button"><span>▶</span><strong>Dev</strong><small>Vorschau mit Live-Reload</small></button>
+        <button class="action build" data-action="build" type="button"><span>◆</span><strong>Build</strong><small>HTML-Ausgabe erzeugen</small></button>
+        <button class="action moodle" data-action="moodle" type="button"><span>⬇</span><strong>Moodle</strong><small>ZIP-Paket erstellen</small></button>
+      </div>
+      <div class="quick-links">
+        <button id="open-viewer" class="link-button" type="button" hidden>↗ Dev-Viewer öffnen</button>
+        <button id="stop-dev" class="link-button danger" type="button" hidden>■ Dev-Viewer stoppen</button>
+        <button id="open-editor" class="link-button" type="button">✎ Präsentation im Editor öffnen</button>
+      </div>
+    </section>
+
+    <section class="card output-card" aria-labelledby="output-title">
+      <div class="section-heading"><div><span class="step">3</span><h2 id="output-title">Ausgabe</h2></div><div><label class="details-toggle"><input id="details" type="checkbox"> Technische Details</label><button id="clear" class="button quiet" type="button">Leeren</button></div></div>
+      <div id="summary" class="summary empty" role="status">Noch keine Aktion ausgeführt.</div>
+      <pre id="output" aria-live="polite"></pre>
+    </section>
+
+    <section class="card shortcut-card" aria-labelledby="shortcut-title">
+      <div class="section-heading"><div><span class="step">4</span><h2 id="shortcut-title">Verknüpfungen ablegen</h2></div></div>
+      <p>Lege Verknüpfungen in deinem Unterlagenordner ab. Sie zeigen immer auf die aktuellen Dateien unter <code>dist</code>.</p>
+      <div class="shortcut-options">
+        <label><input id="shortcut-html" type="checkbox" checked> HTML-Viewer <span id="html-state"></span></label>
+        <label><input id="shortcut-moodle" type="checkbox" checked> Moodle-ZIP <span id="moodle-state"></span></label>
+      </div>
+      <button id="create-shortcuts" class="button primary" type="button">Zielordner wählen und Verknüpfungen erstellen</button>
+      <p id="shortcut-name" class="hint"></p>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

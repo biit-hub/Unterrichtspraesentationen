@@ -35,6 +35,7 @@ Text mit **Fettdruck** und einer Liste:
 const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map(element => [element.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), element]));
 const editor = elements.editor;
 let fileHandle = null;
+let managedPath = null;
 let fileName = "Unbenannt.md";
 let dirty = false;
 let renderTimer;
@@ -276,6 +277,16 @@ async function openDocument() {
 }
 
 async function saveDocument() {
+  if (managedPath) {
+    try {
+      const response = await fetch(`/api/document?path=${encodeURIComponent(managedPath)}`, { method: "PUT", headers: { "Content-Type": "text/markdown; charset=utf-8" }, body: editor.value });
+      if (!response.ok) throw new Error(await response.text());
+      dirty = false;
+      elements.saveState.textContent = "Gespeichert";
+      showToast(`${fileName} gespeichert`);
+      return;
+    } catch { showToast("Datei konnte nicht gespeichert werden."); return; }
+  }
   if (fileHandle) {
     try {
       const writable = await fileHandle.createWritable();
@@ -361,4 +372,17 @@ document.addEventListener("drop", async event => {
   if (file) setDocument(await file.text(), file.name);
 });
 
-setDocument(sample, "Unbenannt.md");
+async function loadManagedDocument() {
+  const requestedPath = new URLSearchParams(location.search).get("path");
+  if (!requestedPath) { setDocument(sample, "Unbenannt.md"); return; }
+  try {
+    const response = await fetch(`/api/document?path=${encodeURIComponent(requestedPath)}`);
+    if (!response.ok) throw new Error(await response.text());
+    managedPath = requestedPath;
+    setDocument(await response.text(), `${requestedPath.split("/").at(-1)} / slides.md`);
+    elements.openButton.hidden = true;
+    elements.newButton.hidden = true;
+  } catch { setDocument(sample, "Unbenannt.md"); showToast("Präsentation konnte nicht geladen werden."); }
+}
+
+loadManagedDocument();

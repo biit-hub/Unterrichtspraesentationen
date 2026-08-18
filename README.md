@@ -13,6 +13,7 @@ npm install
 ## Schnellstart
 
 ```powershell
+npm run manager
 npm run presentation:create
 npm run presentation:dev -- --path "presentations/beispiel-lernfeld/cybersecurity"
 npm run presentation:validate -- --path "presentations/beispiel-lernfeld/cybersecurity"
@@ -20,6 +21,8 @@ npm run presentation:build -- --path "presentations/beispiel-lernfeld/cybersecur
 npm run presentation:moodle -- --path "presentations/beispiel-lernfeld/cybersecurity"
 npm run presentation:build-all
 ```
+
+Wer die Befehle und Präsentationspfade nicht von Hand eingeben möchte, startet mit `npm run manager` die lokale Bedienoberfläche unter `http://127.0.0.1:4175`. Dort lassen sich Präsentation und Status auswählen, Validierung, Dev-Viewer, Build und Moodle-Export starten sowie Windows-Verknüpfungen zu den erzeugten Dateien anlegen. Details stehen in der [Manager-Dokumentation](manager/README.md).
 
 ## Markdown-Editor
 
@@ -61,3 +64,4 @@ Folien unterstützen zusätzlich automatische Inhaltsverzeichnisse (`type: table
 - [GitHub Pages](docs/github-pages.md)
 - [Fehlerbehebung](docs/troubleshooting.md)
 - [Präsentations-Markdown-Editor](editor/README.md)
+- [Präsentations-Manager](manager/README.md)

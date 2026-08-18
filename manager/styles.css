@@ -1,0 +1,37 @@
+:root { color-scheme: light; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #183248; background: #eef3f6; --blue:#087ea4; --navy:#173b55; --line:#d5e0e7; --green:#087f5b; --red:#c2414b; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.app-header { min-height: 118px; padding: 26px max(24px, calc((100vw - 1080px)/2)); display:flex; align-items:center; justify-content:space-between; color:white; background:linear-gradient(120deg,#173b55,#086c91); }
+.app-header h1 { margin:.15rem 0 0; font-size:clamp(1.55rem,3vw,2.2rem); }
+.eyebrow { font-size:.75rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#9edbed; }
+.connection { padding:.45rem .75rem; border-radius:999px; background:#ffffff20; font-size:.82rem; }
+.connection.online { background:#d1fae5; color:#065f46; }
+main { width:min(1080px,calc(100% - 32px)); margin:28px auto 60px; display:grid; gap:18px; }
+.card { padding:24px; background:white; border:1px solid var(--line); border-radius:14px; box-shadow:0 5px 18px #173b5510; }
+.section-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
+.section-heading > div { display:flex; align-items:center; gap:10px; }
+.section-heading h2 { margin:0; font-size:1.12rem; }
+.step { width:28px; height:28px; display:grid; place-items:center; color:white; background:var(--blue); border-radius:50%; font-weight:800; }
+label { display:block; font-size:.83rem; font-weight:750; color:#496373; }
+select { width:100%; margin-top:7px; padding:11px 38px 11px 12px; border:1px solid #b8c8d2; border-radius:8px; background:white; color:var(--navy); font:inherit; }
+.meta { min-height:22px; margin:11px 0 2px; color:#637b89; font-size:.85rem; }
+.row { display:flex; align-items:end; gap:12px; margin-top:18px; padding-top:18px; border-top:1px solid #e4ebef; }
+.row label { flex:1; }
+.button { min-height:40px; padding:0 16px; border:1px solid #aebfc9; border-radius:8px; background:white; color:var(--navy); font-weight:750; cursor:pointer; }
+.button:hover { border-color:var(--blue); }
+.button.primary { background:var(--blue); color:white; border-color:var(--blue); }
+.button.quiet { min-height:32px; color:#526b7a; }
+.actions { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.action { min-height:116px; padding:18px 12px; border:1px solid var(--line); border-radius:10px; background:#f8fafb; color:var(--navy); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.action > span { font-size:1.45rem; color:var(--blue); }.action strong{font-size:1rem}.action small{color:#647a88}.action:hover{border-color:var(--blue);transform:translateY(-1px)}
+.action.running { border-color:#d09600; background:#fff9df; }.action.success{border-color:#46a982;background:#effcf6}.action.failed{border-color:#d97078;background:#fff1f2}
+.quick-links { display:flex; flex-wrap:wrap; gap:18px; margin-top:18px; }
+.link-button { padding:0; border:0; background:none; color:#05779d; font:inherit; font-weight:750; text-decoration:underline; cursor:pointer; }.link-button.danger{color:var(--red)}
+.output-card pre { max-height:250px; overflow:auto; margin:12px 0 0; padding:15px; border-radius:9px; color:#dbeaf3; background:#102b3e; white-space:pre-wrap; font:13px/1.55 Consolas,monospace; }
+.output-card pre:not(.show-details) .technical { display:none; }
+.summary { padding:12px 14px; border-left:4px solid var(--blue); background:#eff8fb; border-radius:5px; }.summary.empty{color:#657b88;border-color:#aebfc9;background:#f5f7f8}.summary.success{border-color:var(--green);background:#ecfdf5}.summary.error{border-color:var(--red);background:#fff1f2}
+.details-toggle { display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-weight:500; }
+.shortcut-card p { color:#5b7280; }.shortcut-options { display:flex; gap:28px; margin:18px 0; }.shortcut-options label { font-size:.92rem; }.shortcut-options span.available{color:var(--green)}.shortcut-options span.missing{color:var(--red)}
+.hint { font-size:.84rem; }.shortcut-card code{background:#edf2f5;padding:.1rem .3rem;border-radius:4px}
+button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
+@media(max-width:760px){.actions{grid-template-columns:repeat(2,1fr)}.row{align-items:stretch;flex-direction:column}.row label,.row .button{width:100%}.shortcut-options{flex-direction:column;gap:12px}.section-heading{align-items:flex-start}.app-header{align-items:flex-start}.connection{margin-top:4px}}

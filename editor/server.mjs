@@ -15,9 +15,43 @@ const routes = new Map([
 ]);
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
 
+function slidesPath(id) {
+  if (typeof id !== "string" || !id || id.includes("\\") || id.split("/").includes("..")) throw new Error("Ungültige Präsentations-ID.");
+  const presentations = path.join(rootDir, "presentations");
+  const file = path.resolve(presentations, ...id.split("/"), "slides.md");
+  if (!file.startsWith(`${presentations}${path.sep}`)) throw new Error("Datei liegt ausserhalb des Präsentationsordners.");
+  return file;
+}
+
+async function requestText(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 10 * 1024 * 1024) throw new Error("Markdown-Datei ist zu gross.");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 const server = http.createServer(async (request, response) => {
   try {
-    const pathname = new URL(request.url, "http://localhost").pathname;
+    const url = new URL(request.url, "http://localhost");
+    const pathname = url.pathname;
+    if (pathname === "/api/document" && request.method === "GET") {
+      const file = slidesPath(url.searchParams.get("path"));
+      const body = await fs.readFile(file, "utf8");
+      response.writeHead(200, { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(body);
+      return;
+    }
+    if (pathname === "/api/document" && request.method === "PUT") {
+      const file = slidesPath(url.searchParams.get("path"));
+      await fs.writeFile(file, await requestText(request), "utf8");
+      response.writeHead(204, { "Cache-Control": "no-store" });
+      response.end();
+      return;
+    }
     const file = routes.get(pathname);
     if (!file) {
       response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
@@ -29,7 +63,7 @@ const server = http.createServer(async (request, response) => {
       "Content-Type": types[path.extname(file)] || "application/octet-stream",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; frame-src 'none'"
+      "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'none'"
     });
     response.end(body);
   } catch (error) {

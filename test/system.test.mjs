@@ -103,6 +103,44 @@ test("Spaltenmarker werden nur auf oberster Markdown-Ebene erkannt", () => {
   assert.equal(content.columns.length, 2);
   assert.match(content.columns[0].map(token => token.raw).join(""), /```md/);
 });
+test("Bilder akzeptieren optionale Breiten- und Höhenangaben direkt im Markdown", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    `<!-- slide
+type: content
+-->
+## Bildgrössen
+![Nur Breite](assets/breite.png){width=120}
+
+![Nur Höhe](assets/hoehe.png){height=90}
+
+![Beides](assets/beides.png "Titel"){width=160 height=100}
+
+![Ohne Grössenangabe](assets/standard.png)`
+  ]));
+  assert.match(html, /<img src="assets\/breite\.png" alt="Nur Breite" width="120">/);
+  assert.match(html, /<img src="assets\/hoehe\.png" alt="Nur Höhe" height="90">/);
+  assert.match(html, /<img src="assets\/beides\.png" alt="Beides" title="Titel" width="160" height="100">/);
+  assert.match(html, /<img src="assets\/standard\.png" alt="Ohne Grössenangabe">/);
+  assert.doesNotMatch(html, /\{(?:width|height)=/);
+});
+test("Bildgrössen bleiben in Animationen und Hinweisboxen am Bild", () => {
+  const html = buildHtml(presentationData([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    `<!-- slide
+type: content
+-->
+## Kombinationen
+<!-- animation: appear; trigger: click -->
+![Animiertes Bild](assets/animiert.png){height=90}
+<!-- animation:end -->
+
+> [!HINWEIS]
+> ![Miniatur](assets/miniatur.png){width=80}`
+  ]));
+  assert.match(html, /class="animation-group[^\"]*"[^>]*><p><img src="assets\/animiert\.png" alt="Animiertes Bild" height="90"><\/p>/);
+  assert.match(html, /callout-body[\s\S]*<img src="assets\/miniatur\.png" alt="Miniatur" width="80">/);
+});
 test("Alle Hinweisboxen, Titel, compact und Markdown werden semantisch gerendert", () => {
   const boxes = [
     "> [!FRAGE]\n> Warum?",

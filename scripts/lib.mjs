@@ -781,6 +781,44 @@ export function formatSource(s) {
 function escapeHtml(x) { return String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 function escapeAttr(x) { return escapeHtml(x).replace(/'/g, "&#39;"); }
 function iconName(category) { return CATEGORIES.includes(category) ? category : "content"; }
+function parseImageSizeAttributes(value) {
+  const match = String(value || "").match(/^\{((?:(?:width|height)=\d+)(?:\s+(?:width|height)=\d+)*)\}/i);
+  if (!match) return null;
+  const entries = [...match[1].matchAll(/(width|height)=(\d+)/gi)];
+  const attributes = {};
+  for (const [, name, rawValue] of entries) {
+    const key = name.toLowerCase();
+    const number = Number(rawValue);
+    if (attributes[key] !== undefined || number < 1 || number > 4000) return null;
+    attributes[key] = number;
+  }
+  return { raw: match[0], attributes };
+}
+function attachImageSizeAttributes(tokens) {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    const next = tokens[index + 1];
+    if (token.type === "image" && next?.type === "text") {
+      const parsed = parseImageSizeAttributes(next.raw ?? next.text);
+      if (parsed) {
+        token.imageSize = parsed.attributes;
+        next.raw = String(next.raw ?? "").slice(parsed.raw.length);
+        next.text = String(next.text ?? "").slice(parsed.raw.length);
+        if (!next.raw && !next.text) tokens.splice(index + 1, 1);
+      }
+    }
+    if (token.tokens) attachImageSizeAttributes(token.tokens);
+    if (token.items) for (const item of token.items) if (item.tokens) attachImageSizeAttributes(item.tokens);
+  }
+  return tokens;
+}
+const markdownRenderer = new marked.Renderer();
+markdownRenderer.image = token => {
+  const title = token.title ? ` title="${escapeAttr(token.title)}"` : "";
+  const width = token.imageSize?.width ? ` width="${token.imageSize.width}"` : "";
+  const height = token.imageSize?.height ? ` height="${token.imageSize.height}"` : "";
+  return `<img src="${escapeAttr(token.href)}" alt="${escapeAttr(token.text)}"${title}${width}${height}>`;
+};
 function prepareMarkdown(text, numbers, sources, config) {
   let cleaned = cleanSlideMarkdown(text);
   cleaned = cleaned.replace(/^([ \t]*(?:>[ \t]*)?)<!--\s*image-source:\s*([a-z0-9-]+)\s*-->[ \t]*$/gim, (_, prefix, key) => {
@@ -801,7 +839,7 @@ function transformCallouts(tokens) {
     if (header && CALLOUT_TYPES[header.type] && header.modifiers.every(modifier => CALLOUT_MODIFIERS.includes(modifier))) {
       const definition = CALLOUT_TYPES[header.type];
       const bodyTokens = transformCallouts(marked.lexer(header.body, { gfm: true }));
-      const bodyHtml = marked.parser(bodyTokens, { gfm: true });
+      const bodyHtml = marked.parser(attachImageSizeAttributes(bodyTokens), { gfm: true, renderer: markdownRenderer });
       const titleHtml = marked.parseInline(header.title || definition.title, { gfm: true });
       const compact = header.modifiers.includes("compact") ? " callout-compact" : "";
       const typeClass = header.type.toLowerCase();
@@ -816,7 +854,7 @@ function transformCallouts(tokens) {
   return transformed;
 }
 function renderTokenGroup(tokens) {
-  return marked.parser(transformCallouts(tokens), { gfm: true });
+  return marked.parser(attachImageSizeAttributes(transformCallouts(tokens)), { gfm: true, renderer: markdownRenderer });
 }
 function animationAttributes(group, sequence) {
   sequence.order += 1;

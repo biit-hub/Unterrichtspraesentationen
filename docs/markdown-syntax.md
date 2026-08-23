@@ -205,6 +205,10 @@ Die ältere Fragment-Schreibweise bleibt kompatibel. Für neue schrittweise Inha
 ```markdown
 ![Aussagekräftiger Alt-Text](assets/grafik.png)
 
+![Kompaktes Porträt](assets/portraet.png){height=90}
+
+![Grafik mit fester Breite und Höhe](assets/grafik.png){width=160 height=100}
+
 <!-- image-source: eigene-grafik -->
 
 ```js [1|2-3]
@@ -214,6 +218,10 @@ console.log(72 ** laenge);
 
 $$n^l$$
 ```
+
+Direkt hinter einem Markdown-Bild kann die Darstellungsgrösse optional in Pixeln angegeben werden. Unterstützt werden `{width=120}`, `{height=90}` und die Kombination `{width=160 height=100}`. Zwischen Bild und Attributblock darf kein Leerzeichen stehen. Wird nur eine Dimension gesetzt, bleibt das Seitenverhältnis erhalten. Werden beide Dimensionen gesetzt, kann das Bild verzerrt werden. Gültig sind ganze Zahlen von 1 bis 4000; Bilder ohne Attributblock werden wie bisher gerendert.
+
+Bei `layout: media` weiterhin `mediaWidth` und `mediaHeight` im Folien-Metadatenblock verwenden. Die Bildattribute sind für normale Markdown-Bilder gedacht, beispielsweise in Inhalts- und Spaltenfolien, und können zusammen mit den Animationsdirektiven verwendet werden.
 
 Codezeilen werden über reveal-highlight markiert. Formeln werden lokal mit dem reveal-Math-Plugin gerendert. Interne Links können auf HTML-IDs (`[zur Aufgabe](#/folie-5)`) zeigen. Externe Links benötigen die vollständige URL. QR-Codes werden bewusst nicht automatisch erzeugt: Ein lokal erstelltes SVG/PNG kommt in `assets/` und wird wie jedes Bild mit Quelle dokumentiert.
 

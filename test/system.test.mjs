@@ -118,9 +118,9 @@ type: content
 
 ![Ohne Grössenangabe](assets/standard.png)`
   ]));
-  assert.match(html, /<img src="assets\/breite\.png" alt="Nur Breite" width="120">/);
-  assert.match(html, /<img src="assets\/hoehe\.png" alt="Nur Höhe" height="90">/);
-  assert.match(html, /<img src="assets\/beides\.png" alt="Beides" title="Titel" width="160" height="100">/);
+  assert.match(html, /<img src="assets\/breite\.png" alt="Nur Breite" width="120" style="width:120px">/);
+  assert.match(html, /<img src="assets\/hoehe\.png" alt="Nur Höhe" height="90" style="height:90px">/);
+  assert.match(html, /<img src="assets\/beides\.png" alt="Beides" title="Titel" width="160" height="100" style="width:160px;height:100px">/);
   assert.match(html, /<img src="assets\/standard\.png" alt="Ohne Grössenangabe">/);
   assert.doesNotMatch(html, /\{(?:width|height)=/);
 });
@@ -138,8 +138,8 @@ type: content
 > [!HINWEIS]
 > ![Miniatur](assets/miniatur.png){width=80}`
   ]));
-  assert.match(html, /class="animation-group[^\"]*"[^>]*><p><img src="assets\/animiert\.png" alt="Animiertes Bild" height="90"><\/p>/);
-  assert.match(html, /callout-body[\s\S]*<img src="assets\/miniatur\.png" alt="Miniatur" width="80">/);
+  assert.match(html, /class="animation-group[^\"]*"[^>]*><p><img src="assets\/animiert\.png" alt="Animiertes Bild" height="90" style="height:90px"><\/p>/);
+  assert.match(html, /callout-body[\s\S]*<img src="assets\/miniatur\.png" alt="Miniatur" width="80" style="width:80px">/);
 });
 test("Bildgrössen unterbrechen die Zuordnung einer Bildquelle nicht", async () => {
   const result = await validateMarkdown([

@@ -819,7 +819,12 @@ markdownRenderer.image = token => {
   const title = token.title ? ` title="${escapeAttr(token.title)}"` : "";
   const width = token.imageSize?.width ? ` width="${token.imageSize.width}"` : "";
   const height = token.imageSize?.height ? ` height="${token.imageSize.height}"` : "";
-  return `<img src="${escapeAttr(token.href)}" alt="${escapeAttr(token.text)}"${title}${width}${height}>`;
+  const styles = [
+    token.imageSize?.width ? `width:${token.imageSize.width}px` : "",
+    token.imageSize?.height ? `height:${token.imageSize.height}px` : ""
+  ].filter(Boolean);
+  const style = styles.length ? ` style="${styles.join(";")}"` : "";
+  return `<img src="${escapeAttr(token.href)}" alt="${escapeAttr(token.text)}"${title}${width}${height}${style}>`;
 };
 function prepareMarkdown(text, numbers, sources, config) {
   let cleaned = cleanSlideMarkdown(text);

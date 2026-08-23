@@ -1,0 +1,115 @@
+.phishing-hotspots {
+  align-items: start;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 2.2fr) minmax(250px, 0.8fr);
+  width: 100%;
+}
+
+.phishing-hotspot-image {
+  position: relative;
+  width: 100%;
+}
+
+.phishing-hotspot-image > img {
+  display: block;
+  height: auto;
+  margin: 0;
+  max-height: none;
+  width: 100%;
+}
+
+.phishing-hotspot {
+  align-items: center;
+  background: #0b5f8a;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  font: 700 18px/1 system-ui, sans-serif;
+  height: 34px;
+  justify-content: center;
+  left: var(--x);
+  padding: 0;
+  position: absolute;
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: 34px;
+  z-index: 2;
+}
+
+.phishing-hotspot:hover,
+.phishing-hotspot:focus-visible,
+.phishing-hotspot[aria-pressed="true"] {
+  background: #d94d18;
+  outline: 4px solid rgba(217, 77, 24, 0.3);
+  outline-offset: 2px;
+}
+
+.phishing-hotspot-info {
+  align-items: start;
+  background: #f5f7fb;
+  border: 2px solid #d7dfeb;
+  border-radius: 14px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: 42px minmax(0, 1fr);
+  min-height: 150px;
+  padding: 1rem;
+  width: 100%;
+}
+
+.phishing-hotspot-number {
+  align-items: center;
+  background: #0b5f8a;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  font-weight: 700;
+  height: 42px;
+  justify-content: center;
+  width: 42px;
+}
+
+.phishing-hotspot-info strong {
+  color: #12304c;
+  display: block;
+  font-size: 1.05em;
+  margin-bottom: 0.45rem;
+}
+
+.phishing-hotspot-info p {
+  margin: 0;
+}
+
+.phishing-hotspot-print {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .phishing-hotspots {
+    grid-template-columns: 1fr;
+  }
+
+  .phishing-hotspot-info {
+    min-height: 0;
+  }
+}
+
+@media print {
+  .phishing-hotspot {
+    display: none;
+  }
+
+  .phishing-hotspot-info {
+    display: none;
+  }
+
+  .phishing-hotspot-print {
+    display: block;
+    font-size: 0.65em;
+  }
+}

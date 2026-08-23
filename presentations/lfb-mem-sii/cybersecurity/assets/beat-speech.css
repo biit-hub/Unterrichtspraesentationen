@@ -1,0 +1,44 @@
+.beat-speech img[src$="Beat_Profilpicture.png"] {
+  display: block;
+  margin: 0 auto 0.8rem;
+}
+
+.beat-speech blockquote {
+  position: relative;
+  background: #f5f7fb;
+  border: 2px solid #d7dfeb;
+  border-radius: 22px;
+  box-sizing: border-box;
+  padding: 1rem 1.2rem;
+  width: 100%;
+  margin: 0 auto;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.beat-speech blockquote::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 18px solid #d7dfeb;
+}
+
+.beat-speech blockquote::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 14px solid #f5f7fb;
+}

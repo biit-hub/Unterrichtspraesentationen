@@ -3,6 +3,6 @@ learningField: LFB-MEM-SII
 topic: Cybersecurity
 status: draft
 externalMedia:
-  enabled: false
+  enabled: true
   privacyMode: click-to-load
   allowedHosts: []

@@ -1,2 +1,81 @@
 # Quellen nach Bedarf ergänzen. Anleitung: ../../../docs/quellen.md
-{}
+ai-generated-image:
+  type: ai-generated
+  title: KI generiertes Bild
+  author: Beat Sturzenegger mit OpenAI
+  platform: ChatGPT
+  year: 2026
+nordpass-passwords:
+  type: website
+  title: Die 200 häufigsten Passwörter
+  author: NordPass
+  shortAuthor: NordPass
+  year: 2025
+  url: "https://nordpass.com/de/most-common-passwords-list/"
+  accessed: "23.08.2026"
+phishing-screenshot:
+  type: own
+  title: Screenshot einer erhaltenen Phishing-Mail
+  author: Beat Sturzenegger
+  year: 2026
+  note: Persönlich erhaltene Phishing-Mail; Screenshot durch den Autor erstellt.
+hibp-snapchat:
+  type: website
+  title: Snapchat Data Breach
+  author: Have I Been Pwned
+  shortAuthor: HIBP
+  url: "https://haveibeenpwned.com/Breach/Snapchat"
+  accessed: "23.08.2026"
+hibp-dropbox:
+  type: website
+  title: Dropbox Data Breach
+  author: Have I Been Pwned
+  shortAuthor: HIBP
+  url: "https://haveibeenpwned.com/Breach/Dropbox"
+  accessed: "23.08.2026"
+hibp-adobe:
+  type: website
+  title: Adobe Data Breach
+  author: Have I Been Pwned
+  shortAuthor: HIBP
+  url: "https://haveibeenpwned.com/Breach/Adobe"
+  accessed: "23.08.2026"
+hibp-sony:
+  type: website
+  title: Sony Data Breach
+  author: Have I Been Pwned
+  shortAuthor: HIBP
+  url: "https://haveibeenpwned.com/Breach/Sony"
+  accessed: "23.08.2026"
+hibp-facebook:
+  type: website
+  title: Facebook Data Breach
+  author: Have I Been Pwned
+  shortAuthor: HIBP
+  url: "https://haveibeenpwned.com/Breach/Facebook"
+  accessed: "23.08.2026"
+youtube-carbanak:
+  type: video
+  title: "Carbanak: Der größte Banküberfall aller Zeiten"
+  author: Simplicissimus
+  platform: YouTube
+  year: 2020
+  url: "https://www.youtube.com/watch?v=brH-JY2779s"
+  accessed: "23.08.2026"
+youtube-password-interview:
+  type: video
+  title: What is Your Password?
+  author: Jimmy Kimmel Live
+  platform: YouTube
+  year: 2015
+  url: "https://www.youtube.com/watch?v=opRMrEfAIiI"
+  accessed: "23.08.2026"
+spiegel-mavis-wanczyk:
+  type: website
+  title: "Powerball-Jackpot geknackt: Mavis Wanczyk gewinnt 759 Millionen US-Dollar"
+  author: DER SPIEGEL / dpa
+  shortAuthor: DER SPIEGEL
+  year: 2017
+  url: "https://www.spiegel.de/panorama/gesellschaft/lotto-jackpot-mavis-wanczyk-gewinnt-759-millionen-dollar-und-kuendigt-a-1164469.html"
+  accessed: "23.08.2026"
+  note: Hintergrundquelle zur in der betrügerischen Spendenmail genannten Powerball-Gewinnerin; Bildnachweis des Artikels Patrick Mariathasan / DER SPIEGEL.

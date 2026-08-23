@@ -44,6 +44,7 @@ Nach dieser Unterrichtseinheit kann ich …
 <!-- slide
 type: table-of-contents
 section: Übersicht
+contentSize: 25
 -->
 
 ## Inhalt
@@ -67,6 +68,7 @@ layout: columns
 columns: 2
 columnWidths: [50, 50]
 classes: [beat-persona, beat-speech]
+contentSize: 28
 -->
 
 ## Das ist Beat
@@ -129,6 +131,8 @@ materials: Smartphone
 type: content
 section: Passwörter
 classes: [beat-speech]
+titleSize: 34
+contentSize: 24
 -->
 
 ## Beats Passwort
@@ -138,7 +142,7 @@ classes: [beat-speech]
 > „Ich weiss, man sollte sein Passwort nicht verraten, aber mein Passwort ist: `Beat2011!`<br>
 > Das kann ich mir gut merken: Beat ist mein Name und 2011 mein Geburtsjahr. Das Ausrufezeichen habe ich angehängt, weil ich ein Sonderzeichen benötigte. Und ehrlich gesagt bin ich zu faul, mir für jedes Login ein anderes Passwort zu merken.“
 
-![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=320}
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=300}
 <!-- image-source: ai-generated-image -->
 
 > [!FRAGE]
@@ -150,6 +154,8 @@ classes: [beat-speech]
 type: content
 section: Passwörter
 classes: [beat-speech]
+titleSize: 34
+contentSize: 24
 -->
 
 ## Passwortwechsel in Beats Firma
@@ -159,7 +165,7 @@ classes: [beat-speech]
 > „In meinem Lehrbetrieb nutze ich das gleiche Passwort. Ich muss es aber alle drei Monate ändern …<br>
 > Ich habe einfach eine Zahl hinten angehängt, die ich bei jedem Wechsel erhöhe.“
 
-![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=310}
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=280}
 <!-- image-source: ai-generated-image -->
 
 `Beat2011!1` → `Beat2011!2` → `Beat2011!3` → `Beat2011!4`
@@ -172,6 +178,7 @@ classes: [beat-speech]
 <!-- slide
 type: content
 section: Passwörter
+contentSize: 28
 -->
 
 ## Die beliebtesten Passwörter
@@ -216,6 +223,7 @@ section: Passwörter
 <!-- slide
 type: content
 section: Passwörter
+contentSize: 31
 -->
 
 ## Tipps für sichere Passwörter
@@ -249,6 +257,7 @@ Ein starkes Passwort hilft, aber es gibt mehrere Wege, an ein Login zu gelangen.
 <!-- slide
 type: content
 section: Logins knacken
+contentSize: 26
 -->
 
 ## Einfache Passwörter erraten
@@ -465,6 +474,7 @@ section: Logins knacken
 <!-- slide
 type: content
 section: Logins knacken
+contentSize: 29
 -->
 
 ## Wie erkenne ich eine verdächtige Mail?
@@ -495,6 +505,7 @@ section: Logins knacken
 <!-- slide
 type: content
 section: Phishing
+contentSize: 31
 -->
 
 ## Richtig mit verdächtigen Mails umgehen
@@ -611,6 +622,7 @@ Er probiert dieselben Zugangsdaten bei weiteren Diensten aus.
 <!-- slide
 type: content
 section: Datenleaks
+contentSize: 31
 -->
 
 ## Was macht der Angreifer mit den Accounts?
@@ -688,6 +700,7 @@ Dort kann geprüft werden, ob eine E-Mail-Adresse in bekannten Datenlecks aufget
 <!-- slide
 type: content
 section: Datenleaks
+contentSize: 27
 -->
 
 ## Bist du auch betroffen?
@@ -897,6 +910,7 @@ browserFullscreen: true
 <!-- slide
 type: content
 section: Cyberbedrohungen
+contentSize: 31
 -->
 
 ## Wo entstehen Schwachstellen?

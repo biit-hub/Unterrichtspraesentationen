@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import fs from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import test from "node:test";
@@ -37,5 +38,33 @@ test("Manager liefert Präsentationen und schützt Statuspfade", async t => {
   assert.match((await invalid.json()).error, /Ungültige|ausserhalb/);
 
   const page = await fetch(base);
-  assert.match(await page.text(), /Präsentations-Manager/);
+  const html = await page.text();
+  assert.match(html, /Präsentations-Manager/);
+  assert.match(html, /Neue Präsentation/);
+
+  const suffix = `${process.pid}-${Date.now()}`;
+  const learningField = `GUI Test ${suffix}`;
+  const topic = "Neue Präsentation";
+  const expectedId = `gui-test-${suffix}/neue-prasentation`;
+  const testRoot = path.join(ROOT, "presentations", `gui-test-${suffix}`);
+  t.after(() => fs.rm(testRoot, { recursive: true, force: true }));
+  const createdResponse = await fetch(`${base}/api/presentations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ learningField, topic, title: "Testpräsentation", subtitle: "Aus dem Manager", status: "draft" })
+  });
+  assert.equal(createdResponse.status, 201);
+  const created = (await createdResponse.json()).presentation;
+  assert.equal(created.id, expectedId);
+  assert.equal(created.status, "draft");
+  assert.equal(await fs.readFile(path.join(testRoot, "neue-prasentation", "presentation.yml"), "utf8").then(text => text.includes("Testpräsentation")), true);
+  assert.equal(await fs.stat(path.join(testRoot, "neue-prasentation", "assets")).then(stat => stat.isDirectory()), true);
+
+  const duplicate = await fetch(`${base}/api/presentations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ learningField, topic, title: "Nicht überschreiben", status: "draft" })
+  });
+  assert.equal(duplicate.status, 400);
+  assert.match((await duplicate.json()).error, /existiert bereits/);
 });

@@ -14,11 +14,12 @@ Danach `http://127.0.0.1:4175` öffnen. Der Manager ist ausschließlich über de
 
 ## Funktionen
 
-1. Eine Präsentation in der Combobox auswählen. Die Liste wird aus den Ordnern mit `presentation.yml` unter `presentations/` aufgebaut.
-2. Den Zustand mit `draft`, `review`, `published` oder `archived` setzen. **Status speichern** verändert nur `status` in der zugehörigen `presentation.yml`.
-3. **Validieren**, **Dev**, **Build** oder **Moodle** ausführen. Die Oberfläche zeigt eine verständliche Zusammenfassung; die vollständige Skriptausgabe ist über **Technische Details** verfügbar.
-4. Beim laufenden Dev-Server den angezeigten Link öffnen oder den Server wieder stoppen.
-5. **Präsentation im Editor öffnen** startet bei Bedarf den Markdown-Editor und lädt direkt die `slides.md` der ausgewählten Präsentation.
+1. Mit **Neue Präsentation** Lernfeld, Thema, Titel, optionalen Untertitel und Status erfassen. Der Manager erstellt den Themenordner mit Grundfolien, Quellen-Datei und leerem Medienordner, ohne vorhandene Präsentationen zu überschreiben.
+2. Eine Präsentation in der Combobox auswählen. Die Liste wird aus den Ordnern mit `presentation.yml` unter `presentations/` aufgebaut.
+3. Den Zustand mit `draft`, `review`, `published` oder `archived` setzen. **Status speichern** verändert nur `status` in der zugehörigen `presentation.yml`.
+4. **Validieren**, **Dev**, **Build** oder **Moodle** ausführen. Die Oberfläche zeigt eine verständliche Zusammenfassung; die vollständige Skriptausgabe ist über **Technische Details** verfügbar.
+5. Beim laufenden Dev-Server den angezeigten Link öffnen oder den Server wieder stoppen.
+6. **Präsentation im Editor öffnen** startet bei Bedarf den Markdown-Editor und lädt direkt die `slides.md` der ausgewählten Präsentation.
 
 Parallele Aktionen für unterschiedliche Zwecke sind möglich. Dieselbe Aktion kann für eine Präsentation nicht doppelt gestartet werden.
 

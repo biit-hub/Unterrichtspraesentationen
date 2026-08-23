@@ -24,19 +24,20 @@ section: Einstieg
 
 Nach dieser Unterrichtseinheit kann ich …
 
-typische Cyberbedrohungen erkennen und erklären. (LZ_9180 / LZ_9181)
+- typische Cyberbedrohungen erkennen, unterscheiden und erklären.
+  (LZ_9180 / LZ_9181)
 
-mögliche Schwachstellen erkennen und die Bedrohlichkeit einer Situation abschätzen. (LZ_9179)
+- menschliche und technische Schwachstellen erkennen und die Bedrohlichkeit einer Situation abschätzen.
+  (LZ_9179)
 
-wichtige Regeln und Verhaltensweisen zum Schutz vor Cyberangriffen nennen und anwenden. (LZ_9182)
+- wichtige Regeln und Verhaltensweisen zum Schutz vor Cyberangriffen nennen und in konkreten Situationen richtig reagieren.
+  (LZ_9182)
 
-erklären, warum unterschiedliche und schwer vorhersehbare Passwörter wichtig sind.
+- erklären, woran sichere und unsichere Passwörter erkannt werden können und warum für verschiedene Dienste unterschiedliche Passwörter wichtig sind.
 
-Phishing-Mails erkennen und angemessen darauf reagieren.
+- Phishing erkennen und erklären, wie bei einer verdächtigen Nachricht oder nach einem erfolgreichen Phishing-Angriff reagiert werden soll.
 
-erklären, warum Passwortwiederverwendung gefährlich ist.
-
-vorgegebene Schutzsoftware und Sicherheitsfunktionen anwenden. (LZ_9178)
+- erklären, welche Folgen gestohlene Zugangsdaten und Datenlecks haben können.
 
 ---
 
@@ -73,7 +74,7 @@ classes: [beat-persona, beat-speech]
 - Er hat gerade erst eine Lehre angefangen
 - Er wurde im Jahr 2011 geboren
 - Er spielt gerne Minecraft mit Freunden
-- Während dem Zocken kommuniziert er über Discord
+- Während des Zockens kommuniziert er über Discord
 - Er nutzt zahlreiche Onlinedienste wie ...
     - Minecraft
     - Discord
@@ -111,11 +112,11 @@ materials: Smartphone
 
 ## Wie ist dein Passwort aufgebaut?
 1. Nutze das WLAN der Schule!
-2. Scanne den QR-Code um die Umfrage zu öffnen.
+2. Scanne den QR-Code, um die Umfrage zu öffnen.
 3. Beantworte die Fragen ehrlich und anonym.
 
 > [!HINWEIS|compact]
-> Du verwendest ein Passwortmanager → die Fragen beziehen sich auf dein Masterpasswort<br>
+> Du verwendest einen Passwortmanager → die Fragen beziehen sich auf dein Masterpasswort<br>
 > Du verwendest **keinen** Passwortmanager → die Fragen beziehen sich auf ein häufig verwendetes Passwort
 
 > [!WARNUNG] Wichtig
@@ -134,10 +135,10 @@ classes: [beat-speech]
 
 <link rel="stylesheet" href="assets/beat-speech.css">
 
-> „Ich weiss man sollte sein Passwort nicht veraten, aber mein Passwort ist: `Beat2011!`<br>
+> „Ich weiss, man sollte sein Passwort nicht verraten, aber mein Passwort ist: `Beat2011!`<br>
 > Das kann ich mir gut merken: Beat ist mein Name und 2011 mein Geburtsjahr. Das Ausrufezeichen habe ich angehängt, weil ich ein Sonderzeichen benötigte. Und ehrlich gesagt bin ich zu faul, mir für jedes Login ein anderes Passwort zu merken.“
 
-![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=350}
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=320}
 <!-- image-source: ai-generated-image -->
 
 > [!FRAGE]
@@ -155,10 +156,10 @@ classes: [beat-speech]
 
 <link rel="stylesheet" href="assets/beat-speech.css">
 
-> „In meinem Lehrbetrieb nutze ich das gleiche Passwort. Ich muss es aber alle drei Monate ändern...<br>
+> „In meinem Lehrbetrieb nutze ich das gleiche Passwort. Ich muss es aber alle drei Monate ändern …<br>
 > Ich habe einfach eine Zahl hinten angehängt, die ich bei jedem Wechsel erhöhe.“
 
-![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=350}
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=310}
 <!-- image-source: ai-generated-image -->
 
 `Beat2011!1` → `Beat2011!2` → `Beat2011!3` → `Beat2011!4`
@@ -175,7 +176,7 @@ section: Passwörter
 
 ## Die beliebtesten Passwörter
 
-### Die häufigst verwendeten Passworter den Gen Z (1997 - 2007)
+### Die am häufigsten verwendeten Passwörter der Gen Z (1997–2007)
 | Rang | Passwort |
 | :---: | --- |
 | 1 | `12345` |
@@ -191,23 +192,14 @@ section: Passwörter
 
 [@nordpass-passwords]
 
-> [!HINWEIS]
-> Menschen wählen häufig ähnliche und leicht merkbare Passwörter.
-> Genau dieses Wissen nutzen Angreifer aus.
-
 ---
 
 <!-- slide
 type: content
-layout: columns
-columns: 2
-columnWidths: [50, 50]
 section: Passwörter
 -->
 
-## Zusammenfassung und Tipps
-
-### Typische Fehler
+## Typische Fehler bei Passwörtern
 
 - **Dasselbe Passwort** für mehrere Dienste verwenden
 - **Kurze Passwörter** verwenden
@@ -219,26 +211,28 @@ section: Passwörter
 > [!HINWEIS|compact]
 > Ein Passwort ist nicht automatisch sicher, nur weil es Gross- und Kleinbuchstaben, Zahlen und Sonderzeichen enthält.
 
-<!-- column -->
+---
 
-### Tipps für sichere Passwörter
-
-<!-- animation
-effect: appear
-trigger: click
+<!-- slide
+type: content
+section: Passwörter
 -->
 
-- Für jeden Dienst und Login ein **eigenes Passwort** verwenden
+## Tipps für sichere Passwörter
+
+- Für jeden Dienst und jedes Login ein **eigenes Passwort** verwenden
 - Möglichst **lange Passwörter** verwenden
 - Keine leicht erratbaren persönlichen Informationen verwenden
 - Einen **Passwortmanager** verwenden
 - Bei vielen Konten Passwörter **zufällig generieren lassen**
-- Alternativ eine **Eselsbrücke aus einem Satz** verwenden
-> „Ein Hund läuft über die Strasse, nachdem er an der Ampel dreimal bellt!“<br>
-> wird zu:<br>
-> `1HlüdS,ne@dA3b!`
+- Eine lange **Passphrase aus zufälligen Wörtern** verwenden, zum Beispiel `Wolke-Lampe-Kiesel-Zug`
+- Eine **Eselsbrücke aus einem Satz** verwenden:<br>
+  „Ein Hund läuft über die Strasse, nachdem er an der Ampel dreimal bellt!“ → `1HlüdS,ne@dA3b!`
 
-<!-- animation:end -->
+> [!WARNUNG]
+> Dieses öffentlich gezeigte Beispiel nicht als echtes Passwort verwenden.
+
+[@nist-passwords]
 
 ---
 
@@ -303,7 +297,7 @@ section: Logins knacken
 
 ## Beat erhält eine Mail 📧
 
-![Aussagekräftiger Alt-Text](assets/spotify_phishing.png)
+![Screenshot einer gefälschten Spotify-E-Mail mit auffälliger Absenderdomain und einer Schaltfläche zum Abgleich von Zahlungsdaten](assets/spotify_phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -338,7 +332,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/sbb-phishing.png)
+![Screenshot einer gefälschten SBB-E-Mail, die eine Rückerstattung für ein Zugticket verspricht](assets/sbb-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -350,7 +344,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/unknownAccount-phishing.png)
+![Screenshot einer Phishing-Mail zu einer angeblich fehlgeschlagenen Zahlung eines nicht genannten Kontos](assets/unknownAccount-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -362,7 +356,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/volksbank-phishing.png)
+![Screenshot einer gefälschten Volksbank-E-Mail, die zur Bestätigung eines angeblich deaktivierten Kontos auffordert](assets/volksbank-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -374,7 +368,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/swisscom-phishing.png)
+![Screenshot einer gefälschten Swisscom-E-Mail, die eine Rückerstattung wegen einer doppelt bezahlten Rechnung verspricht](assets/swisscom-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -386,7 +380,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/post-phishing.png)
+![Screenshot einer gefälschten E-Mail der Schweizerischen Post, die zur Zahlung angeblicher Versandkosten auffordert](assets/post-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -398,7 +392,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/post_express-phishing.png)
+![Screenshot einer gefälschten Post-Express-E-Mail, die wegen einer angeblich fehlgeschlagenen Zustellung zur Adressbestätigung auffordert](assets/post_express-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -410,7 +404,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/paypal-phishing.png)
+![Screenshot einer gefälschten PayPal-E-Mail, die zum Stornieren einer angeblich verdächtigen Zahlung auffordert](assets/paypal-phishing.png)
 
 <!-- image-source: phishing-screenshot -->
 
@@ -434,7 +428,7 @@ layout: media
 section: Logins knacken
 -->
 
-![Aussagekräftiger Alt-Text](assets/spende-quelle.png)
+![Ausschnitt eines Spiegel-Online-Artikels über den Powerball-Gewinn von Mavis Wanczyk](assets/spende-quelle.png)
 
 <!-- image-source: spiegel-mavis-wanczyk -->
 
@@ -450,14 +444,14 @@ section: Logins knacken
 ## Spam oder Phishing?
 
 ### Spam
-- unerwünsche Nachricht
+- unerwünschte Nachricht
 - häufig Werbung oder Massenversand
 - primäres Ziel nicht zwingend Diebstahl
 
 <!-- column -->
 
 ### Phishing
-- Angreifer möchte Empfänger zu einer Handlung bewegen
+- Angreifende möchten die empfangende Person zu einer Handlung bewegen
     - Zugangsdaten eingeben
     - Datei öffnen
     - Zahlung durchführen
@@ -520,7 +514,9 @@ section: Phishing
 - im Zweifel über einen bekannten, separaten Weg nachfragen
 
 > [!HINWEIS]
-> Banken senden nie einen Link per Mail.
+> Auch echte Banken können Links per E-Mail versenden. Öffne sensible Bankgeschäfte bei Unsicherheit über die bekannte App oder eine selbst eingegebene Webadresse und gib keine vertraulichen Daten auf Seiten ein, die du über einen E-Mail-Link geöffnet hast.
+
+[@bacs-phishing]
 
 ---
 
@@ -537,7 +533,7 @@ section: Phishing
 
 <link rel="stylesheet" href="assets/beat-speech.css">
 
-> „Oh nein. So kann ich auf dem Nachhause weg keine Musik hören! Schnell auf den Link klicken und die Zahlung überprüfen!“
+> „Oh nein. So kann ich auf dem Nachhauseweg keine Musik hören! Schnell auf den Link klicken und die Zahlung ausführen!“
 
 ![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=350}
 <!-- image-source: ai-generated-image -->
@@ -570,16 +566,16 @@ socialForm: Einzelarbeit
 materials: Smartphone
 -->
 
-# Demo: Phishing
+## Demo: Phishing
 
 1. Nutze das WLAN der Schule!
-2. Scanne den QR-Code, die dir die Lehrperson zeigt.
-3. Du wirst auf eine nachgebaute Loginseite weitergeleitet.
-4. Gib deinen Namen und irgendein eine Zeichenfolge als Passwort ein.
+2. Scanne den QR-Code, den dir die Lehrperson zeigt.
+3. Du wirst auf eine nachgebaute Login-Seite weitergeleitet.
+4. Gib deinen Namen und irgendeine Zeichenfolge als Passwort ein.
 
 > [!WARNUNG]
 > Gib **keine** echten Logindaten ein.<br>
-> Gib vorallem **kein** echtes Passwort von dir ein.
+> Gib vor allem **kein** echtes Passwort von dir ein.
 
 ---
 
@@ -643,25 +639,32 @@ section: Datenleaks
 
 ## Datenleaks
 
-Ein Datenleck entsteht, wenn Unbefugte auf Daten zugreifen oder diese kopieren können.
-Zum Beispiel bei einer Plattform wie Instagram.
+Ein Datenleck entsteht, wenn Unbefugte auf Daten zugreifen oder diese kopieren können,
+zum Beispiel bei einem Online-Dienst oder einer Plattform.
 
-### Welche Daten können betroffen sein?
+> [!HINWEIS]
+> Bei einem Datenleck werden nicht immer dieselben Informationen gestohlen.
+> Welche Daten betroffen sind, hängt vom jeweiligen Vorfall ab.
+
+---
+
+<!-- slide
+type: content
+section: Datenleaks
+-->
+
+## Welche Daten können betroffen sein?
 
 - E-Mail-Adressen
-- Benutzernamen / echter Name
+- Benutzernamen und echte Namen
 - Telefonnummern
 - Adressen
 - Geburtsdaten
 - Passwörter oder Passwort-Hashes
 - weitere Konto- oder Profildaten
 
-> [!HINWEIS]
-> Bei einem Datenleck werden nicht immer dieselben Informationen gestohlen.
-> Welche Daten betroffen sind, hängt vom jeweiligen Vorfall ab.
-
 > [!FRAGE]
-> Was kann passieren, wenn E-Mail-Adresse und Passwort gemeinsam in einem Datenleck auftauchen?
+> Wofür können die Informationen jeweils interessant sein?
 
 ---
 
@@ -672,16 +675,25 @@ section: Datenleaks
 
 ## Woher weiss ich, ob meine Daten betroffen waren?
 
-Es gibt Dienste, die öffentlich bekannte Datenleaks dokumentieren.
+Es gibt Dienste, die öffentlich bekannte Datenlecks dokumentieren.
 
 ### Have I Been Pwned?
 
-Dort kann geprüft werden, ob eine E-Mail-Adresse in bekannten Datenleaks aufgetaucht ist.
+Dort kann geprüft werden, ob eine E-Mail-Adresse in bekannten Datenlecks aufgetaucht ist.
 
+[@hibp-service]
 
+---
 
-> [!FRAGE] Bist du auch betroffen?
-> Prüfe, ob deine Mail auch in einem Datenleak aufgetaucht ist.<br>
+<!-- slide
+type: content
+section: Datenleaks
+-->
+
+## Bist du auch betroffen?
+
+> [!FRAGE]
+> Prüfe, ob deine E-Mail-Adresse in einem bekannten Datenleck aufgetaucht ist.<br>
 > Besuche dazu die Seite [haveibeenpwned.com](https://haveibeenpwned.com/)
 
 > [!WARNUNG] Privatsphäre
@@ -853,7 +865,7 @@ section: Cyberbedrohungen
 
 ### Mensch und Organisation
 
-Angreifer versuchen Menschen dazu zu bringen, etwas zu tun, das ihnen Zugang ermöglicht.
+Angreifer versuchen, Menschen dazu zu bringen, etwas zu tun, das ihnen Zugang ermöglicht.
 
 Beispiele:
 
@@ -913,7 +925,7 @@ section: Cyberbedrohungen
 
 ## Beispiel: DarkSword
 
-**DarkSword** ist eine Angriffskette, die mehrere Sicherheitslücken in älteren iOS-Versionen (iOS 18.4–18.7) miteinander kombiniert.
+**DarkSword** ist eine webbasierte Angriffskette, die mehrere Sicherheitslücken in älteren iOS-Versionen miteinander kombiniert.
 
 Ein möglicher Ablauf:
 
@@ -923,11 +935,21 @@ Ein möglicher Ablauf:
 4. Schadsoftware kann auf dem Gerät ausgeführt werden
 5. Angreifer können auf Daten und Funktionen des Geräts zugreifen
 
+---
+
+<!-- slide
+type: content
+section: Cyberbedrohungen
+-->
+
+## Was lernen wir aus DarkSword?
+
 > [!WARNUNG]
 > Für einen erfolgreichen Angriff musste das Opfer nicht zwingend ein Passwort eingeben oder bewusst eine Datei installieren.
 
 > [!HINWEIS]
-> Die von DarkSword verwendeten bekannten Sicherheitslücken wurden inzwischen mit iOS-Updates geschlossen.
+> Apple hat die zu DarkSword gehörenden Korrekturen erstmals 2025 ausgeliefert. Aktuelle Sicherheitsupdates sollten deshalb zeitnah installiert werden.
+> [@apple-darksword]
 
 ### Schlussfolgerung
 

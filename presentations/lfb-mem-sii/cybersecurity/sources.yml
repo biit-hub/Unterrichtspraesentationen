@@ -13,12 +13,34 @@ nordpass-passwords:
   year: 2025
   url: "https://nordpass.com/de/most-common-passwords-list/"
   accessed: "23.08.2026"
+nist-passwords:
+  type: website
+  title: How Do I Create a Good Password?
+  author: National Institute of Standards and Technology
+  shortAuthor: NIST
+  year: 2024
+  url: "https://www.nist.gov/cybersecurity-and-privacy/how-do-i-create-good-password"
+  accessed: "23.08.2026"
+bacs-phishing:
+  type: website
+  title: E-Mails sicher verwenden
+  author: Bundesamt für Cybersicherheit
+  shortAuthor: BACS
+  url: "https://www.ncsc.admin.ch/ncsc/de/home/infos-fuer/infos-private/aktuelle-themen/umgang-mit-e-mails.html"
+  accessed: "23.08.2026"
 phishing-screenshot:
   type: own
   title: Screenshot einer erhaltenen Phishing-Mail
   author: Beat Sturzenegger
   year: 2026
   note: Persönlich erhaltene Phishing-Mail; Screenshot durch den Autor erstellt.
+hibp-service:
+  type: website
+  title: Have I Been Pwned
+  author: Have I Been Pwned
+  shortAuthor: HIBP
+  url: "https://haveibeenpwned.com/"
+  accessed: "23.08.2026"
 hibp-snapchat:
   type: website
   title: Snapchat Data Breach
@@ -79,3 +101,11 @@ spiegel-mavis-wanczyk:
   url: "https://www.spiegel.de/panorama/gesellschaft/lotto-jackpot-mavis-wanczyk-gewinnt-759-millionen-dollar-und-kuendigt-a-1164469.html"
   accessed: "23.08.2026"
   note: Hintergrundquelle zur in der betrügerischen Spendenmail genannten Powerball-Gewinnerin; Bildnachweis des Artikels Patrick Mariathasan / DER SPIEGEL.
+apple-darksword:
+  type: website
+  title: About the security content of iOS 18.7.7 and iPadOS 18.7.7
+  author: Apple
+  shortAuthor: Apple
+  year: 2026
+  url: "https://support.apple.com/en-us/126793"
+  accessed: "23.08.2026"

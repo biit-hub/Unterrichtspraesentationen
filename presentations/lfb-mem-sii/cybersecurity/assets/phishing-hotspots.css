@@ -2,7 +2,7 @@
   align-items: start;
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(0, 2.2fr) minmax(250px, 0.8fr);
+  grid-template-columns: minmax(0, 2.05fr) minmax(250px, 0.95fr);
   width: 100%;
 }
 

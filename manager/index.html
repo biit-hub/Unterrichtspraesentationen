@@ -13,7 +13,7 @@
   </header>
   <main>
     <section class="card selection-card" aria-labelledby="selection-title">
-      <div class="section-heading"><div><span class="step">1</span><h2 id="selection-title">Präsentation auswählen</h2></div><button id="refresh" class="button quiet" type="button">Aktualisieren</button></div>
+      <div class="section-heading"><div><span class="step">1</span><h2 id="selection-title">Präsentation auswählen</h2></div><div class="heading-actions"><button id="create-presentation" class="button primary" type="button">+ Neue Präsentation</button><button id="refresh" class="button quiet" type="button">Aktualisieren</button></div></div>
       <label for="presentation">Präsentation</label>
       <select id="presentation"><option>Lade Präsentationen …</option></select>
       <div id="meta" class="meta"></div>
@@ -56,6 +56,27 @@
       <p id="shortcut-name" class="hint"></p>
     </section>
   </main>
+  <dialog id="create-dialog" aria-labelledby="create-dialog-title">
+    <form id="create-form">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">Neue Präsentation</span><h2 id="create-dialog-title">Grundangaben erfassen</h2></div>
+        <button id="close-create-dialog" class="icon-button" type="button" aria-label="Formular schliessen">×</button>
+      </div>
+      <p class="dialog-intro">Der Manager legt den Themenordner, die Grundfolien, die Quellen-Datei und einen leeren Medienordner an.</p>
+      <div class="form-grid">
+        <label>Lernfeld <input id="create-learning-field" name="learningField" type="text" maxlength="200" autocomplete="off" required></label>
+        <label>Thema <input id="create-topic" name="topic" type="text" maxlength="200" autocomplete="off" required></label>
+        <label class="form-wide">Präsentationstitel <input id="create-title" name="title" type="text" maxlength="200" autocomplete="off" required></label>
+        <label class="form-wide">Untertitel <span class="optional">optional</span><input id="create-subtitle" name="subtitle" type="text" maxlength="200" autocomplete="off"></label>
+        <label class="form-wide">Status <select id="create-status" name="status"></select></label>
+      </div>
+      <p id="create-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel-create" class="button" type="button">Abbrechen</button>
+        <button id="submit-create" class="button primary" type="submit">Präsentation erstellen</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

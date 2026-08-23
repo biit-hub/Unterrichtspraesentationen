@@ -19,6 +19,7 @@ async function loadPresentations(keepId = elements.presentation.value) {
   presentations = data.presentations; statuses = data.statuses;
   elements.presentation.innerHTML = presentations.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(label(item))}</option>`).join("");
   elements.status.innerHTML = statuses.map(status => `<option value="${status}">${statusLabel(status)}</option>`).join("");
+  elements.createStatus.innerHTML = statuses.map(status => `<option value="${status}">${statusLabel(status)}</option>`).join("");
   if (presentations.some(item => item.id === keepId)) elements.presentation.value = keepId;
   selectPresentation();
 }
@@ -85,6 +86,37 @@ function actionLabel(action) { return ({validate:"Validierung",dev:"Dev-Viewer",
 
 elements.presentation.addEventListener("change", selectPresentation);
 elements.refresh.addEventListener("click", () => loadPresentations());
+elements.createPresentation.addEventListener("click", () => {
+  elements.createError.hidden = true;
+  elements.createDialog.showModal();
+  elements.createLearningField.focus();
+});
+function closeCreateDialog() {
+  if (!elements.submitCreate.disabled) elements.createDialog.close();
+}
+elements.closeCreateDialog.addEventListener("click", closeCreateDialog);
+elements.cancelCreate.addEventListener("click", closeCreateDialog);
+elements.createDialog.addEventListener("click", event => {
+  if (event.target === elements.createDialog) closeCreateDialog();
+});
+elements.createForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  elements.createError.hidden = true;
+  elements.submitCreate.disabled = true;
+  try {
+    const values = Object.fromEntries(new FormData(elements.createForm));
+    const result = await api("/api/presentations", { method:"POST", body:JSON.stringify(values) });
+    elements.createDialog.close();
+    elements.createForm.reset();
+    await loadPresentations(result.presentation.id);
+    setSummary(`„${result.presentation.title}“ wurde erstellt und ausgewählt.`, "success");
+  } catch (error) {
+    elements.createError.textContent = error.message;
+    elements.createError.hidden = false;
+  } finally {
+    elements.submitCreate.disabled = false;
+  }
+});
 elements.saveStatus.addEventListener("click", async () => {
   try { const result = await api("/api/status", { method:"PUT", body:JSON.stringify({ id:selected.id, status:elements.status.value }) }); selected = result.presentation; await loadPresentations(selected.id); setSummary(`Status wurde auf „${statusLabel(selected.status)}“ gesetzt.`, "success"); }
   catch (error) { setSummary(error.message, "error"); }

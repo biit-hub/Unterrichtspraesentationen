@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 import { WebSocketServer } from "ws";
-import { ROOT, STATUSES, outputPath } from "../scripts/lib.mjs";
+import { ROOT, STATUSES, outputPath, slugify } from "../scripts/lib.mjs";
 
 const managerDir = path.dirname(fileURLToPath(import.meta.url));
 const presentationsRoot = path.join(ROOT, "presentations");
@@ -84,6 +84,119 @@ async function listPresentations() {
   }
   await visit(presentationsRoot);
   return found.sort((a, b) => `${a.learningField} ${a.title}`.localeCompare(`${b.learningField} ${b.title}`, "de-CH"));
+}
+
+function requiredSingleLine(value, label, { optional = false } = {}) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text && optional) return "";
+  if (!text) throw new Error(`${label} darf nicht leer sein.`);
+  if (text.length > 200) throw new Error(`${label} darf höchstens 200 Zeichen lang sein.`);
+  if (/\r|\n/.test(text)) throw new Error(`${label} darf nur eine Zeile enthalten.`);
+  return text;
+}
+
+async function createPresentation(input) {
+  const learningField = requiredSingleLine(input.learningField, "Lernfeld");
+  const topic = requiredSingleLine(input.topic, "Thema");
+  const title = requiredSingleLine(input.title, "Präsentationstitel");
+  const subtitle = requiredSingleLine(input.subtitle, "Untertitel", { optional: true });
+  const status = requiredSingleLine(input.status || "draft", "Status");
+  if (!STATUSES.includes(status)) throw new Error(`Status muss ${STATUSES.join(", ")} sein.`);
+
+  const learningFieldSlug = slugify(learningField);
+  const topicSlug = slugify(topic);
+  if (!learningFieldSlug || !topicSlug) throw new Error("Lernfeld und Thema müssen Buchstaben oder Zahlen enthalten.");
+  const id = `${learningFieldSlug}/${topicSlug}`;
+  const directory = presentationDir(id);
+  await fs.mkdir(path.dirname(directory), { recursive: true });
+  try {
+    await fs.mkdir(directory);
+  } catch (error) {
+    if (error.code === "EEXIST") throw new Error(`Die Präsentation „${id}“ existiert bereits; es wurde nichts überschrieben.`);
+    throw error;
+  }
+
+  try {
+    await fs.mkdir(path.join(directory, "assets"));
+    await fs.writeFile(path.join(directory, "presentation.yml"), YAML.stringify({
+      title,
+      ...(subtitle && { subtitle }),
+      learningField,
+      topic,
+      status,
+      externalMedia: { enabled: false, privacyMode: "click-to-load", allowedHosts: [] }
+    }), "utf8");
+    await fs.writeFile(path.join(directory, "sources.yml"), "# Quellen nach Bedarf ergänzen. Anleitung: ../../../docs/quellen.md\n{}\n", "utf8");
+    await fs.writeFile(path.join(directory, "slides.md"), `<!-- codex
+Optionale Bausteine:
+- Spalten: docs/spaltenlayout.md (layout: columns und Spaltenmarker)
+- Hinweisboxen: docs/hinweisboxen.md (> [!HINWEIS])
+- Lokale Einzelmedien: docs/medienlayout.md (layout: media)
+- Einfache Animationen: docs/animationen.md (<!-- animation ... -->)
+- Externe Medien (standardmässig aus): docs/externe-medien.md
+-->
+
+<!-- slide
+type: title
+-->
+
+# ${title}
+${subtitle ? `\n## ${subtitle}\n` : ""}
+---
+
+<!-- slide
+type: learning-goals
+section: Einstieg
+-->
+
+## Lernziele
+
+- Ich kann …
+
+---
+
+<!-- slide
+type: content
+section: Grundlagen
+-->
+
+## Inhalt
+
+Ergänzen Sie hier den Inhalt.
+
+---
+
+<!-- slide
+type: assignment
+section: Anwendung
+duration: 10 Minuten
+socialForm: Zweiergruppe
+submission: Moodle
+-->
+
+## Auftrag
+
+1. Bearbeitet …
+2. Vergleicht …
+
+---
+
+<!-- slide
+type: exit-ticket
+section: Abschluss
+-->
+
+## Exit-Ticket
+
+Notiere die wichtigste Erkenntnis.
+`, "utf8");
+  } catch (error) {
+    await fs.rm(directory, { recursive: true, force: true });
+    throw error;
+  }
+  const presentation = await readPresentation(id, directory);
+  broadcast({ type: "refresh" });
+  return presentation;
 }
 
 function broadcast(message) {
@@ -208,6 +321,9 @@ const server = http.createServer(async (request, response) => {
   try {
     const url = new URL(request.url, "http://localhost");
     if (request.method === "GET" && url.pathname === "/api/presentations") return sendJson(response, 200, { presentations: await listPresentations(), statuses: STATUSES });
+    if (request.method === "POST" && url.pathname === "/api/presentations") {
+      const body = await readJson(request); return sendJson(response, 201, { presentation: await createPresentation(body) });
+    }
     if (request.method === "PUT" && url.pathname === "/api/status") {
       const body = await readJson(request); return sendJson(response, 200, { presentation: await setStatus(body.id, body.status) });
     }

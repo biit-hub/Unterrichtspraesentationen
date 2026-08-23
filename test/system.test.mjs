@@ -141,6 +141,16 @@ type: content
   assert.match(html, /class="animation-group[^\"]*"[^>]*><p><img src="assets\/animiert\.png" alt="Animiertes Bild" height="90"><\/p>/);
   assert.match(html, /callout-body[\s\S]*<img src="assets\/miniatur\.png" alt="Miniatur" width="80">/);
 });
+test("Bildgrössen unterbrechen die Zuordnung einer Bildquelle nicht", async () => {
+  const result = await validateMarkdown([
+    "<!-- slide\ntype: title\n-->\n# Test",
+    "<!-- slide\ntype: content\n-->\n## Bild\n![Porträt](assets/portraet.png){height=90}\n<!-- image-source: eigenes-bild -->"
+  ].join("\n\n---\n\n"), "eigenes-bild:\n  type: own\n  title: Porträt\n  author: Test\n", {
+    "assets/portraet.png": "Testbild"
+  });
+  assert.deepEqual(result.errors, []);
+  assert.ok(!result.warnings.some(warning => warning.includes("keine image-source")));
+});
 test("Alle Hinweisboxen, Titel, compact und Markdown werden semantisch gerendert", () => {
   const boxes = [
     "> [!FRAGE]\n> Warum?",

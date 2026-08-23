@@ -749,7 +749,9 @@ export async function validate(dir) {
     for (const m of s.raw.matchAll(/!\[[^\]]*\]\((?!https?:|data:)([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
       const asset = path.resolve(dir, decodeURI(m[1]));
       try { await fs.access(asset); } catch { errors.push(`slides.md, Folie ${s.index}: Lokales Asset fehlt: ${m[1]}`); }
-      const tail = s.raw.slice(m.index + m[0].length, m.index + m[0].length + 150);
+      let tail = s.raw.slice(m.index + m[0].length, m.index + m[0].length + 150);
+      const imageSize = parseImageSizeAttributes(tail);
+      if (imageSize) tail = tail.slice(imageSize.raw.length);
       if (!/^\s*<!--\s*image-source:/i.test(tail)) warnings.push(`slides.md, Folie ${s.index}: Lokales Bild "${m[1]}" hat keine image-source.`);
     }
   }

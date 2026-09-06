@@ -24,20 +24,30 @@ section: Einstieg
 
 Nach dieser Unterrichtseinheit kann ich …
 
-- typische Cyberbedrohungen erkennen, unterscheiden und erklären.
+- typische Cyberbedrohungen erkennen, unterscheiden und erklären  
   (LZ_9180 / LZ_9181)
 
-- menschliche und technische Schwachstellen erkennen und die Bedrohlichkeit einer Situation abschätzen.
+- menschliche, organisatorische und technische Schwachstellen erkennen und die Bedrohlichkeit einer Situation abschätzen  
   (LZ_9179)
 
-- wichtige Regeln und Verhaltensweisen zum Schutz vor Cyberangriffen nennen und in konkreten Situationen richtig reagieren.
+- wichtige Regeln und Verhaltensweisen zum Schutz vor Cyberangriffen nennen und in konkreten Situationen richtig reagieren  
   (LZ_9182)
 
-- erklären, woran sichere und unsichere Passwörter erkannt werden können und warum für verschiedene Dienste unterschiedliche Passwörter wichtig sind.
+- sichere und unsichere Passwörter beurteilen und erklären, warum für verschiedene Dienste unterschiedliche Passwörter verwendet werden sollen.
 
-- Phishing erkennen und erklären, wie bei einer verdächtigen Nachricht oder nach einem erfolgreichen Phishing-Angriff reagiert werden soll.
+- erklären, wie Angreifer durch Phishing, Credential Stuffing und Datenlecks an Konten und Informationen gelangen können.
 
-- erklären, welche Folgen gestohlene Zugangsdaten und Datenlecks haben können.
+- Phishing erkennen, von Spam unterscheiden und erklären, wie bei einer verdächtigen Nachricht oder nach einem erfolgreichen Phishing-Angriff reagiert werden soll.
+
+- erklären, welche Folgen gestohlene Zugangsdaten und Datenlecks für einzelne Personen und Unternehmen haben können.
+
+- erklären, warum Sicherheitsupdates wichtig sind und welche Gefahr von ungepatchten Sicherheitslücken ausgehen kann.  
+  (LZ_9179 / LZ_9182)
+
+- erklären, wie Mehrfaktor-Authentifizierung (MFA) Konten zusätzlich schützt und die Faktoren Wissen, Besitz und Biometrie unterscheiden.
+
+- verschiedene MFA-Verfahren vergleichen und deren Vorteile, Nachteile und Schutzwirkung gegenüber Phishing einschätzen.  
+  (LZ_9179 / LZ_9182)
 
 ---
 

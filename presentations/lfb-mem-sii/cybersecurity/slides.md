@@ -18,9 +18,10 @@ type: title
 <!-- slide
 type: learning-goals
 section: Einstieg
+contentSize: 28
 -->
 
-## Lernziele
+## Lernziele (1/2)
 
 Nach dieser Unterrichtseinheit kann ich …
 
@@ -39,6 +40,18 @@ Nach dieser Unterrichtseinheit kann ich …
 
 - Phishing erkennen, von Spam unterscheiden und erklären, wie bei einer verdächtigen Nachricht oder nach einem erfolgreichen Phishing-Angriff reagiert werden soll.
 
+---
+
+<!-- slide
+type: learning-goals
+section: Einstieg
+contentSize: 28
+-->
+
+## Lernziele (2/2)
+
+Nach dieser Unterrichtseinheit kann ich …
+
 - erklären, welche Folgen gestohlene Zugangsdaten und Datenlecks für einzelne Personen und Unternehmen haben können.
 
 - erklären, warum Sicherheitsupdates wichtig sind und welche Gefahr von ungepatchten Sicherheitslücken ausgehen kann.  
@@ -48,6 +61,12 @@ Nach dieser Unterrichtseinheit kann ich …
 
 - verschiedene MFA-Verfahren vergleichen und deren Vorteile, Nachteile und Schutzwirkung gegenüber Phishing einschätzen.  
   (LZ_9179 / LZ_9182)
+
+- Schutzsoftware und Sicherheitsfunktionen auf einem Windows-Gerät anwenden.  
+  (LZ_9178)
+
+- erklären, warum Sicherheitsupdates wichtig sind, und den Update-Status eines Geräts überprüfen.  
+  (LZ_9178 / LZ_9179 / LZ_9182)
 
 ---
 
@@ -1211,5 +1230,153 @@ Euer Plakat soll folgende Fragen beantworten:
 7. **Wie gut schützt das Verfahren vor Phishing?**
 8. **Was passiert bei Verlust des benötigten Geräts oder Zugangsmittels?**
 9. Zeigt ein **konkretes Beispiel für eine Anmeldung**.
+
+---
+
+<!-- slide
+type: section
+-->
+
+## Computer schützen
+
+Schutzsoftware und Updates
+
+---
+
+<!-- slide
+type: content
+section: Schutzsoftware und Updates
+-->
+
+## Warum reicht MFA nicht aus?
+
+MFA schützt vor allem dein Konto.
+
+Aber dein Gerät kann trotzdem gefährdet sein durch:
+
+- Schadsoftware
+- unsichere Downloads
+- veraltete Programme
+- Sicherheitslücken
+- falsche Einstellungen
+
+> [!HINWEIS]
+> Cybersecurity besteht aus mehreren Schutzschichten.
+
+---
+
+<!-- slide
+type: content
+section: Schutzsoftware und Updates
+-->
+
+## Schutzsoftware
+
+Schutzsoftware hilft dabei, Bedrohungen zu erkennen und zu blockieren.
+
+Sie kann zum Beispiel:
+
+- Dateien und Downloads überprüfen
+- verdächtige Programme erkennen
+- laufende Aktivitäten überwachen
+- Bedrohungen blockieren oder isolieren
+- Netzwerkverbindungen mit einer Firewall kontrollieren
+
+> [!WARNUNG]
+> Schutzsoftware bietet keinen vollständigen Schutz.
+
+---
+
+<!-- slide
+type: assignment
+section: Schutzsoftware und Updates
+socialForm: Einzelarbeit
+materials: Moodle, Windows-Gerät
+duration: 45 Minuten
+-->
+
+## Lernpfad: Schutzsoftware und Updates
+
+Bearbeite den Lernpfad im Moodle.
+
+### Aufgabe
+
+1. Lies die Theorieblöcke.
+2. Beantworte die Kontrollfragen.
+3. Prüfe die Schutzsoftware auf deinem Gerät.
+4. Prüfe den Update-Status deines Geräts.
+5. Bearbeite die Praxisnachweise im Moodle.
+
+> [!WARNUNG]
+> Verändere keine Sicherheitseinstellungen und deaktiviere keine Schutzfunktionen.
+
+---
+
+<!-- slide
+type: content
+section: Schutzsoftware und Updates
+-->
+
+## Updates schliessen Sicherheitslücken
+
+Software kann Fehler enthalten.
+
+Manche Fehler sind Sicherheitslücken.
+
+Ein möglicher Ablauf:
+
+**Sicherheitslücke entdeckt**  
+↓  
+**Patch wird entwickelt**  
+↓  
+**Update wird veröffentlicht**  
+↓  
+**Update wird installiert**  
+↓  
+**Schwachstelle wird geschlossen**
+
+---
+
+<!-- slide
+type: content
+section: Schutzsoftware und Updates
+-->
+
+## Firmencomputer
+
+Auf Firmen- oder Schulgeräten können Schutzsoftware und Updates zentral verwaltet werden.
+
+Das ist meistens Absicht.
+
+Deshalb gilt:
+
+- keine Schutzfunktionen deaktivieren
+- keine Einschränkungen umgehen
+- keine unbekannte Sicherheitssoftware installieren
+- Vorgaben der IT befolgen
+- Auffälligkeiten melden
+
+> [!HINWEIS]
+> Zentral verwaltete Sicherheit ist Teil des Schutzkonzepts.
+
+---
+
+<!-- slide
+type: content
+section: Abschluss
+-->
+
+## Cybersecurity: das Wichtigste
+
+- Verwende sichere und unterschiedliche Passwörter.
+- Aktiviere MFA, wenn möglich.
+- Prüfe verdächtige Mails kritisch.
+- Melde Vorfälle frühzeitig.
+- Halte Geräte und Programme aktuell.
+- Nutze Schutzsoftware.
+- Befolge die Vorgaben der IT.
+
+> [!HINWEIS]
+> Sicherheit entsteht durch mehrere Schutzschichten.
 
 ---

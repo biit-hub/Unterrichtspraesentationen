@@ -497,7 +497,7 @@ contentSize: 29
 
 <ol class="phishing-hotspot-print"></ol>
 
-<script type="module" src="assets/phishing-hotspots.js"></script>
+<script src="assets/phishing-hotspots.js"></script>
 <!-- image-source: phishing-screenshot -->
 
 ---
@@ -681,56 +681,6 @@ section: Datenleaks
 ---
 
 <!-- slide
-type: content
-section: Datenleaks
--->
-
-## Woher weiss ich, ob meine Daten betroffen waren?
-
-Es gibt Dienste, die öffentlich bekannte Datenlecks dokumentieren.
-
-### Have I Been Pwned?
-
-Dort kann geprüft werden, ob eine E-Mail-Adresse in bekannten Datenlecks aufgetaucht ist.
-
-[@hibp-service]
-
----
-
-<!-- slide
-type: content
-section: Datenleaks
-contentSize: 27
--->
-
-## Bist du auch betroffen?
-
-> [!FRAGE]
-> Prüfe, ob deine E-Mail-Adresse in einem bekannten Datenleck aufgetaucht ist.<br>
-> Besuche dazu die Seite [haveibeenpwned.com](https://haveibeenpwned.com/)
-
-> [!WARNUNG] Privatsphäre
-> Du musst dein Ergebnis niemandem zeigen.
->
-> Gib kein Passwort ein.
-
-> [!HINWEIS]
-> Ein Treffer bedeutet nicht automatisch, dass dein aktuelles Passwort bekannt ist.
-
-<!-- animation
-effect: appear
-trigger: click
--->
-
-> [!Frage]
-> Was bedeutet ein Treffer eigentlich?
-> Was sollte man jetzt tun?
-
-<!-- animation:end -->
-
----
-
-<!-- slide
 type: image
 layout: media
 section: Datenleaks
@@ -801,6 +751,56 @@ section: Datenleaks
 ---
 
 <!-- slide
+type: content
+section: Datenleaks
+-->
+
+## Woher weiss ich, ob meine Daten betroffen waren?
+
+Es gibt Dienste, die öffentlich bekannte Datenlecks dokumentieren.
+
+### Have I Been Pwned?
+
+Dort kann geprüft werden, ob eine E-Mail-Adresse in bekannten Datenlecks aufgetaucht ist.
+
+[@hibp-service]
+
+---
+
+<!-- slide
+type: content
+section: Datenleaks
+contentSize: 27
+-->
+
+## Bist du auch betroffen?
+
+> [!FRAGE]
+> Prüfe, ob deine E-Mail-Adresse in einem bekannten Datenleck aufgetaucht ist.<br>
+> Besuche dazu die Seite [haveibeenpwned.com](https://haveibeenpwned.com/)
+
+> [!WARNUNG] Privatsphäre
+> Du musst dein Ergebnis niemandem zeigen.
+>
+> Gib kein Passwort ein.
+
+> [!HINWEIS]
+> Ein Treffer bedeutet nicht automatisch, dass dein aktuelles Passwort bekannt ist.
+
+<!-- animation
+effect: appear
+trigger: click
+-->
+
+> [!Frage]
+> Was bedeutet ein Treffer eigentlich?
+> Was sollte man jetzt tun?
+
+<!-- animation:end -->
+
+---
+
+<!-- slide
 type: section
 -->
 
@@ -866,6 +866,35 @@ trigger: click
 > Was konnten die Angreifer anschliessend tun?
 
 <!-- animation:end -->
+
+---
+
+<!-- slide
+type: assignment
+section: Cyberbedrohungen
+socialForm: Einzelarbeit
+materials: Moodle
+duration: 30 Minuten
+-->
+
+## Cyberbedrohungen kennenlernen
+
+### Aufgabe
+
+Bearbeite den Lernpfad "Cyberbedrohungen" im Moodle und informiere dich über verschiedene Cyberbedrohungen.
+
+### Moodle
+
+Kurs: **LFB_MEM_SII**  
+Kapitel: **Cybersecurity**  
+Aufgabe: **Cyberbedrohungen**
+
+> [!HINWEIS]
+> Achte besonders darauf:
+> - Wie funktioniert die Bedrohung?
+> - Was kann dabei passieren?
+> - Wie kann man sie erkennen?
+> - Wie kann man sich davor schützen?
 
 ---
 
@@ -998,29 +1027,177 @@ Deshalb:
 ---
 
 <!-- slide
-type: assignment
-section: Cyberbedrohungen
-socialForm: Einzelarbeit
-materials: Moodle
+type: section
 -->
 
-## Cyberbedrohungen kennenlernen
+## Wie schützen wir unsere Konten?
+
+Ein sicheres Passwort ist wichtig.
+
+Aber was passiert, wenn ein Angreifer das Passwort trotzdem kennt?
+
+---
+
+<!-- slide
+type: content
+section: Mehrfaktor-Authentifizierung
+classes: [beat-speech]
+-->
+
+## Bei Beat stimmt etwas nicht …
+
+<link rel="stylesheet" href="assets/beat-speech.css">
+
+> „Seit ein paar Tagen stimmt etwas mit meinen Accounts nicht mehr.
+>
+> Spotify schlägt mir plötzlich Musik vor, die ich überhaupt nicht höre.
+>
+> Und bei Netflix stehen Serien unter ‹Weiterschauen›, die ich gar nie angeschaut habe.“
+
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=330}
+
+> [!FRAGE]
+> Was ist wahrscheinlich passiert?
+
+---
+
+<!-- slide
+type: content
+section: Mehrfaktor-Authentifizierung
+classes: [beat-speech]
+-->
+
+## Was soll Beat jetzt tun?
+
+<link rel="stylesheet" href="assets/beat-speech.css">
+
+> „Offenbar benutzt jemand meine Accounts.
+>
+> Was soll ich jetzt machen?“
+
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=330}
+
+> [!FRAGE]
+> Welche Massnahmen würdet ihr Beat empfehlen?
+
+---
+
+<!-- slide
+type: content
+section: Mehrfaktor-Authentifizierung
+-->
+
+## Passwort ändern – reicht das?
+
+Das Passwort zu ändern ist jetzt wichtig.
+
+Aber:
+
+Wenn Beat sein neues Passwort erneut durch Phishing verliert, kann ein Angreifer wieder versuchen, sich anzumelden.
+
+> [!FRAGE]
+> Können wir für eine Anmeldung noch einen zusätzlichen Schutz einbauen?
+
+---
+
+<!-- slide
+type: content
+section: Mehrfaktor-Authentifizierung
+-->
+
+## Mehrfaktor-Authentifizierung
+
+Bei der **Mehrfaktor-Authentifizierung (MFA)** reicht ein Passwort allein nicht für die Anmeldung.
+
+Es werden mindestens zwei unterschiedliche Faktoren verwendet.
+
+### Drei Arten von Faktoren
+
+- **Wissen**  
+  Etwas, das du weisst → Passwort oder PIN
+
+- **Besitz**  
+  Etwas, das du besitzt → Smartphone, Smartcard oder Security Key
+
+- **Biometrie**  
+  Etwas, das zu dir gehört → Fingerabdruck oder Gesicht
+
+---
+
+<!-- slide
+type: content
+section: Mehrfaktor-Authentifizierung
+-->
+
+## Zwei Schritte sind nicht automatisch MFA
+
+### Passwort + PIN
+
+Beides ist:
+
+**Wissen**
+
+→ nur ein Faktor
+
+### Passwort + Smartphone
+
+- Passwort → **Wissen**
+- Smartphone → **Besitz**
+
+→ zwei unterschiedliche Faktoren
+
+> [!HINWEIS]
+> Bei MFA werden unterschiedliche Arten von Authentifizierungsfaktoren kombiniert.
+
+---
+
+<!-- slide
+type: assignment
+section: Mehrfaktor-Authentifizierung
+socialForm: Gruppenarbeit
+materials: Informationstext auf Moodle, Plakat
+duration: 45 Minuten
+-->
+
+## Gruppenauftrag: MFA-Verfahren
+
+Jede Gruppe beschäftigt sich mit **einem Verfahren zur sicheren Anmeldung**.
+
+Ihr erhaltet dazu einen Informationstext.
 
 ### Aufgabe
 
-Bearbeite den Lernpfad "Cyberbedrohungen" im Moodle und informiere dich über verschiedene Cyberbedrohungen.
+1. Lest den Informationstext sorgfältig durch.
+2. Sucht die wichtigsten Informationen heraus.
+3. Erstellt daraus ein **übersichtliches Plakat**.
 
-### Moodle
+> [!WARNUNG]
+> Übernehmt nicht einfach ganze Sätze aus dem Informationstext.
+>
+> Fasst die Informationen **in eigenen Worten** zusammen.
 
-Kurs: **LFB_MEM_SII**  
-Kapitel: **Cybersecurity**  
-Aufgabe: **Cyberbedrohungen**
+---
 
-> [!HINWEIS]
-> Achte besonders darauf:
-> - Wie funktioniert die Bedrohung?
-> - Was kann dabei passieren?
-> - Wie kann man sie erkennen?
-> - Wie kann man sich davor schützen?
+<!-- slide
+type: assignment
+section: Mehrfaktor-Authentifizierung
+socialForm: Gruppenarbeit
+materials: Informationstext auf Moodle, Plakat
+duration: 45 Minuten
+-->
+
+## Was gehört auf euer Plakat?
+
+Euer Plakat soll folgende Fragen beantworten:
+
+1. **Wie heisst das Verfahren?**
+2. **Wie funktioniert die Anmeldung?**
+3. **Welche Authentifizierungsfaktoren werden verwendet?**
+4. **Wo oder wofür wird das Verfahren eingesetzt?**
+5. **Welche Vorteile bietet das Verfahren?**
+6. **Welche Nachteile oder Risiken gibt es?**
+7. **Wie gut schützt das Verfahren vor Phishing?**
+8. **Was passiert bei Verlust des benötigten Geräts oder Zugangsmittels?**
+9. Zeigt ein **konkretes Beispiel für eine Anmeldung**.
 
 ---

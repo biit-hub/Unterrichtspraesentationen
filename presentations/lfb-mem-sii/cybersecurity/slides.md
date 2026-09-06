@@ -44,7 +44,7 @@ Nach dieser Unterrichtseinheit kann ich …
 <!-- slide
 type: table-of-contents
 section: Übersicht
-contentSize: 25
+contentSize: 18
 -->
 
 ## Inhalt
@@ -1054,7 +1054,8 @@ classes: [beat-speech]
 >
 > Und bei Netflix stehen Serien unter ‹Weiterschauen›, die ich gar nie angeschaut habe.“
 
-![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=330}
+![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=300}
+<!-- image-source: ai-generated-image -->
 
 > [!FRAGE]
 > Was ist wahrscheinlich passiert?
@@ -1076,6 +1077,7 @@ classes: [beat-speech]
 > Was soll ich jetzt machen?“
 
 ![Porträt des fiktiven Lernenden Beat mit dunklen Haaren und schwarzem Kapuzenpullover](assets/Beat_Profilpicture.png){height=330}
+<!-- image-source: ai-generated-image -->
 
 > [!FRAGE]
 > Welche Massnahmen würdet ihr Beat empfehlen?

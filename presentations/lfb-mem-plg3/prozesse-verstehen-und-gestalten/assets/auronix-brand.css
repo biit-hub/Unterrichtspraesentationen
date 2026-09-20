@@ -1,0 +1,12 @@
+.auronix-brand-slide .column-type-image img {
+  height: 190px;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 50%;
+  width: 100%;
+}
+
+.auronix-brand-slide .column-type-image .image-attribution {
+  display: block;
+  margin-top: 8px;
+}

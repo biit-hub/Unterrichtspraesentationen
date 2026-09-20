@@ -1,2 +1,20 @@
 # Quellen nach Bedarf ergänzen. Anleitung: ../../../docs/quellen.md
-{}
+auronix-logo:
+  type: ai-generated
+  title: Logo der fiktiven Auronix Systems AG
+  author: OpenAI ChatGPT
+  shortAuthor: OpenAI ChatGPT
+  year: 2026
+  note: Von ChatGPT generiert und am 13.09.2026 für die Präsentation bereitgestellt.
+flussdiagramm-pizzabestellung:
+  type: own
+  title: Flussdiagramm Pizzabestellung
+  author: Beat Sturzenegger
+  year: 2026
+  note: Mit Visual Paradigm erstellt.
+swimlane-pizzabestellung:
+  type: own
+  title: Swimlane-Diagramm Pizzabestellung
+  author: Beat Sturzenegger
+  year: 2026
+  note: Mit Visual Paradigm erstellt.

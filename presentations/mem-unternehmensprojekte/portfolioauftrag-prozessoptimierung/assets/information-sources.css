@@ -1,0 +1,63 @@
+.information-sources-slide .slide-content {
+  gap: 14px;
+}
+
+.information-source-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.information-source-card {
+  background: color-mix(in srgb, var(--slide-background) 92%, var(--slide-progress));
+  border: 1px solid color-mix(in srgb, var(--slide-progress) 34%, transparent);
+  border-radius: 12px;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.information-source-card img {
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+  height: auto;
+  object-fit: cover;
+  object-position: center 28%;
+  width: 100%;
+}
+
+.information-source-card figcaption {
+  display: grid;
+  font-size: 19px;
+  gap: 2px;
+  line-height: 1.16;
+  text-align: center;
+}
+
+.information-source-card figcaption span {
+  font-size: .82em;
+}
+
+@media (max-width: 700px) {
+  .information-source-grid {
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .information-source-card {
+    border-radius: 8px;
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .information-source-card img {
+    aspect-ratio: 1 / 1;
+  }
+
+  .information-source-card figcaption {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,8 @@
+# Quellen nach Bedarf ergänzen. Anleitung: ../../../docs/quellen.md
+informationsquellen-portraets:
+  type: ai-generated
+  title: Porträts der Informationsquellen der fiktiven Auronix Systems AG
+  author: Erstellt mit OpenAI ChatGPT
+  shortAuthor: OpenAI ChatGPT
+  year: 2026
+  note: KI-generierte Porträts für den Portfolioauftrag zur Prozessanalyse.

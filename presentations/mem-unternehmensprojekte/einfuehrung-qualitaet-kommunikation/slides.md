@@ -146,17 +146,29 @@ section: Kundenzufriedenheit
 > **Bewertung C** · ⭐⭐⭐  
 > Die Baugruppen funktionieren zuverlässig und sind sauber verarbeitet. Die Lieferung kam drei Tage zu spät, ohne dass uns jemand informierte. Jede Baugruppe war einzeln in viel Kunststoff verpackt.
 
-> [!FRAGE|compact]
-> Welcher Kunde ist vermutlich am zufriedensten?
+
+<style>
+.callout-frage.callout-compact:has(.kundenbewertung-frage) {
+  font-size: 24px;
+  margin-block: 4px;
+  padding-block: 4px;
+}
+.callout-frage.callout-compact:has(.kundenbewertung-frage) .callout-body p {
+  line-height: 1.2;
+}
+</style>
 
 > [!FRAGE|compact]
-> Welche Bewertung hilft Auronix am meisten und warum?
+> <span class="kundenbewertung-frage">Welcher Kunde ist vermutlich am zufriedensten?</span>
 
 > [!FRAGE|compact]
-> Was kann Auronix anhand der Rückmeldungen konkret verbessern?
+> <span class="kundenbewertung-frage">Welche Bewertung hilft Auronix am meisten und warum?</span>
 
 > [!FRAGE|compact]
-> Ist eine schlechtere Bewertung automatisch weniger wertvoll?
+> <span class="kundenbewertung-frage">Was kann Auronix anhand der Rückmeldungen konkret verbessern?</span>
+
+> [!FRAGE|compact]
+> <span class="kundenbewertung-frage">Ist eine schlechtere Bewertung automatisch weniger wertvoll?</span>
 
 
 <!-- notes

@@ -1,2 +1,27 @@
-# Quellen nach Bedarf ergänzen. Anleitung: ../../../docs/quellen.md
-{}
+kommunikationsquadrat:
+  type: website
+  title: Das Kommunikationsquadrat
+  author: Schulz von Thun Institut für Kommunikation
+  shortAuthor: Schulz von Thun Institut
+  url: "https://www.schulz-von-thun.de/die-modelle/das-kommunikationsquadrat"
+  accessed: "06.12.2026"
+werkstatt-sender:
+  type: ai-generated
+  title: Angespannter Mitarbeiter in einer Elektronikwerkstatt
+  author: Erstellt mit OpenAI
+werkstatt-empfaenger:
+  type: ai-generated
+  title: Verunsicherter Lernender in einer Elektronikwerkstatt
+  author: Erstellt mit OpenAI
+nonverbal-wirkung:
+  type: ai-generated
+  title: Drei Situationen zur Wirkung nonverbaler Kommunikation
+  author: Erstellt mit OpenAI
+nonverbal-arme:
+  type: ai-generated
+  title: Gespräch mit verschränkten Armen
+  author: Erstellt mit OpenAI
+nonverbal-smartphone:
+  type: ai-generated
+  title: Durch ein Smartphone abgelenkter Gesprächspartner
+  author: Erstellt mit OpenAI

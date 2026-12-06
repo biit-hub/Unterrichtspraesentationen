@@ -1,0 +1,30 @@
+.gruppenbildung input {
+  font: inherit;
+  font-size: .75em;
+  max-width: 100%;
+}
+
+.gruppenkarten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr));
+  gap: .55em;
+  margin-top: .6em;
+}
+
+.gruppenkarte {
+  background: #e8eff5;
+  border-inline-start: .2em solid #244c6b;
+  border-radius: .25em;
+  color: #152a40;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: .45em .6em;
+}
+
+.gruppenkarte ul {
+  display: block;
+}
+
+@media print {
+  .gruppenbildung { display: none !important; }
+}

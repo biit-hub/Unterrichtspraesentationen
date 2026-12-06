@@ -1,0 +1,100 @@
+.namensraeder {
+  font-size: .82em;
+  min-width: 0;
+}
+
+.namensraeder [hidden] {
+  display: none;
+}
+
+.namensraeder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55em;
+}
+
+.namensraeder-toolbar button {
+  background: #244c6b;
+  border: 0;
+  border-radius: .35em;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  padding: .3em .65em;
+}
+
+.namensraeder-file {
+  font-weight: 600;
+}
+
+.namensraeder-file input {
+  display: block;
+  font: inherit;
+  font-size: .82em;
+  max-width: 15em;
+}
+
+.namensraeder [data-wheels] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45em;
+  margin-top: .55em;
+}
+
+.namensrad {
+  display: grid;
+  gap: .25em;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.namensrad-spin {
+  appearance: none;
+  aspect-ratio: 1;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  width: min(100%, 280px);
+}
+
+.namensrad-spin::after {
+  border: .42em solid transparent;
+  border-bottom: 0;
+  border-top: .68em solid #152a40;
+  content: "";
+  inset: -.14em auto auto 50%;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.namensrad-spin canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.namensrad-spin:disabled,
+.namensraeder-toolbar button:disabled {
+  cursor: progress;
+}
+
+.namensrad-resultat {
+  background: #e8eff5;
+  border-radius: .25em;
+  color: #152a40;
+  font-weight: 700;
+  min-height: 1.4em;
+  overflow-wrap: anywhere;
+  padding: .13em .4em;
+  width: 90%;
+}
+
+@media print {
+  .namensraeder {
+    display: none !important;
+  }
+}
